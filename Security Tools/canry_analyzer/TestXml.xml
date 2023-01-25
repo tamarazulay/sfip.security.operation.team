@@ -1,0 +1,909 @@
+<Config>
+
+    <!-- ROM/RBE/IDLM/DNX/KERNEL - Ring0-->
+    <Module>
+        <Name>rom.elf</Name>
+        <Canary>none</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>rbe.elf</Name>
+        <Canary>strong</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+
+            <Function>canary_epilog_xor_ret_4</Function>
+			<Function>canary_epilog_xor_ret_8</Function>
+			<Function>canary_epilog_xor_ret_12</Function>
+			<Function>canary_epilog_xor_ret_16</Function>
+			<Function>canary_epilog_xor_ret_20</Function>
+			<Function>canary_epilog_xor_ret_24</Function>
+			<Function>canary_epilog_xor_ret_28</Function>
+			<Function>canary_epilog_xor_ret</Function>
+			<Function>canary_epilog_xor_ret_generic</Function>
+
+			<Function>canary_prolog_xor_ret_4</Function>
+			<Function>canary_prolog_xor_ret_8</Function>
+			<Function>canary_prolog_xor_ret_12</Function>
+			<Function>canary_prolog_xor_ret_16</Function>
+			<Function>canary_prolog_xor_ret_20</Function>
+			<Function>canary_prolog_xor_ret_24</Function>
+			<Function>canary_prolog_xor_ret_28</Function>
+			<Function>canary_prolog_xor_ret</Function>
+			<Function>canary_prolog_xor_ret_generic</Function>
+         </White-list>
+
+    </Module>
+	
+	<Module>
+        <Name>dnxmod.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+			 <Function>mmio_cmpxchg</Function>
+			 <Function>write_remote_long</Function>
+			 <Function>write_remote_byte</Function>
+			 <Function>read_remote_byte</Function>
+			 <Function>read_remote_long</Function>
+
+			 <Function>__text</Function>
+			 <Function>ModuleEntry</Function>
+			 <Function>DnxInitStackCanary</Function>
+			 
+			<Function>canary_epilog_xor_ret_4</Function>
+			<Function>canary_epilog_xor_ret_8</Function>
+			<Function>canary_epilog_xor_ret_12</Function>
+			<Function>canary_epilog_xor_ret_16</Function>
+			<Function>canary_epilog_xor_ret_20</Function>
+			<Function>canary_epilog_xor_ret_24</Function>
+			<Function>canary_epilog_xor_ret_28</Function>
+			<Function>canary_epilog_xor_ret</Function>
+			<Function>canary_epilog_xor_ret_generic</Function>
+
+			<Function>canary_prolog_xor_ret_4</Function>
+			<Function>canary_prolog_xor_ret_8</Function>
+			<Function>canary_prolog_xor_ret_12</Function>
+			<Function>canary_prolog_xor_ret_16</Function>
+			<Function>canary_prolog_xor_ret_20</Function>
+			<Function>canary_prolog_xor_ret_24</Function>
+			<Function>canary_prolog_xor_ret_28</Function>
+			<Function>canary_prolog_xor_ret</Function>
+			<Function>canary_prolog_xor_ret_generic</Function>
+			 
+			 
+         </White-list>
+
+    </Module>
+	
+	    <Module>
+        <Name>idlm.elf</Name>
+        <Canary>strong</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+
+
+             <Function>canary_epilog_xor_ret_4</Function>
+            <Function>canary_epilog_xor_ret_8</Function>
+            <Function>canary_epilog_xor_ret_12</Function>
+            <Function>canary_epilog_xor_ret_16</Function>
+            <Function>canary_epilog_xor_ret_20</Function>
+            <Function>canary_epilog_xor_ret_24</Function>
+            <Function>canary_epilog_xor_ret_28</Function>
+            <Function>canary_epilog_xor_ret</Function>
+            <Function>canary_epilog_xor_ret_generic</Function>
+
+            <Function>canary_prolog_xor_ret_4</Function>
+            <Function>canary_prolog_xor_ret_8</Function>
+            <Function>canary_prolog_xor_ret_12</Function>
+            <Function>canary_prolog_xor_ret_16</Function>
+            <Function>canary_prolog_xor_ret_20</Function>
+            <Function>canary_prolog_xor_ret_24</Function>
+            <Function>canary_prolog_xor_ret_28</Function>
+            <Function>canary_prolog_xor_ret</Function>
+            <Function>canary_prolog_xor_ret_generic</Function>
+
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>kernel.elf</Name>
+        <Canary>none</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+    
+    <!-- Shared lib -->
+
+    <Module>
+        <Name>stdll.elf</Name>
+        <Canary>strong</Canary>
+        <White-list>
+
+            <Function>canary_epilog_xor_ret_4</Function>
+            <Function>canary_epilog_xor_ret_8</Function>
+            <Function>canary_epilog_xor_ret_12</Function>
+            <Function>canary_epilog_xor_ret_16</Function>
+            <Function>canary_epilog_xor_ret_20</Function>
+            <Function>canary_epilog_xor_ret_24</Function>
+            <Function>canary_epilog_xor_ret_28</Function>
+            <Function>canary_epilog_xor_ret</Function>
+            <Function>canary_epilog_xor_ret_generic</Function>
+            
+            <Function>canary_prolog_xor_ret_4</Function>
+            <Function>canary_prolog_xor_ret_8</Function>
+            <Function>canary_prolog_xor_ret_12</Function>
+            <Function>canary_prolog_xor_ret_16</Function>
+            <Function>canary_prolog_xor_ret_20</Function>
+            <Function>canary_prolog_xor_ret_24</Function>
+            <Function>canary_prolog_xor_ret_28</Function>
+            <Function>canary_prolog_xor_ret</Function>
+            <Function>canary_prolog_xor_ret_generic</Function>
+            
+        </White-list>
+    </Module>
+
+    <!-- All apps Ring3 -->
+    <Module>
+        <Name>bup.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>amt.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>gde.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>tls_iso.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>wlan_drv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>wapps.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>usbr.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+
+
+    <Module>
+        <Name>bup_rcv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>busdrv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+            <Function>mmio_cmpxchg</Function>
+            <Function>write_remote_long</Function>
+            <Function>write_remote_byte</Function>
+            <Function>read_remote_byte</Function>
+            <Function>read_remote_long</Function>
+        </White-list>
+    </Module>
+
+    <Module>
+        <Name>crypto.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>dag_agt.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>evtdisp.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>fpf.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>gpio.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>hci.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>heci.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>hm.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>hotham.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>icc.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+
+    <Module>
+        <Name>ipc_drv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>ipmi.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>loadmgr.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>maestro.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>mca_boot.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>mca_srv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>mctp.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>mesa.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>ms.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>nodemgr.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>peci.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>pm.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>pmdrv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>prtc.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>prx_srv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>ptt.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>RomLibForDebug.elf</Name>
+        <Canary>none</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>sku_mgr.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>smart.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>smbus.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    
+
+    <Module>
+        <Name>stdllForDebug.elf</Name>
+        <Canary>none</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>storage.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>sys_ctrl.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>trace.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+    <Module>
+        <Name>vfs.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>adspa.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>cls.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>fwupdate.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>ish_srv.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>iunitcse.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>pavp.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>policy.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>rosm.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>sigma.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>storage.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>tcb.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>touch_fw.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+     <Module>
+        <Name>vdm.elf</Name>
+        <Canary>all</Canary>
+        <White-list>
+             <Function>mmio_cmpxchg</Function>
+             <Function>write_remote_long</Function>
+             <Function>write_remote_byte</Function>
+             <Function>read_remote_byte</Function>
+             <Function>read_remote_long</Function>
+         </White-list>
+
+    </Module>
+
+
+
+
+</Config>

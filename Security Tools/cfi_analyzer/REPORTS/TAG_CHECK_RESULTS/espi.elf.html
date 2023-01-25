@@ -1,0 +1,442 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./tag_check_report.html">TAG REPORT</a></li>
+                    <li>
+                        espi.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: espi.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                    <table class="hover" style="border:1px">
+                            <thead>
+                                    <tr>
+                                        <th>Total # of fucntions</th>
+                                        <th># of fucntion with tag</th>
+                                        <th># of fucntion that should have tag</th>
+                                        <th># of function that fail</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>25</td>
+                                        <td>14</td>
+                                        <td>8568</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+
+                            <input id="f_w_tag" type="checkbox" checked><label for="f_w_tag">With tag</label>
+                            <input id="f_wo_tag" type="checkbox" checked><label for="f_wo_tag">Without tag</label>
+
+                            <input id="f_should_have_tag" type="checkbox" checked><label for="f_should_have_tag">Should have tag</label>
+                            <input id="f_should_not_have_tag" type="checkbox" checked><label for="f_should_not_have_tag">Should not have tag</label>
+
+                            <input id="f_pass" type="checkbox" checked><label for="f_pass">Result pass</label>
+                            <input id="f_fail" type="checkbox" checked><label for="f_fail">Result fail</label>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                    <table style="border:1px" class="unstriped" id="table-with-func-names">
+                        <thead>
+                            <tr>
+                                <th>Function Name</th>
+                                <th>HAS TAG</th>
+                                <th>Should have TAG?</th>
+                                <th>Result (True = Pass)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_start</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso_skip_env</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>cont</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_copyinitdata</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_processinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverIsClientMessage</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverCloseCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverOpenCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverIoctlCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverTimeoutCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EpsiDriverAddMsgToClientQueue</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverHwIntCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiProcessPendingMsgs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvHwInit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvInit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverShutDown</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDriverEdCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>main</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvTxTimeoutCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvIoctlTransmit</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvIoctlReceive</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvIoctlRegisterSlave</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>EspiDrvIoctlUnregisterSlave</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>getenv</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <script>
+                    $(document).ready(function(){
+                        $("#filter-form").submit(function( event ) {
+
+                            //filter functions
+                            $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                                var func_name = $(tr_member).children("td").eq(0).text();
+                                var has_tag = $(tr_member).children("td").eq(1).text();
+                                var shoudl_have_tag = $(tr_member).children("td").eq(2).text();
+                                var resutl = $(tr_member).children("td").eq(3).text();
+
+
+                                var regex_func_name = $("#f_func_name").val()
+
+                                //check filter of cfi_true
+                                if(has_tag.toUpperCase() == "TRUE" && !$("#f_w_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_false
+                                else if(has_tag.toUpperCase() == "FALSE" && !$("#f_wo_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "TRUE" && !$("#f_should_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "FALSE" && !$("#f_should_not_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "TRUE" && !$("#f_pass").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "FALSE" && !$("#f_fail").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check the if fucntion name complies with the filter regex
+                                else if(! func_name.match(regex_func_name))
+                                {
+                                        $(tr_member).hide();
+                                }
+                                else
+                                {
+                                    $(tr_member).show();
+                                }
+
+                            });
+
+                            event.preventDefault();
+                        });
+                    });
+                    </script>
+
+        </body>
+    </html>
+

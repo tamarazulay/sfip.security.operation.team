@@ -1,0 +1,1059 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - gde.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            gde.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: gde.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 218</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>152</th><th>2</th><th>64</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_set_sprite_type</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_srv_open_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_srv_select_callback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gde_srv_timeout_callback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gde_srv_close_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_srv_ioctl_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_wsman_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gde_set_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sprite_canceled_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sprite_rotation_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ResetMultDisplaysConfigurationInternal</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvProcessUnicastEvent</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>OpenVdmThread</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxNotifyEventToClient</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>LastPipeConfigUpdate</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptComparePipeToPortCount</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptMapPipeToPort</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GetGfxError</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptGetMultDisplaysFlag</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptConfigure</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptEnableColoredFrame</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptStart</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>DispCaptStop</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvInitHw</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvProcessVdmMessage</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvReadFromVdm</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxToVdmThreadFunc</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptGetState</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptGetConfiguration</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>FinishGfxSession</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sb_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sb_stop</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvWakePipes</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvBIST</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptResetMultDisplaysConfiguration</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptGetMultDisplaysConfiguration</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DispCaptCheckMultipleDisplaysParams</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>DispCaptSaveMultDisplaysConfiguration</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrvGetState</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrvSetConfigChangedCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrvSetBufferAddress</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrvSetLocation</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteStop</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GfxDrvPmHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteControl</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrvSetSpritePalette</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>so_reserve_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_release_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_finish_gfx_session_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>load_blob_from_sdm</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>so_load_dialog_from_blob_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>so_free_dialog_resource_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_override_system_frame_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_set_dialog_settings_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_dialog_settings_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_dialog_dimensions_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_widgets_num_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_widget_props_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_label_widget_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_set_label_widget_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_start_dialog_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_end_dialog_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_enabled_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_set_hidden_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_default_screen_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_set_default_screen_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_actual_display_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_get_gfx_mode_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_set_powerflow_state_flag_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_select_pipe_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>so_render_dialog_to_bmp_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>so_send_prov_cmd_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_get_state_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_get_configuration_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_configure_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_start_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_stop_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_bist_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_wake_pipes_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_get_error_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_get_mult_disp_config_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>dc_get_mult_disp_flag_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_get_capture_result_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dc_validate_gfx_capable_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteNvarSet.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteGetConfiguration</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteGetGfxMode</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetConfiguration</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetHidden</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteReserve</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteGetEnabled</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteEndDialogInternal</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteEndDialog</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteStartDialogInternal</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteStartDialog</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteGetDefaultScreen</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetActualDisplay</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetScreenSettingDisplay</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetDefaultScreen</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteUnprovision</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteGetActualDisplay</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRelease</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRedisplaySprite</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteFinishGfxSession</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetPowerflowStateFlag</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteNvarGet</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteSwitchRunlevel</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetEnabled</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpritePmHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>processBitmapBlob</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>processBlobElement</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>processBlob</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>checkIfDialogsCanBeShownSimultaneously</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteBmpMirrorUpsideDownSurface</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteBmpRenderDialogToImage</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>configChangedCb</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputGetSpriteHWState</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteDeinitOutput</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteInitOutput</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputStopSprite</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputValidateGfxCapable</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputSelectPipe</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputDisplaySprite</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputRedisplaySprite</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SpriteOutputSetPalette</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteUpdateScreenBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteUtf16Strlen</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrawSquare</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrawLine</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderLine</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteValidateBox</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteValidateLine</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteValidateTextArea</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrawBitmap.isra.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderBitmap</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>FindRangeOfChar</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>FindRangeOfVarChar</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>getPixel</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GetRowOfCharBitmap</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DrawCharLine</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GetLineOfVarSizedChar</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DrawVarSizeCharLine</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>DrawVarSizedLineOfText</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>TextPixelWidth</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteValidateLabel</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DrawVarSizedText</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DrawLineOfText</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>DrawText</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderTextArea</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderLabel</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteDrawFrame</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderBox</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteFrameLocalize</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderFrame</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteSetupDialogFramesLayout</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderDialogToSurface</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpriteRenderDialog</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>IPS_SecIOService_RequestStateChange</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>IPS_SecIOService_Get</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spriteWsmanInit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spriteWsmanCacheLocalization</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>IPS_SecIOService_Put</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spriteWsmanLoaderSetLOCLInvalid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>IPS_DisplayParameters_ResetToDefaults</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>IPS_DisplayParameters_Put</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>IPS_DisplayParameters_Get</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>DisplayCaptureWsmanInit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_service_open</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>wsman_register_application</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_open_session</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_add_instance</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_get_computer_system_guid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_register_association</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_handle_request</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_wsevent_submit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>wsman_get_instance_guid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ldr_get_generic_dword</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ldr_set_generic_dword</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ldr_get_current_iup_instance_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ldr_get_expected_iup_instance_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ldr_set_expected_iup_instance_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ldr_set_iup_invalid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>vdm_open</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>vdm_close</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>vdm_write</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>vdm_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>AmtSerbufAddKeyVal</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>AmtSerbufAddExternalCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>AmtSerbufGetExternalCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>AmtSerbufReplaceTempGuid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SerbufInitialize</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SerbufAddBuffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SerbufAddString</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdm_free</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdm_init_ex</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sdm_get_uncompressed_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SdmSwapBuffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdm_init_and_get_metadata</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sdm_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdm_read</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gpdma_open</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gpdma_close</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gpdma_dma_csme</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_info_get_gen_versions.part.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_info_get_gen_versions</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>GetSnowball</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SkuGetCpuType</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sku_mgr_get_cpu_type</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

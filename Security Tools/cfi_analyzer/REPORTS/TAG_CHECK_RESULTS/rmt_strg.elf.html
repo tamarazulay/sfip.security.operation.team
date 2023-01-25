@@ -1,0 +1,1802 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./tag_check_report.html">TAG REPORT</a></li>
+                    <li>
+                        rmt_strg.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: rmt_strg.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                    <table class="hover" style="border:1px">
+                            <thead>
+                                    <tr>
+                                        <th>Total # of fucntions</th>
+                                        <th># of fucntion with tag</th>
+                                        <th># of fucntion that should have tag</th>
+                                        <th># of function that fail</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>161</td>
+                                        <td>35</td>
+                                        <td>8275</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+
+                            <input id="f_w_tag" type="checkbox" checked><label for="f_w_tag">With tag</label>
+                            <input id="f_wo_tag" type="checkbox" checked><label for="f_wo_tag">Without tag</label>
+
+                            <input id="f_should_have_tag" type="checkbox" checked><label for="f_should_have_tag">Should have tag</label>
+                            <input id="f_should_not_have_tag" type="checkbox" checked><label for="f_should_not_have_tag">Should not have tag</label>
+
+                            <input id="f_pass" type="checkbox" checked><label for="f_pass">Result pass</label>
+                            <input id="f_fail" type="checkbox" checked><label for="f_fail">Result fail</label>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                    <table style="border:1px" class="unstriped" id="table-with-func-names">
+                        <thead>
+                            <tr>
+                                <th>Function Name</th>
+                                <th>HAS TAG</th>
+                                <th>Should have TAG?</th>
+                                <th>Result (True = Pass)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_start</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso_skip_env</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>cont</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_copyinitdata</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_processinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_ptr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_func_ptrs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_open_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_close_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_geci_message_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_timer_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ioctl_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_cons_io_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_event_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_geci_deinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_set_timeout</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_publish_event</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_get_message_buffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_send_message_ack</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_send_delayed_response</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>main</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_delayed_response_request</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_operation_mode_change</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_normal_mode_transition_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_establish_session</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_read_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_stat_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_write_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_delete_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_reclaim_data_files_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_get_ipcom_read_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_get_ipcom_write_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_get_ipcom_delete_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_get_dbg_data_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_compat_version_handshake_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_session_establishment_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_read_file_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_write_file_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_delete_file_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_reclaim_files_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_ipcom_get_protected_time_done</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_get_ipcom_max_msg_size</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>is_normal_operation_mode</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_pg_override</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_proxy_error</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_prepare_proxy_payload</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_proxy_payload_ack</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_timeout_expiration</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_mgr_handle_operation_mode_change_publish_complete</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_handle_payload_msg</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_handle_notification_msg</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_handle_query_msg</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_handle_msg</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_interrupt_host</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_handle_delayed_payload_ack</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_proxy_send_end_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_get_secure_session_id</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_reclaim_files_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_get_time_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_compat_ver_handshake_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_reclaim_files_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_delete_file_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_delete_file_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_write_file_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_write_file_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_read_file_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_read_file_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_get_time_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_get_debug_data_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_compat_ver_handshake_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_session_establish_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_session_establish_cmd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_get_debug_data_ack</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_prepare_cmd</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_handle_ack</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_ipcom_reset_state</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_verify_s3</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_handle_operation</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_is_session_ready</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_deinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_get_next_operation_data</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_encrypt_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_sigma_decrypt_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_get_cache_entry</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_get_file_exists_cache_entry</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_clean_cache_entry_buffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_get_next_file_to_read</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_is_cache_ready</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_read_file_from_cache</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_get_file_stat</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_file_exists</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_check_read_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_check_delete_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_check_file_stat_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_check_write_file_params</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_is_in_cache</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_set_file_in_cache</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_files_mgr_reset</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_session_get_certificate_chain</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_session_sign_data</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>rmt_strg_set_current_caller_pid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>check_permissions</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>proc_has_gid_by_pid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_proc_uid_by_pid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_respond</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_create_client</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_set_client_read_buffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_respond_with_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_destroy_client</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_get_client_fd</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>geci_handle_select_events</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>gfx_utils_get_file.part.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>gfx_utils_get_file_size</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>gfx_utils_get_file</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_verify_self_fw_cert</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_level4_ecc_cert.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_rom_cert</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_fw_cert</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_level3_cert</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_level4_remote_storage_ecc_p384_cert</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_obtain_odca_rom_snowball</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_get_umchid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_obtain_odca_rom_cert_signature</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_is_odca_debug</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_hash_sha384</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_eal_ecdsa_nistp384_verify</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_x509_verify_tbs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_calc_public_key_hash.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_marshal_ecc_integer_node.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_fill_valid_from</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_set_url_prefix</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_construct_cert</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_build_rom_tbs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_fill_attr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ca_mgr_get_rom_cert_attributes</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_fd_open</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_mg_create</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_adjust_cert_fields_offset</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_get_session_context_size</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_create_session</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_get_session_state</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_encrypt_msg</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_decrypt_msg</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_verify_s1</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_get_s2</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sigma_2_2_verify_s3</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>getenv</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ecc_curve_size</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_fd_for_ec_scalar_operation</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crypto_ecc_generate_key_ext</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crypto_ecc_sign_ext</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crypto_ecc_verify_ext</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crypto_ecc_verify</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <script>
+                    $(document).ready(function(){
+                        $("#filter-form").submit(function( event ) {
+
+                            //filter functions
+                            $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                                var func_name = $(tr_member).children("td").eq(0).text();
+                                var has_tag = $(tr_member).children("td").eq(1).text();
+                                var shoudl_have_tag = $(tr_member).children("td").eq(2).text();
+                                var resutl = $(tr_member).children("td").eq(3).text();
+
+
+                                var regex_func_name = $("#f_func_name").val()
+
+                                //check filter of cfi_true
+                                if(has_tag.toUpperCase() == "TRUE" && !$("#f_w_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_false
+                                else if(has_tag.toUpperCase() == "FALSE" && !$("#f_wo_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "TRUE" && !$("#f_should_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "FALSE" && !$("#f_should_not_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "TRUE" && !$("#f_pass").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "FALSE" && !$("#f_fail").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check the if fucntion name complies with the filter regex
+                                else if(! func_name.match(regex_func_name))
+                                {
+                                        $(tr_member).hide();
+                                }
+                                else
+                                {
+                                    $(tr_member).show();
+                                }
+
+                            });
+
+                            event.preventDefault();
+                        });
+                    });
+                    </script>
+
+        </body>
+    </html>
+

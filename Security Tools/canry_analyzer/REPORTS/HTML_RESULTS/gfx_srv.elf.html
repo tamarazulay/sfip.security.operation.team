@@ -1,0 +1,391 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - gfx_srv.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            gfx_srv.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: gfx_srv.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 51</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>33</th><th>2</th><th>16</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_cons_io_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_0_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_6_full.constprop.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_event_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_1_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_geci_message_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_client_handle_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_client_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_geci_init_client</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_client_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_client_add_fds</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_handle_message</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_init_clients</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_set_time_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_version_handshake_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_get_capabilities_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_get_media_gsc_state_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_get_handler_count</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_mkhi_get_eom_status</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_hotham_handle_message</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_srv_hotham_init_client</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_2_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>MkhiFileGet.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>MkhiGetFtpVersionData</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>MkhiGetFtpSvnData</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>GetSnowball.constprop.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SkuGetPchDeviceId</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>SkuGetFwVersion</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SkuGetFwDebugSigningState</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sku_mgr_get_pch_device_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_utils_get_file.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_utils_get_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>HothamDetermineCurrentAccessLevel</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>HothamCmdGetPartId</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>geci_respond</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>geci_create_client</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>geci_set_client_read_buffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_respond_with_message</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_destroy_client</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_get_client_fd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_handle_select_events</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

@@ -1,0 +1,1092 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./tag_check_report.html">TAG REPORT</a></li>
+                    <li>
+                        pmdrv.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: pmdrv.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                    <table class="hover" style="border:1px">
+                            <thead>
+                                    <tr>
+                                        <th>Total # of fucntions</th>
+                                        <th># of fucntion with tag</th>
+                                        <th># of fucntion that should have tag</th>
+                                        <th># of function that fail</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>90</td>
+                                        <td>47</td>
+                                        <td>8568</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+
+                            <input id="f_w_tag" type="checkbox" checked><label for="f_w_tag">With tag</label>
+                            <input id="f_wo_tag" type="checkbox" checked><label for="f_wo_tag">Without tag</label>
+
+                            <input id="f_should_have_tag" type="checkbox" checked><label for="f_should_have_tag">Should have tag</label>
+                            <input id="f_should_not_have_tag" type="checkbox" checked><label for="f_should_not_have_tag">Should not have tag</label>
+
+                            <input id="f_pass" type="checkbox" checked><label for="f_pass">Result pass</label>
+                            <input id="f_fail" type="checkbox" checked><label for="f_fail">Result fail</label>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                    <table style="border:1px" class="unstriped" id="table-with-func-names">
+                        <thead>
+                            <tr>
+                                <th>Function Name</th>
+                                <th>HAS TAG</th>
+                                <th>Should have TAG?</th>
+                                <th>Result (True = Pass)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_start</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso_skip_env</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>cont</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_copyinitdata</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_processinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_ptr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_func_ptrs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_close_cb</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_open_cb</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_post_event</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_read_platform_attributes</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_get_pwr_source</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>main</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ack_pmc_for_rst_warn</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ack_pmc_for_go_sx</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_enable_host_wake</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_disable_host_wake</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_enter_cm3_pg_state</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_prepare_host_boot</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ack_pmc_for_dirty_warm_reset</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_host_reset_toggle_poll</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_clear_intr_mask</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_pmc_interrupt_enable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_log_add_entry</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_modify_sus_pd</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_enable_cm3_operation</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_disable_cm3_operation</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_enable_sus_pd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_disable_sus_pd</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_update_fwsts_and_pwr_trace</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_log_load_entire</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_write_to_clear_bit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_reset_warn_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_state_get_pwr_src_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_state_get_reset_reason_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_get_data_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_get_wlan_status_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_set_data_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_set_gbe_phy_pwr_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_enable_wlan_in_cm3_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_enable_wlan_in_cmoff_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_virtual_pwr_button_press_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_state_register_for_cm3_wake_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_enable_event_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_receive_notify_causes_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_core_unimpl_ioctl</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_host_power_up_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_enable_southlink_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_ungraceful_global_reset_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_unconditional_power_down_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_host_warm_reset_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_unconditional_host_power_down_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_host_cold_reset_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_promote_host_warm_reset_to_global_reset_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_send_pmc_payload_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_ops_pmc_resources_read_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_config_pmc_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_maestro_disable_event_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_ioctl_cb</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_reply_ioctl</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_core_event_sys_event_handler.part.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_hwint_cb</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_select_cb</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_update_busdrv_wlan_pp</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_drv_event_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_core_reg_read</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_core_reg_write</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_core_set_host_wake_asw_disable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_core_set_cpupwrgd_override</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_core_request_reset</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_reset_reg_read</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwr_common_clear_transition_log</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>busdrv_set_wlan_wake_on_status</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_register</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_send</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_receive</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_get_notifications</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_ack_messages_cleared</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ipc_drv_set_main_client_policy</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_ioctl</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_cse_take_owenership</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_get_info</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_handoff_pm_open</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_handoff_pm_drv_register</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_handoff_close</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>nvm_handoff_open</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>GetSnowball</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SkuGetPlatformAttributes</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>getenv</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <script>
+                    $(document).ready(function(){
+                        $("#filter-form").submit(function( event ) {
+
+                            //filter functions
+                            $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                                var func_name = $(tr_member).children("td").eq(0).text();
+                                var has_tag = $(tr_member).children("td").eq(1).text();
+                                var shoudl_have_tag = $(tr_member).children("td").eq(2).text();
+                                var resutl = $(tr_member).children("td").eq(3).text();
+
+
+                                var regex_func_name = $("#f_func_name").val()
+
+                                //check filter of cfi_true
+                                if(has_tag.toUpperCase() == "TRUE" && !$("#f_w_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_false
+                                else if(has_tag.toUpperCase() == "FALSE" && !$("#f_wo_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "TRUE" && !$("#f_should_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "FALSE" && !$("#f_should_not_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "TRUE" && !$("#f_pass").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "FALSE" && !$("#f_fail").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check the if fucntion name complies with the filter regex
+                                else if(! func_name.match(regex_func_name))
+                                {
+                                        $(tr_member).hide();
+                                }
+                                else
+                                {
+                                    $(tr_member).show();
+                                }
+
+                            });
+
+                            event.preventDefault();
+                        });
+                    });
+                    </script>
+
+        </body>
+    </html>
+

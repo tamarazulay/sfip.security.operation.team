@@ -1,0 +1,2058 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./cfi_instrumentation_report.html">TAG CHECK REPORT</a></li>
+                    <li>
+                        mctp.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: mctp.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                </br>
+
+                    <table class="hover" style="border:1px"">
+                            <thead>
+                                    <tr>
+                                        <th># OF FUNCTIONS</th>
+                                        <th># OF INDIRECT CALLS</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>172</td>
+                                        <td>24</td>
+                                    </tr>
+                            </tbody>
+
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_cfi_true" type="checkbox" checked><label for="f_cfi_true">
+                            Filter function that all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_false" type="checkbox" checked><label for="f_cfi_false">
+                            Filter function that not all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_none" type="checkbox" checked><label for="f_cfi_none">
+                            Filter function that don't have any indirect call</label><br/>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                <table style="border:1px" class="unstriped" id="table-with-func-names">
+                    <thead>
+                        <tr>
+                            <th>Function Name</th>
+                            <th># of indirect calls from the function</th>
+                            <th>Does all off them have the CFI instrumentation?</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+
+
+
+                        <tr "">
+                            <td>_start</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>crtso</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>crtso_skip_env</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>cont</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_copyinitdata</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_processinit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>enc_ptr</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>enc_func_ptrs</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpErrorCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpSelectCallback</td>
+                            <td>3</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessRegisterForEvents</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessPgWakeNeeded</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetEndpointCount</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetDroppedPacket</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetEndpointInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessReleaseClientBuffer</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessClearSendQueue</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetEvents</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpIoctlCallback</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpHwIntCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpTimeoutCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetEndpointUuidInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessEnteringCm3Pg</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessReceiveComplete</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessPerformSend</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetPhysicalAddress</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessPgTimerCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpOpenCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetStatisticsInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetClientBuffer</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessReceive</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessTxComplete</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessNotifyWokenByBus</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessPartialPacketReceived</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCompleteDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessAddToSendQueue</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetUuid</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessSend</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessSendVdmGetHandleCommand</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpNotifyClients</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessAddRemoteEndpointToPort</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetEndpointByAddressingData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessFreeEid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessClearDiscoveredEndpoints.part.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpCloseCallback</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessUnconfigureStaticEid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessAdvanceDiscoveryStateMachine</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessConfigureStaticEid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleTimer</td>
+                            <td>2</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessParseRoutingTableEntries</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessClearNonDirectEndpoints</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessStartEndpointDiscovery</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessOpenPort</td>
+                            <td>2</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessOpenPortByDevice</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessRestartDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleMctpControl</td>
+                            <td>2</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessEnteringM0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>main</td>
+                            <td>6</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpEventCallback</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateSetEIDReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetEIDReq</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetEIDReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetEndpointUUIDRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetEndpointUUIDReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetMctpVersionReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetMctpVersionRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetMctpVersionReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetMctpTypeReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetMctpTypeRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetMctpTypeReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetVDMSupportReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetVDMSupportRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetVDMSupportReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleResolveEIDReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleAllocateEIDsRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateAllocateEIDsReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetRoutingTableReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetRoutingTableRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateGetRoutingTableReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandlePrepareForEPDiscoveryRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreatePrepareForEPDiscoveryReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleEndpointDiscoveryRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessCreateEndpointDiscoveryReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleDiscoveryNotifyReq</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessGetFreeEID</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleSetEIDRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MctpProcessHandleGetEIDRes</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvIsInterfaceOpen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvPhysicalDiscoveryResponse</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvCompareAddresses</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvGetMediumInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvIsPortEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvWriteNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvMaxPacketSize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvCloseInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvSendMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvPgWakeNeeded</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvOpenInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvPhysicalDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvReceiveMessageInternal</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvReceiveMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SmtSrvOtherNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvIsInterfaceOpen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvCompareAddresses</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvGetMediumInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvIsPortEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvWriteNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvOtherNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvMaxPacketSize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvPhysicalDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvPhysicalDiscoveryResponse</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvSendMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvReceiveMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvOpenInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvCloseInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvEnteringPG</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtSrvExitingPG</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvIsInterfaceOpen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvCompareAddresses</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvGetMediumInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvIsPortEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvMaxPacketSize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvPhysicalDiscoveryResponse</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvSendMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvPhysicalDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvReceiveMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvWriteNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvOpenInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvCloseInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IpcSrvOtherNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvIsInterfaceOpen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvPhysicalDiscoveryResponse</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvCompareAddresses</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvGetMediumInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvIsPortEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvMaxPacketSize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvPgWakeNeeded</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvPhysicalDiscovery</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvSendMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvReceiveMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvWriteNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvOtherNotification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvOpenInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>EspiSrvCloseInterface</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvHandleRxDescriptor.constprop.0.isra.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvDeallocateLockedBuffers.isra.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvInitBus</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvDeinit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvHwIntCallback</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>pmtDrvInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvSendMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PmtDrvReceiveMessage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_register</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_unregister</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_send</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_receive</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_get_notifications</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ipc_drv_ack_messages_cleared</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smbus_recieve_notification_data</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smbus_slave_receive</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smbus_get_slave_address</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smbus_pg_wake_needed</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smbus_block_write</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smt_open</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>smt_close</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>espi_transmit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>espi_receive</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>espi_register_slave</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>espi_unregister_slave</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>is_commit_done</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>copy_manuf_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>getenv</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+                    </tbody>
+                </table>
+            </div>
+
+
+        <script>
+        
+        
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var cfi_instrumentation = $(tr_member).children("td").eq(2).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of cfi_true
+                            if(cfi_instrumentation.toUpperCase() == "TRUE" && !$("#f_cfi_true").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_false
+                            else if(cfi_instrumentation.toUpperCase() == "FALSE" && !$("#f_cfi_false").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_none
+                            else if(cfi_instrumentation.toUpperCase() == "N/A" && !$("#f_cfi_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>

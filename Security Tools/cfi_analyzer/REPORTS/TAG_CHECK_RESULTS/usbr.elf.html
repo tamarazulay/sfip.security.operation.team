@@ -1,0 +1,1552 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./tag_check_report.html">TAG REPORT</a></li>
+                    <li>
+                        usbr.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: usbr.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                    <table class="hover" style="border:1px">
+                            <thead>
+                                    <tr>
+                                        <th>Total # of fucntions</th>
+                                        <th># of fucntion with tag</th>
+                                        <th># of fucntion that should have tag</th>
+                                        <th># of function that fail</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>136</td>
+                                        <td>12</td>
+                                        <td>8568</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+
+                            <input id="f_w_tag" type="checkbox" checked><label for="f_w_tag">With tag</label>
+                            <input id="f_wo_tag" type="checkbox" checked><label for="f_wo_tag">Without tag</label>
+
+                            <input id="f_should_have_tag" type="checkbox" checked><label for="f_should_have_tag">Should have tag</label>
+                            <input id="f_should_not_have_tag" type="checkbox" checked><label for="f_should_not_have_tag">Should not have tag</label>
+
+                            <input id="f_pass" type="checkbox" checked><label for="f_pass">Result pass</label>
+                            <input id="f_fail" type="checkbox" checked><label for="f_fail">Result fail</label>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                    <table style="border:1px" class="unstriped" id="table-with-func-names">
+                        <thead>
+                            <tr>
+                                <th>Function Name</th>
+                                <th>HAS TAG</th>
+                                <th>Should have TAG?</th>
+                                <th>Result (True = Pass)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_start</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso_skip_env</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>cont</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_copyinitdata</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_processinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_ptr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_func_ptrs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceOpenCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceCloseCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceHwIntCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceEventDispatcherCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrIsIoctlValid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceIoctlCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceSignalFd</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrServiceReadCallback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>main</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrPgExit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrPgEntry</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrDeleteThread</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrCreateThread</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBr_initHw</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrProcessInit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrRequestError</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBCleanOutFifoBuffers</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBCleanInFifoBuffers</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBCleanFifoBuffers</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrMemAllocBuffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBAllocFifoBuffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBConvertLaToVa</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBCopyToFifoBuffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFifoAddNewOutDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFifoAddNewInDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBResetDataToggleBit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBInitializeFifos</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBLedsToRfbLockStates</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBProcessLEDsReport</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupOutBuffers</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrGetRfbLockStates</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrDrvReportLedsToKvm</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFreeEp0Memory</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBSetupControlWriteStatusStage</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBSetupControlReadStatusStage</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrSendDataToHost</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrSendDataToHostUsingBuffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBSendSetupResponse</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrAllocateBuffers</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrReleaseKVMFifos</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrReleaseStorageFifos</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrRemoveCable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrUnconfigure</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrProcessCM0Exit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrDrvPwrHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrSetMouseWorkingDisplayValues</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrGetMouseWorkingDisplayOffsets</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrSetMouseMaxValues</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrInsertCable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrBistHw</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBProcessOutBuffer</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBPortResetHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBSetupHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFwSoSHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBInitInEndpoints</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBInitOutEndpoints</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFwStallAckHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBLargeDataHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBAccessUnconfigEP</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBErrorHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBCableConnectionChangedHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBTranslateButtonMask</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBRelativeMouseWheel</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrRelMouseEmulatorRelPtrExtension</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBAbsToRelMouseMove</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBFindKeyInLastKbdReport</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBDrvKbdEmulator</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrKbdEmulatorScancodeExtension</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrKbdEmulatorKeyEvent</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrMouseEmulatorPointerEvent</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrMouseEmulatorPointerEventUsingRelative</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrIsKVMBist</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrIsStorageBist</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBEndpointDescriptorDoneHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrDrvThreadFunc</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBrFpgaSimicsInterruptHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBDrvInterruptHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrGetConfigType</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrNotifyDriver</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrConfigureEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBDrvSetupEndpoint0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrConfigureKVM</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrConfigureStorage</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrConfigure</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageInit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageDeinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageNotifyApplication</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageGetNextNotification</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageGetRdDeviceFromOutEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageProccessCBW</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageFinishCBW</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageGetInEndpointFromOutEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageGetOutEndpointFromInEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageIsStorageOutEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageHandleStorageOutBuffers</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageReplyToHost</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageStallIfError</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageIsEndpointPending</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageResetAck</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageIsInputDropped</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageSendDataToHost</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageUpdateOutFifo</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageResetHandler</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>RfbToUsbFindInTable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>RfbToUsbKey</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupSetAddress</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBPrepareConfigurationDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleGetConfigDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleGetStringDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleHIDClassGetDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupGetDescriptor</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupSetConfiguration</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupGetConfiguration</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupSetInterface</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupGetInterface</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupGetStatus</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupClearFeature</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetupSetFeature</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleStandardRequest</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleGetReportReq</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>GetEpNumberFromInterface</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleGetIdleReq</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleSetIdleReq</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleClassSpecificRequestNonNetwork</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>USBHandleNonStandardRequest</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>busdrv_set_isolation</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>UsbrStorageGetOtherOutEndpoint</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>getenv</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <script>
+                    $(document).ready(function(){
+                        $("#filter-form").submit(function( event ) {
+
+                            //filter functions
+                            $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                                var func_name = $(tr_member).children("td").eq(0).text();
+                                var has_tag = $(tr_member).children("td").eq(1).text();
+                                var shoudl_have_tag = $(tr_member).children("td").eq(2).text();
+                                var resutl = $(tr_member).children("td").eq(3).text();
+
+
+                                var regex_func_name = $("#f_func_name").val()
+
+                                //check filter of cfi_true
+                                if(has_tag.toUpperCase() == "TRUE" && !$("#f_w_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_false
+                                else if(has_tag.toUpperCase() == "FALSE" && !$("#f_wo_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "TRUE" && !$("#f_should_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "FALSE" && !$("#f_should_not_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "TRUE" && !$("#f_pass").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "FALSE" && !$("#f_fail").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check the if fucntion name complies with the filter regex
+                                else if(! func_name.match(regex_func_name))
+                                {
+                                        $(tr_member).hide();
+                                }
+                                else
+                                {
+                                    $(tr_member).show();
+                                }
+
+                            });
+
+                            event.preventDefault();
+                        });
+                    });
+                    </script>
+
+        </body>
+    </html>
+

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<testsuite tests="1" name="" timestamp="10:30:12  2023-01-24" failures="0" errors="0" time="0">
+    <testcase time="108.96287131309509" name="CFI_CI_TEST" classname="RUN_TST">
+        
+        
+        <system-out></system-out>
+        <system-err></system-err>
+        <domain></domain>
+        <component></component>
+        <subComponent></subComponent>
+        <vmsClass></vmsClass>
+        <category></category>
+        <excludeFromReport>false</excludeFromReport>
+    </testcase>
+</testsuite>

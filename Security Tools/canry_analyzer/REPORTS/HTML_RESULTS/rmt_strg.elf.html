@@ -1,0 +1,823 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - rmt_strg.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            rmt_strg.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: rmt_strg.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 159</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>102</th><th>2</th><th>55</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_open_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_close_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_geci_message_handler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_timer_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ioctl_callback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_cons_io_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_event_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_geci_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_set_timeout</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_publish_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_get_message_buffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_send_message_ack</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_send_delayed_response</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_delayed_response_request</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_operation_mode_change</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_normal_mode_transition_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_establish_session</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_read_request</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_stat_request</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_write_request</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_delete_request</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_reclaim_data_files_request</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_get_ipcom_read_file_params</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_get_ipcom_write_file_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_get_ipcom_delete_file_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_get_dbg_data_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_compat_version_handshake_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_session_establishment_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_read_file_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_write_file_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_delete_file_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_reclaim_files_done</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_ipcom_get_protected_time_done</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_get_ipcom_max_msg_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>is_normal_operation_mode</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_pg_override</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_proxy_error</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_prepare_proxy_payload</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_proxy_payload_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_timeout_expiration</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_mgr_handle_operation_mode_change_publish_complete</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_handle_payload_msg</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_handle_notification_msg</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_handle_query_msg</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_handle_msg</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_interrupt_host</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_handle_delayed_payload_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_proxy_send_end_message</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_get_secure_session_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_reclaim_files_cmd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_get_time_cmd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_compat_ver_handshake_cmd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_reclaim_files_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_delete_file_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_delete_file_cmd</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_write_file_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_write_file_cmd</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_read_file_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_read_file_cmd</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_get_time_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_get_debug_data_cmd</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_compat_ver_handshake_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_session_establish_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_session_establish_cmd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_get_debug_data_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_prepare_cmd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_handle_ack</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_ipcom_reset_state</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_verify_s3</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_handle_operation</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_is_session_ready</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_get_next_operation_data</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_encrypt_message</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_sigma_decrypt_message</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_get_cache_entry</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_get_file_exists_cache_entry</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_clean_cache_entry_buffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_get_next_file_to_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_is_cache_ready</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_read_file_from_cache</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_get_file_stat</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_file_exists</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_check_read_file_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_check_delete_file_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_check_file_stat_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_check_write_file_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_is_in_cache</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_set_file_in_cache</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_files_mgr_reset</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sigma_session_get_certificate_chain</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_session_sign_data</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>rmt_strg_set_current_caller_pid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>check_permissions</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>proc_has_gid_by_pid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>get_proc_uid_by_pid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_respond</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>geci_create_client</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>geci_set_client_read_buffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_respond_with_message</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_destroy_client</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_get_client_fd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>geci_handle_select_events</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_utils_get_file.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gfx_utils_get_file_size</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gfx_utils_get_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_verify_self_fw_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level4_ecc_cert.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_init</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_rom_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_fw_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level3_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level4_remote_storage_ecc_p384_cert</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_obtain_odca_rom_snowball</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_get_umchid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_obtain_odca_rom_cert_signature</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_is_odca_debug</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_hash_sha384</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_ecdsa_nistp384_verify</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_x509_verify_tbs</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_calc_public_key_hash.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_marshal_ecc_integer_node.constprop.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_fill_valid_from</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_set_url_prefix</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_construct_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_build_rom_tbs</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_fill_attr</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_rom_cert_attributes</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_0_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_1_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_fd_open</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_mg_create</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_adjust_cert_fields_offset</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_get_session_context_size</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_create_session</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_get_session_state</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_encrypt_msg</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_decrypt_msg</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_verify_s1</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_get_s2</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sigma_2_2_verify_s3</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ecc_curve_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>get_fd_for_ec_scalar_operation</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_generate_key_ext</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_sign_ext</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_verify_ext</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_verify</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

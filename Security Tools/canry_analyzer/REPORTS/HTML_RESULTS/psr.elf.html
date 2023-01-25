@@ -1,0 +1,571 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - psr.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            psr.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: psr.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 96</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>49</th><th>2</th><th>45</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_heci_get_PSR</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_hi_process_new_message</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_heci_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_heci_init</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_handle_heci_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_timeout_callback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_select_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_stop_timer.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_file_write</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_file_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_update_log_state</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_get_cur_time</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_set_prtc_ctx</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_stop_timer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_start_timer</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_get_app_svn</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>reset_psr_files</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_add_new_event_list</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_add_new_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_handle_file_system_error</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_update_ctx_nvar</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_handle_rtc_error</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_timer_callback_function</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_add_event_to_log</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_event_callback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_set_valid_bit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_state_init</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_send_msg</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_prepare_req_out_msg.constprop.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_request_sensor_info.isra.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_handle_failure</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_register_sensor_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_handle_event</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>psr_ish_timer_callback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>hi_heci_async_complete</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>hi_heci_connect_request</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>hi_heci_init_client</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>hi_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>hi_deinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>hi_handle_select_event</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>upid_ca_get_oem_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>upid_ca_get_platform_id_feature_state</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>upid_ca_get_refurbsih_counter</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>upid_ca_get_platform_id</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>alloc_client_context</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>release_client_resources</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>open_port_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>mctp_open_port</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>mctp_close_port</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>mctp_get_endpoint_count</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>mctp_get_endpoint_info</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>mctp_receive</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>mctp_send</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>mctp_get_events</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>GetSnowball</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SkuGetPchDeviceId</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sku_mgr_get_pch_device_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>is_commit_done</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>copy_manuf_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ecc_curve_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>get_fd_for_ec_scalar_operation</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_generate_key_ext</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_generate_key</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_sign_ext</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>crypto_ecc_sign</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_calculate_fingerprint.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_cert_from_cache</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level4_ecc_cert.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_rom_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_fw_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level3_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_get_level4_psr_ecc_p384_cert</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_cache_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_obtain_odca_rom_snowball</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_get_umchid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_eal_is_odca_debug</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_calc_public_key_hash.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_marshal_ecc_integer_node.constprop.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_fill_valid_from</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_set_url_prefix</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_construct_cert</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ca_mgr_build_rom_tbs</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getmc3</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>setmc3</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

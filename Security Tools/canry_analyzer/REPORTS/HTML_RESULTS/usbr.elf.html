@@ -1,0 +1,727 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - usbr.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            usbr.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: usbr.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 135</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>95</th><th>2</th><th>38</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceOpenCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceCloseCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceHwIntCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceEventDispatcherCallback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrIsIoctlValid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceIoctlCallback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceSignalFd</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrServiceReadCallback</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBrPgExit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrPgEntry</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrDeleteThread</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBrCreateThread</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBr_initHw</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrProcessInit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrRequestError</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBCleanOutFifoBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBCleanInFifoBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBCleanFifoBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrMemAllocBuffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBAllocFifoBuffer</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBConvertLaToVa</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBCopyToFifoBuffer</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBFifoAddNewOutDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBFifoAddNewInDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBResetDataToggleBit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBInitializeFifos</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBLedsToRfbLockStates</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBProcessLEDsReport</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupOutBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrGetRfbLockStates</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrDrvReportLedsToKvm</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBFreeEp0Memory</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBSetupControlWriteStatusStage</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBSetupControlReadStatusStage</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrSendDataToHost</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrSendDataToHostUsingBuffer</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBSendSetupResponse</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrAllocateBuffers</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrReleaseKVMFifos</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrReleaseStorageFifos</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrRemoveCable</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrUnconfigure</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrProcessCM0Exit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBrDrvPwrHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrSetMouseWorkingDisplayValues</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrGetMouseWorkingDisplayOffsets</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrSetMouseMaxValues</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrInsertCable</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrBistHw</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBDrvInterruptHandler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBProcessOutBuffer</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBPortResetHandler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBSetupHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBFwSoSHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBInitInEndpoints</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBInitOutEndpoints</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBFwStallAckHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBLargeDataHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBAccessUnconfigEP</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBErrorHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBCableConnectionChangedHandler</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBTranslateButtonMask</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBRelativeMouseWheel</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrRelMouseEmulatorRelPtrExtension</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBAbsToRelMouseMove</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBFindKeyInLastKbdReport</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBDrvKbdEmulator</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrKbdEmulatorScancodeExtension</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrKbdEmulatorKeyEvent</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrMouseEmulatorPointerEvent</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrMouseEmulatorPointerEventUsingRelative</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrIsKVMBist</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrIsStorageBist</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBEndpointDescriptorDoneHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBrDrvThreadFunc</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrGetConfigType</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrNotifyDriver</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrConfigureEndpoint</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBDrvSetupEndpoint0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrConfigureKVM</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrConfigureStorage</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrConfigure</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageInit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageDeinit</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageNotifyApplication</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageGetNextNotification</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageGetRdDeviceFromOutEndpoint</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageProccessCBW</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageFinishCBW</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageGetInEndpointFromOutEndpoint</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageGetOutEndpointFromInEndpoint</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageIsStorageOutEndpoint</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageHandleStorageOutBuffers</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageReplyToHost</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageStallIfError</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageIsEndpointPending</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageResetAck</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageIsInputDropped</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageSendDataToHost</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageUpdateOutFifo</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageResetHandler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>RfbToUsbFindInTable</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>RfbToUsbKey</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupSetAddress</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBPrepareConfigurationDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleGetConfigDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleGetStringDescriptor</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBHandleHIDClassGetDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupGetDescriptor</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupSetConfiguration</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupGetConfiguration</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupSetInterface</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupGetInterface</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupGetStatus</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupClearFeature</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetupSetFeature</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleStandardRequest</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleGetReportReq</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>GetEpNumberFromInterface</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleGetIdleReq</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleSetIdleReq</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>USBHandleClassSpecificRequestNonNetwork</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>USBHandleNonStandardRequest</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>busdrv_set_isolation</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>UsbrStorageGetOtherOutEndpoint</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

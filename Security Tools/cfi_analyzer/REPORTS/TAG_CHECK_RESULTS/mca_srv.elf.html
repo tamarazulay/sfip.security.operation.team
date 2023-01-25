@@ -1,0 +1,2202 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./tag_check_report.html">TAG REPORT</a></li>
+                    <li>
+                        mca_srv.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: mca_srv.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                    <table class="hover" style="border:1px">
+                            <thead>
+                                    <tr>
+                                        <th>Total # of fucntions</th>
+                                        <th># of fucntion with tag</th>
+                                        <th># of fucntion that should have tag</th>
+                                        <th># of function that fail</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>201</td>
+                                        <td>63</td>
+                                        <td>8568</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+
+                            <input id="f_w_tag" type="checkbox" checked><label for="f_w_tag">With tag</label>
+                            <input id="f_wo_tag" type="checkbox" checked><label for="f_wo_tag">Without tag</label>
+
+                            <input id="f_should_have_tag" type="checkbox" checked><label for="f_should_have_tag">Should have tag</label>
+                            <input id="f_should_not_have_tag" type="checkbox" checked><label for="f_should_not_have_tag">Should not have tag</label>
+
+                            <input id="f_pass" type="checkbox" checked><label for="f_pass">Result pass</label>
+                            <input id="f_fail" type="checkbox" checked><label for="f_fail">Result fail</label>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                    <table style="border:1px" class="unstriped" id="table-with-func-names">
+                        <thead>
+                            <tr>
+                                <th>Function Name</th>
+                                <th>HAS TAG</th>
+                                <th>Should have TAG?</th>
+                                <th>Result (True = Pass)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_start</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>crtso_skip_env</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>cont</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_copyinitdata</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>_processinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_ptr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>enc_func_ptrs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_is_system_in_unlock_state</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_is_system_in_recovery_state</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_eom_allowed_status</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_rp_is_rp_supported</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_convert_to_mca_status</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_rp_device_state_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>convert_status_fpf_to_mca</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_cse_resense_fpfs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_fpf_set_cntr</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>perform_fpf_sensing_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>zero_fpf_sensing_counter</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arb_svn_fill_usage_entry.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>read_romsvn_snowball</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arbsvn_fill_rom_info</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arbsvn_fill_exchangeable_info</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arbsvn_fill_ese_info</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_oem_km</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_check_kr_extension_exist</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_kr_extension</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_verify_key_revocation_extension</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_find_hash_index_to_revoke</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_read_key_hash_index_snowball</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_hash_indices_in_use</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_revoke_key_hash</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_revoke_oem_key_hash_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_oem_key_status_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedSwapByteOrder</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedValidateSignature3kPss</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstVerify_RSA_3K_PublicKeyHash</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstVerify_XMSS_PublicKeyHash</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstVerifyHeader</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstVerifyManifestEx</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstVerifyManifest</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ldr_read_file</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ldr_copy_and_swap</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ldr_swap</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstIsPvCheckNeeded</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedCryptoHashSha</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedCryptoRSAEncrypt</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedCryptoHashSha_ManifestHash</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>MfstIsXMSSEnabled</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SharedCryptoXMSSVerifySignature</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_heci2_sign_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_heci2_validate_message.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_recv_complete.constprop.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_heci_async_complete</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>biosmsg_handle_select</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>val_hook_biosmsg_recv_complete</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_heci_async_complete</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_heci_connect_request</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_heci_init_client</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_deinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>hi_handle_select_event</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestScreenBlankingFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestWDResetStateFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestIdleTimeoutFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestRcfgStateFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestAllHashStateFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestRedirectionStateFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestServerPortFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestNcsiSettingsFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestPrivLevelFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestCertHashFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestUcPolicyFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestServerAddressFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestFovGetNvar</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestDropShipSealingPolicyFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestHostFqdnFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ValidateDnsSuffixOrFqdnName</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestConfigServerFqdnNameFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>TestPkiDnsSuffixFov</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>CsBistTestPrivacyLevelFunc</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>CsBistTestConfigurationElementsFunc</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>DomainFindLabelEnd</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>CheckDomainName</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>HostLabelIsValid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>DomainNameIsValid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>FQDNIsValid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>verify_validation_all</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_smip</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_ptt_alg_set</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_tcss_oem_config</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>verify_validation_file2_file3</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>verify_validation_file1</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_sku_brand</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_psr_files</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_pavp_files</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_amt_nvars</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_gpio_csme_pins</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_policy_pwd_blob</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_policy_cfg_rules</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>manuf_verify_mca</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>verify_nvars</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_translate_response_status</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_4_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_3_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_get_response</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_check_and_write_debug_data</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_deinit</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_resense_fpfs</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_update_svn</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_query_svn_info</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_query_fpf_value</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_set_fpf_value</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_srv_open_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_srv_close_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_3_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_srv_ioctl_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_srv_select_callback</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>main</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>val_mca_get_ctx</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>val_mca_set_ctx</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>val_get_manufacturing_state</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>val_mca_heci1_to_heci2</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_general_manifest_commit_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_ese_arbsvn_commit_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arbsvn_commit_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_arbsvn_get_info_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>create_dump_file</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_is_eom</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_1_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_3_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_is_ese_fpf.part.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>check_rw_allowed</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_file_info</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>is_fpf_input_valid</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>clean_manuf.isra.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_vfs_version</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_existing_nvar_entry</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_file_ex</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_file_attributes_ex</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_set_file_ex</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_commit_file</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_get_manuf_state_handler</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_0_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ct_printf_imp_2_full</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mca_hi_process_new_message</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>mchi_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>storage_rp_init</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>storage_get_rp_device_info</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>storage_rp_close</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>maestro_request_reset</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>gfx_info_get_gen_versions.part.0</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>gfx_info_get_gen_versions</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>GetSnowball</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SkuGetPlatformAttributes</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SkuGetCpuType</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SkuGetVproEssentialsBrandCapable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>SkuGetVproEntrepriseBrandCapable</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>sku_mgr_get_cpu_type</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>get_manufacturing_state</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>pwdmgr_test_password</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_alloc_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_free_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_register</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_unregister</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_receive_message</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_manuf_update_svn</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_manuf_read_payload</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_manuf_query_fuse_value</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_manuf_request_fuse_resensing</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_manuf_set_fuse_value</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>ese_proxy_query_usage_info</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>bup_bios_read_ar_counter</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>bup_bios_increment_ar_counter</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                                <tr style="background-color:#b3ffb3">
+                                    <td>getenv</td>
+                                    <td>False</td>
+                                    <td>False</td>
+                                    <td>True</td>
+                                </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <script>
+                    $(document).ready(function(){
+                        $("#filter-form").submit(function( event ) {
+
+                            //filter functions
+                            $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                                var func_name = $(tr_member).children("td").eq(0).text();
+                                var has_tag = $(tr_member).children("td").eq(1).text();
+                                var shoudl_have_tag = $(tr_member).children("td").eq(2).text();
+                                var resutl = $(tr_member).children("td").eq(3).text();
+
+
+                                var regex_func_name = $("#f_func_name").val()
+
+                                //check filter of cfi_true
+                                if(has_tag.toUpperCase() == "TRUE" && !$("#f_w_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_false
+                                else if(has_tag.toUpperCase() == "FALSE" && !$("#f_wo_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "TRUE" && !$("#f_should_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(shoudl_have_tag.toUpperCase() == "FALSE" && !$("#f_should_not_have_tag").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "TRUE" && !$("#f_pass").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check filter of cfi_none
+                                else if(resutl.toUpperCase() == "FALSE" && !$("#f_fail").is(':checked'))
+                                {
+                                    $(tr_member).hide();
+                                }
+
+                                //check the if fucntion name complies with the filter regex
+                                else if(! func_name.match(regex_func_name))
+                                {
+                                        $(tr_member).hide();
+                                }
+                                else
+                                {
+                                    $(tr_member).show();
+                                }
+
+                            });
+
+                            event.preventDefault();
+                        });
+                    });
+                    </script>
+
+        </body>
+    </html>
+

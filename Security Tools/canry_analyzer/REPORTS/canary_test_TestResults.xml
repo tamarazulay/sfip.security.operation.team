@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<testsuite tests="1" name="" timestamp="14:05:56  2023-01-17" failures="0" errors="0" time="0">
+    <testcase time="42.071616888046265" name="canary_test" classname="RUN_TST">
+        
+        
+        <system-out></system-out>
+        <system-err></system-err>
+        <domain></domain>
+        <component></component>
+        <subComponent></subComponent>
+        <vmsClass></vmsClass>
+        <category></category>
+        <excludeFromReport>false</excludeFromReport>
+    </testcase>
+</testsuite>

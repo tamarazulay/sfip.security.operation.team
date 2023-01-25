@@ -1,0 +1,967 @@
+
+    <!doctype html>
+    <html class="no-js" lang="en" dir="ltr">
+        <head>
+            <!-- <meta http-equiv="Refresh" content="3"> -->
+            <meta charset="utf-8">
+            <meta http-equiv="x-ua-compatible" content="ie=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Full Report - CANARY ANALYZER - storage.elf </title>
+            <link rel="stylesheet" href="../css/foundation.css">
+            <link rel="stylesheet" href="../css/app.css">
+            <script src="../js/app.js"></script>
+            <script src="../js/jquery.min.js"></script>
+        </head>
+
+        <body>
+            <!-- top bar start -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="row expanded">
+                        <div class="column">
+                            <img src="../img/logo-white.png" / width="70px" style="padding:3px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- top bar end -->
+
+            <div class="row collapse" style="margin-top:40px;">
+
+                <div class="columns" >
+
+                <!-- navigation bar start -->
+
+                <nav aria-label="You are here:" role="navigation">
+                    <ul class="breadcrumbs">
+                        <li><a href="../full_report.html">Full Report</a></li>
+                        <li>
+                            storage.elf.html
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- navigation bar end -->
+                    <h1>RESULT OF: storage.elf</h1>
+                </div>
+            </div>
+    
+            <!-- test overview start -->
+            <div class="row">
+                    <div class="callout ">
+                        <b style="font-size:24px;">Tatal number of function: 195</b>
+                        
+                        <table class="hover" style="border:1px">
+                                <thead>
+                                        <tr>
+    <th>None</th><th>NOTYPE</th><th>GCC-WITH-CANARY-SCRUB</th>
+                                        </tr>
+                                </thead>
+
+                                <tbody>
+                                        <tr><th>139</th><th>2</th><th>54</th>
+                                        </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- test overview end -->
+            <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_xor_call" type="checkbox" checked><label for="f_xor_call">XOR-Call</label>
+                            <input id="f_xor_inline" type="checkbox" checked><label for="f_xor_inline">XOR-Inline</label>
+                            <input id="f_gcc_scrub" type="checkbox" checked><label for="f_gcc_scrub">GCC-Scrubbing</label>
+                            <input id="f_gcc_inline" type="checkbox" checked><label for="f_gcc_inline">GCC-Inline</label>
+                            <input id="f_whitelist" type="checkbox" checked><label for="f_whitelist">White-listed functions</label>
+                            <input id="f_none" type="checkbox" checked><label for="f_none">No Canary</label>
+                            <input id="f_error" type="checkbox" checked><label for="f_error">ERROR</label><br>
+                            <input id="f_double_exit" type="checkbox" checked><label for="f_double_exit">Double_Exit</label><br>
+                            <input id="f_notype" type="checkbox"><label for="f_notype">NOTYPE (Not a fucntion: DEBUG ONLY)</label>
+                            <br><input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+    
+    <div class="row">
+        <table id="table-with-func-names" class="unstriped" style="border:1px">
+            <thead>
+                <tr>
+                    <th>Function name</th>
+                    <th>Type of canary</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>crtso_skip_env</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>cont</td>
+                    <td>NOTYPE</td>
+                </tr>
+                <tr>
+                    <td>storage_msg_cb</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_read</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getFileIndex</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>StorageRead</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>dfs_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_readfile</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>afs_get_next_cid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>get_offset_in_cache</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cache_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_physical_ftl_read_data_pages</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>StorageGetFileSize</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_getsize</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>dfs_getsize</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_getfilesize</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>StorageWrite</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_write</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_writefile</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>afs_allocate_chunk</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_physical_ftl_allocate_page</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_set_next_cid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cache_line_written</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>cache_flush</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_release_resources</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>cache_invalidate</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_delete_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_deletefile</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>dfs_mark_zombie_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_mark_zombie_file</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>storage_ioctl_cb</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_is_region_lock</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>spi_erase_block</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_get_region_size</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>dfs_force_full_reclaim</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_force_full_reclaim</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_force_full_reclaim_read_modify_write_page</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_srv_ifc_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_get_operating_data</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>NVM_Read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_srv_ifc_append</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_write_entry_to_appending_core</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>NVM_Write</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_srv_ifc_count_msg</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ndl_write_entry_to_counting_core</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ndl_srv_ifc_get_partition_info</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ndl_srv_ifc_get_capacity_info</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>_copyinitdata</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>_processinit</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>enc_ptr</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>enc_func_ptrs</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_tmr_cb</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>storage_error_handler</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_ed_cb</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_open_cb</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_close_cb</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>read_bpdt_snowball</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>main</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_lock_region</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>spi_perform_read_internal</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_perform_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>spi_perform_write</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_partition_updated</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_get_override_strap</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>spi_get_partition_info</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>spi_touch_int_cfg</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>spi_get_sfdp_basic_data</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>get_valid_uep_page</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>uep_read_with_crc_check</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>uep_write_with_readback</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>uep_read_data</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>uep_write_data</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_1_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_trim_fat_page_if_needed.isra.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_getfilesizetable</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_idle_reclaim</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_force_dirty_erase</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_is_fs_erased</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_getsizeTable</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_force_dirty_erase</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_idle_reclaim</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dfs_handle_fatal_error</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_realloc_file_entries</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>cfs_add_entry.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_scan_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>cfs_partial_init</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_full_init</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_prepare_grant</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_get_file_offset_in_nvm_by_fileno</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>cfs_update_partition</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>flash_area_erased</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>get_flog_size</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>flog_init</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_erase</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_get_critical_error_count</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ndl_open</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>storage_flog_lib_bypass</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_release_init_buffer</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_boundary_check</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_init_storage</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_count</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_info</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_index_from_other</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_index</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_offset</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_sub_pt_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_read</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_prepare_grant</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_read_with_grant</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_erase_block</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_erase</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_sub_pt_write</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_is_fpt_valid</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>fpm_bpdt_verify_crc32</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_verify_bpdt.constprop.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>fpm_read_bpdt</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>fpm_get_fpt_entry</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_read_validate_parse_fpt</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>fpm_load_fpts</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>fpm_init_bup</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_get_vfs_dma_grant</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>ct_printf_imp_0_full</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_uninit_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_is_valid_phy_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_partition_check</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sdl_translate_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dram_dev_read.part.0</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>check_overlap.part.0</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_block_access</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dram_dev_read</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_read_with_grant_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_read_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>dram_dev_write</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_write_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_prepare_sdl_init_params</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_init_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_valid_boot_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_read_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>check_overlap</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_prepare_grant_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_read_with_grant_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_write_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_write_with_grant_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_erase_block_ex_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_erase_block_new</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_erase_block_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_partition_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_partition_offset_in_nvm</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_is_bccr_layout</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_present_boot_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_dram_dev_init_new</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_partition_enabled</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_partition_type</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_phy_partition_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_phy_partition_page_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_is_partition_enabled</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_if_load_boot_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_partition_type</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_log_partition_offset</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_log_partition_length</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_log_partition_length</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_mapped_phy_partition</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_phy_partition_page_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_phy_partition_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_phy_partition_offset</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_get_phy_partition_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_phy_partition_size</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_spi_get_region_base_address</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_emmc_ufs_get_phy_partition_id</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_logical_partition_info</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>sdl_set_physical_partition_info</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>is_non_shared_handle_valid</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>NVM_notifications_register</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>NVM_NotifyStatusChanged</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>NVM_getNVMStatus</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>NVM_critical_section_start</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>NVM_critical_section_end</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_utils_read_file</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>is_call_to_vfs_allowed</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>storage_utils_read_snowball</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>lib_crc32</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>afs_physical_ftl_idle_reclaim</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvIsSafActive</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvGetDeviceInfo</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvGetFlashOverrideStrap</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiTouchConfig</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvGetNumDevices</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvGetSfdpParamData</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>SpiDrvGetSfdpHeader</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>capture_kernel_error_log</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>gpdma_open</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>gpdma_dma_csme</td>
+                    <td>GCC-WITH-CANARY-SCRUB</td>
+                </tr>
+                <tr>
+                    <td>getenv</td>
+                    <td>None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <script>
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var canary_type = $(tr_member).children("td").eq(1).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of xor call
+                            if(canary_type.toUpperCase() == "XOR-CALL" && !$("#f_xor_call").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+
+                            //check filter of xor inline
+                            else if(canary_type.toUpperCase() == "XOR-INLINE" && !$("#f_xor_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            //check filter of gcc  with canary scrubbing call
+                            else if(canary_type.toUpperCase() == "GCC-WITH-CANARY-SCRUB" && !$("#f_gcc_scrub").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }                            
+
+                            //check filter of gcc call
+                            else if(canary_type.toUpperCase() == "GCC-INLINE" && !$("#f_gcc_inline").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of white-list
+                            else if(canary_type.toUpperCase() == "WHITE-LIST" && !$("#f_whitelist").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of none
+                            else if(canary_type.toUpperCase() == "NONE" && !$("#f_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of notype
+                            else if(canary_type.toUpperCase() == "NOTYPE" && !$("#f_notype").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+                            
+                            else if(canary_type.toUpperCase() == "ERROR" && !$("#f_error").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+							
+                            else if(canary_type.toUpperCase() == "DOUBLE_EXIT" && !$("#f_double_exit").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
+

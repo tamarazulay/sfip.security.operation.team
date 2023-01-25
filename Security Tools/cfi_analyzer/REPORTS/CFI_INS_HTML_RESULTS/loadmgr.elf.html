@@ -1,0 +1,1541 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./cfi_instrumentation_report.html">TAG CHECK REPORT</a></li>
+                    <li>
+                        loadmgr.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: loadmgr.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                </br>
+
+                    <table class="hover" style="border:1px"">
+                            <thead>
+                                    <tr>
+                                        <th># OF FUNCTIONS</th>
+                                        <th># OF INDIRECT CALLS</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>125</td>
+                                        <td>1</td>
+                                    </tr>
+                            </tbody>
+
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_cfi_true" type="checkbox" checked><label for="f_cfi_true">
+                            Filter function that all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_false" type="checkbox" checked><label for="f_cfi_false">
+                            Filter function that not all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_none" type="checkbox" checked><label for="f_cfi_none">
+                            Filter function that don't have any indirect call</label><br/>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                <table style="border:1px" class="unstriped" id="table-with-func-names">
+                    <thead>
+                        <tr>
+                            <th>Function Name</th>
+                            <th># of indirect calls from the function</th>
+                            <th>Does all off them have the CFI instrumentation?</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+
+
+
+                        <tr "">
+                            <td>_start</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>crtso</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>crtso_skip_env</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>cont</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_copyinitdata</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_processinit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>enc_ptr</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>enc_func_ptrs</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>read_boot_critical_fuse</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_close_cb</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_open_cb</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_ioctl_cb</td>
+                            <td>1</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_msg_cb</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_imp_5_full</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_timeout_cb</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_select_cb</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>main</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_start_load_process_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_abort_load_process_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_verify_manifest_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_verify_manifest_for_usage_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_anti_roll_back_status_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_commit_anti_roll_back_updates_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_common_get_dword_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_common_set_dword_ioctl_handler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_install_keys</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_uninstall_keys</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_boot_path_and_type</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_arbs</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_key_manifests</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_keys</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_key_data_for_usage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_spawn_process</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_create_iup_state</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_find_iup_update_index</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_does_module_metadata_file_exist</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_write_module_metadata_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_destroy_module_metadata_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_build_and_store_module_metadata_files</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_process_running</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_process_type_module</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_pid_from_module_name</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_cse_reset</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_bccr_available</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_set_load_error</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_oem_ifp_key_hash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_OEMKM_KP_set</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_ignore_oem_km_mismatch</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_install_keys_SVN_check_of_IUP</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_read_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_read_data_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_write_data_file</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_measured_iup</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_msrmnt_valid_bit_set_value</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_msrmnt_table_append_entry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_unload_manifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_and_hash_manifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_handle_error</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_finalize_iup_load</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_imp_6_full.constprop.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>vector32_remove.constprop.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>init_nftp_ctx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_and_validate_ftp_manifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_finish_msrmnt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_iup_svn_check</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_and_validate_iup_manifests</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_on_terminated_process</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_on_fwupdate_complete</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_no_more_modules</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_load_module</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_on_ibl_load_complete</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_handle_pm_notification</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_update_arb_svn_snowball</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_rsa_verify_manifest_for_usage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_find_iup_state_using_name</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>manifest_load</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_copy_and_swap</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_swap</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_check_and_update_nvar_svn</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>is_cpu_signed_manifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_util_verify_manifest_ext</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_converted_usage_index</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_number_of_keys_in_KM</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_get_number_of_modules_in_manifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_is_module_IUP</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_arb_is_svn_failure_allowed</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>manifest_check_PID_extension</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>manifest_check_extension</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>manifest_check</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>calc_manifest_hash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstIsPvCheckNeeded</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoHashSha</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoRSAEncrypt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoHashSha_ManifestHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstIsXMSSEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoXMSSVerifySignature</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedSwapByteOrder</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_imp_0_full</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedValidateSignature3kPss</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerify_RSA_3K_PublicKeyHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerify_XMSS_PublicKeyHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerifyHeader</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerifyManifestEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_tcss_save_in_aon.constprop.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_tcss_hash_imr_and_save_in_aon</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ldr_tcss_s3_optimize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>nvm_ioctl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>nvm_info_open</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>nvm_get_info</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>nvm_info_close</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bup_maestro_perform_bad_image_path</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bup_msrmnt_open</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bup_msrmnt_get_info</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bup_msrmnt_append_iup</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bup_msrmnt_lock</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>getenv</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>waitpid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>spawn_internal</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>spawn_async</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>pm_get_last_spawn_pid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>get_proc_stat</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fclose</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fopen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>remove</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>creat</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+                    </tbody>
+                </table>
+            </div>
+
+
+        <script>
+        
+        
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var cfi_instrumentation = $(tr_member).children("td").eq(2).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of cfi_true
+                            if(cfi_instrumentation.toUpperCase() == "TRUE" && !$("#f_cfi_true").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_false
+                            else if(cfi_instrumentation.toUpperCase() == "FALSE" && !$("#f_cfi_false").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_none
+                            else if(cfi_instrumentation.toUpperCase() == "N/A" && !$("#f_cfi_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>

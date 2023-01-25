@@ -1,0 +1,2839 @@
+
+<!doctype html>
+<html class="no-js" lang="en" dir="ltr">
+    <head>
+        <!-- <meta http-equiv="Refresh" content="3"> -->
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CFI ANALYZER - amt.elf </title>
+        <link rel="stylesheet" href="../css/foundation.css">
+        <link rel="stylesheet" href="../css/app.css">
+        <script src="../js/app.js"></script>
+        <script src="../js/jquery.min.js"></script>
+    </head>
+
+    <body>
+
+        <!-- top bar start -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="row expanded">
+                    <div class="column">
+                        <img src="../img/logo-white.png" width="70px" style="padding:3px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- top bar end -->
+
+        <div class="row collapse" style="margin-top:40px;">
+
+            <div class="columns" >
+
+            <!-- navigation bar start -->
+
+            <nav aria-label="You are here:" role="navigation">
+                <ul class="breadcrumbs">
+                    <li><a href="../full_report.html">Full Report</a></li>
+                    <li><a href="./cfi_instrumentation_report.html">TAG CHECK REPORT</a></li>
+                    <li>
+                        idlm.elf
+                    </li>
+                </ul>
+            </nav>
+
+
+            <!-- navigation bar end -->
+                <h1>RESULT OF: idlm.elf</h1>
+            </div>
+        </div>
+
+        <!-- test overview start -->
+        <div class="row">
+                <div class="callout ">
+                    <h3>CFI Instrumentation report:</h3>
+                </br>
+
+                    <table class="hover" style="border:1px"">
+                            <thead>
+                                    <tr>
+                                        <th># OF FUNCTIONS</th>
+                                        <th># OF INDIRECT CALLS</th>
+                                    </tr>
+                            </thead>
+
+                            <tbody>
+                                    <tr>
+                                        <td>243</td>
+                                        <td>0</td>
+                                    </tr>
+                            </tbody>
+
+                    </table>
+                </div>
+            </div>
+            <!-- test overview end -->
+        <!-- filter box start -->
+
+            <div class="row">
+                    <fieldset class="fieldset">
+                        <legend style="font-size:24px;">Filter: [you can use regex]</legend>
+                        <form id="filter-form">
+                            <label for="f_func_name">Function(s) name</label><input id="f_func_name" type="text">
+                            <input id="f_cfi_true" type="checkbox" checked><label for="f_cfi_true">
+                            Filter function that all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_false" type="checkbox" checked><label for="f_cfi_false">
+                            Filter function that not all indirect call contain CFI instrumentation</label><br/>
+                            <input id="f_cfi_none" type="checkbox" checked><label for="f_cfi_none">
+                            Filter function that don't have any indirect call</label><br/>
+
+                            <input class="button" type="submit" value="FILTER">
+                        </form>
+                    </fieldset>
+            </div>
+
+            <!-- filter box end -->
+
+            <div class="row">
+
+
+                <table style="border:1px" class="unstriped" id="table-with-func-names">
+                    <thead>
+                        <tr>
+                            <th>Function Name</th>
+                            <th># of indirect calls from the function</th>
+                            <th>Does all off them have the CFI instrumentation?</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+
+
+
+                        <tr "">
+                            <td>__text</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>__udivdi3</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_find_last_set</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_find_last_set_ex</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_find_first_set_and_clear</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memcpy</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memset</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memcpy_unprotected</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memset_unprotected</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>IdlmPlatformDfxChangeAllowed</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ModuleEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Idlm_Rbe_ModuleEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_params</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_priv_0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_priv_1</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_priv_2</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_priv_3</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_priv_4</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_params_noid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_imp_0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_print_filtered_msg</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_npk</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memcpy_s</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>strnlen_s</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>strncpy_s</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memzero_secure</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_ConfigureIoMmu</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_Hash_ShaCalc</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOS_CalcHashPID</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSetBadImageCauseInternal</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>CONVERT_PRE_OS_STATUS_TO_RBE_STATUS</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeBullseyeCoverageDump</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Rbe_Halt_mIA</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeCleanup_Halt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeFindFptEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeFindSnowballRecord</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeAddSnowballRecordHeader</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeWriteSnowballData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbePrtcInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeUpdatePrtcTimeOnDeepRst</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeGetUTOKNonce</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSetBadImageCause_DataPartError</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSetBadImageCause_BootPartError</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeConvertSubPartIdx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeFindExtInManifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeParseRotKM</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeValidateRotKeyManifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeValidateManifestEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSetAllSaiTrusted</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeLoadBpdt_FptEntries</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeArbCheck_Legacy</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Rbe_SoC_PCH_ContextClear</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSbtInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSusramInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeLockTRCCTRReg</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSetEarlyBootPerfTimeStamp</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>copyinitdata</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeUnmapInitData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeInitData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeInitDataFromSnowball</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeAttSbConfigure</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeInitialInitCtx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeUnrecoverableErrorEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeUnrecoverableError</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSecurityCheck</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>__stack_chk_fail</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbePerformIsolation</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstIsPvCheckNeeded</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeConfigSBForFuseCtrl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeInitHw</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageDrvRead</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageCachedRead</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeValidateFptHeader.constprop.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeReadBPDTSnowballAndUpdateBootDevice</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageReadBoot_ext</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageReadBoot</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageReadDataEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageReadData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageIsDataPartitionExists</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeStorageGetBootDevice</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeDfxSetPrivacyOptInVal</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeDfxGetSecurityPolicy</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeConfigureSidebandEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeConfigureSideband</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSecurityAssetsCleanup</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeInitTraceData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeFillNpkData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeNpkInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeSendFwResetRequest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbePmPerformFwReset</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbePmPerformColdReset</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbePmGenerateTransition</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_MapPage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_SramAllocPage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeGetMemAllocCtx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_Init</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_UnmapPage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_InstallPage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_MapAddress</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_WriteStackCanaryVal</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_InitStackCanary</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngrGetTranslationEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngrInitTranslationMngr</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_IoMmuInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_IoMmuUnconfigure</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeMemMngr_IoMmuConfigure</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeDrng_Init</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeDrng_GenerateDrbgRbeSeed</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeDrng_GetRandomData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoHashSha</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_Rsa_Encrypt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoRSAEncrypt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoHashSha_ManifestHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstIsXMSSEnabled</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedCryptoXMSSVerifySignature</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Platform_Is_EOM</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>RbeEnterDam</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SecureToken_LoadCredential</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SecureDebug_RequestIntelUnlock</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SecureToken_ProcessToken</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>process_secure_debug_token</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>GetExpectedManifestHeaderLen</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>FindExtension</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstFindExtInManifest</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedSwapByteOrder</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ct_printf_imp_0_full</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>SharedValidateSignature3kPss</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerify_RSA_3K_PublicKeyHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerify_XMSS_PublicKeyHash</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerifyHeader</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MfstVerifyManifestEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_FindSnowballRecord</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_GetSecureTime</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_IsAonStructCrcValid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_IsPlatformIntelUnlocked</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_LasAddressRangeToLasPageIndexRange</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_Iommu_FindIacpWindow</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_Iommu_WaitForAunitUpdate</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_IsDfxlocked</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOs_GetUniquePID</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaConfigIoMmu</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaSetAesCommand</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaStart</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaSetPointers</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsLib_InitDmaEngines</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_GetKeyAttribute</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_IsKeySlotLocked</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_IsKeySlotValid</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_LoadKeyToCipher</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_LoadKeyFromCipher</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_InvalidateKey</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>WaitFor_AesHW</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Aes_CipherConfig</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>HcuDma_WaitCompletion</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_CipherConfig</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hash_PostProcessing</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hash_Hmac256KeyDerive</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_CipherConfigEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Eau_RsaEncrypt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Crypto_Cleanup</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsLib_Storage_GetDataDeviceArea</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsLib_Storage_BootPartIdToStoragePartition</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsLib_Storage_StoragePartitionToBootPartId</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsLib_Storage_DetermineBootPartFromAON</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemCheckAllocRange</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>PreOsMemMgr_Init</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_copy_bits_row</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_get_fuse_data</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_read_fuseram</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_read_normal_fuse_file.constprop.0</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_init_context</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_get_semaphore</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_release_semaphore</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>fpf_get_sip_sram_row</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Drng_GetRandomData</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>WriteFifo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Aes_ExitSksMode</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_ExitSksMode</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>WaitFor_SksHW</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_GetPrivilegeLevel</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_SetPrivilegeLevel</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_LoadKeyToCipher_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_LoadKeyFromCipher_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Sks_InvalidateKey_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>WaitFor_AesHW_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Aes_CipherConfig_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Activate_HcuDma</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>HcuDma_WaitCompletion_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>CryptoSwapByteOrder</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_GetHashChain</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_CipherConfig_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>WaitFor_HcuFinalization</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hash_PostProcessing_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hash_Hmac256KeyDerive_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_GetHashChainEx</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Hcu_CipherConfigEx_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Crypto_Cleanup_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemDwordCopy</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Eau_WaitCompletion</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Eau_RsaEncrypt_Impl</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Rsa_Encrypt</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>power_halt_mIA</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>ClearAllTransitionLog</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>GlobalReset_Type_7</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>GlobalReset_Type_8</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaInit</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaUnconfigIoMmu</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaConfigureIcv</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaPageCopyWaitTillDone</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_pDmaPageCopyStart</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_IoMmu_ConfigWindow</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_IoMmu_UnconfigWindow</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_IoMmu_MapEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_IoMmu_UnmapEntry</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_SramAllocPage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>MemMngrPrvt_SramFreePage</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_WriteRawToRegArray</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_SetCrcAndWriteToRegArray</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>DswramSetCrcAndWrite</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_Phys_StorageDrvGetPartitionInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_Phys_StorageDrvRead</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_StorageDrvGetAndValidateLayoutPtrs</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>_StorageDrvInitLogicalPartitions</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>StorageDrvInitialize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>StorageDrvValidateLogicalPartPtr</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>StorageDrvGetPartitionInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>StorageDrvRead</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Spi_CheckDevice</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Spi_ValidateCseRegion</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Spi_Initialize</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Spi_StorageRead</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>Spi_GetPartitionInfo</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>crc8</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>lib_crc32</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_set_one</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_test</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>bitarray_xor</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>get_timestamp</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>strncmp</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>memcmp_all</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>halt_mIA</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+
+
+                        <tr "">
+                            <td>DefaultTrapHandler</td>
+                            <td>0</td>
+                            <td style="background-color:green;color:white;">True</td>
+                        </tr>
+
+
+
+
+                    </tbody>
+                </table>
+            </div>
+
+
+        <script>
+        
+        
+                $(document).ready(function(){
+                    $("#filter-form").submit(function( event ) {
+
+                        //filter functions
+                        $("#table-with-func-names tbody tr").each(function(index, tr_member) {
+
+                            var func_name = $(tr_member).children("td").eq(0).text();
+                            var cfi_instrumentation = $(tr_member).children("td").eq(2).text();
+                            var regex_func_name = $("#f_func_name").val()
+
+                            //check filter of cfi_true
+                            if(cfi_instrumentation.toUpperCase() == "TRUE" && !$("#f_cfi_true").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_false
+                            else if(cfi_instrumentation.toUpperCase() == "FALSE" && !$("#f_cfi_false").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check filter of cfi_none
+                            else if(cfi_instrumentation.toUpperCase() == "N/A" && !$("#f_cfi_none").is(':checked'))
+                            {
+                                $(tr_member).hide();
+                            }
+
+                            //check the if fucntion name complies with the filter regex
+                            else if(! func_name.match(regex_func_name))
+                            {
+                                    $(tr_member).hide();
+                            }
+                            else
+                            {
+                                $(tr_member).show();
+                            }
+
+                        });
+
+                        event.preventDefault();
+                    });
+                });
+                </script>
+
+    </body>
+</html>
