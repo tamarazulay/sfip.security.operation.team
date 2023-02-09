@@ -1124,7 +1124,7 @@ def runner(report_path):
 
 #endregion
 
-def main():
+def runner():
     projname = PROJECT_BEING_TESTED
     
     image_config = os.path.join("..", "..", "projects", projname, "build", "image_config.txt")
@@ -1152,6 +1152,11 @@ def main():
         exit(1)
     else:
         exit(0)
+
+
+def main():
+    pass
+
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<testsuite tests="1" name="" timestamp="10:43:50  2023-01-31" failures="0" errors="0" time="0">
+    <testcase time="1675154626.3377285" name="cet_in_binary_check" classname="RUN_TST">
+        
+        
+        <system-out></system-out>
+        <system-err></system-err>
+        <domain></domain>
+        <component></component>
+        <subComponent></subComponent>
+        <vmsClass></vmsClass>
+        <category></category>
+        <excludeFromReport>false</excludeFromReport>
+    </testcase>
+</testsuite>
