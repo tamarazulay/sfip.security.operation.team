@@ -1,5 +1,5 @@
 
-/home/gerimashrik/Security_Tests_for_ESE/CET_checker/efw.elf:     file format elf32-i386
+D:\Workspace\imashrik\sfip.security.operation.team\ESE_tools\CET_checker\projects\mtl_m\efw.elf:     file format elf32-i386
 
 
 Disassembly of section .text_s:
@@ -8,16 +8,16 @@ Disassembly of section .text_s:
    40000:	ea 07 00 04 00 08 00 	ljmp   $0x8,$0x40007
 
 00040007 <_next_instr>:
-   40007:	f3 0f 1e fb          	endbr32 
+   40007:	f3 0f 1e fb          	repz nop %ebx
    4000b:	c3                   	ret    
 
 0004000c <_start>:
-   4000c:	f3 0f 1e fb          	endbr32 
+   4000c:	f3 0f 1e fb          	repz nop %ebx
    40010:	fa                   	cli    
    40011:	e9 99 01 00 00       	jmp    401af <pre_load>
 
 00040016 <_init>:
-   40016:	f3 0f 1e fb          	endbr32 
+   40016:	f3 0f 1e fb          	repz nop %ebx
    4001a:	e9 6d 01 00 00       	jmp    4018c <sys_entry>
 
 0004001f <misa_reg_set_bit>:
@@ -89,11 +89,14 @@ Disassembly of section .text_s:
    400c0:	0f 20 e0             	mov    %cr4,%eax
    400c3:	0d 00 00 80 00       	or     $0x800000,%eax
    400c8:	0f 22 e0             	mov    %eax,%cr4
-   400cb:	f3 0f 01 e8          	setssbsy 
-   400cf:	e8 3e 3b 00 00       	call   43c12 <iommu_cleanup>
-   400d4:	e8 ad 10 00 00       	call   41186 <att_init>
-   400d9:	68 58 1b 00 00       	push   $0x1b58
-   400de:	6a 00                	push   $0x0
+   400cb:	f3 0f 01             	repz (bad) 
+   400ce:	e8 e8 3e 3b 00       	call   3f3fbb <packet.5+0x278043>
+   400d3:	00 e8                	add    %ch,%al
+   400d5:	ad                   	lods   %ds:(%esi),%eax
+   400d6:	10 00                	adc    %al,(%eax)
+   400d8:	00 68 58             	add    %ch,0x58(%eax)
+   400db:	1b 00                	sbb    (%eax),%eax
+   400dd:	00 6a 00             	add    %ch,0x0(%edx)
    400e0:	6a 00                	push   $0x0
    400e2:	68 e8 03 00 00       	push   $0x3e8
    400e7:	68 58 00 44 00       	push   $0x440058
@@ -2258,142 +2261,142 @@ Disassembly of section .text_s:
    41bc8:	c3                   	ret    
 
 00041bc9 <__isr_0_DIV_ERR__>:
-   41bc9:	f3 0f 1e fb          	endbr32 
+   41bc9:	f3 0f 1e fb          	repz nop %ebx
    41bcd:	6a 00                	push   $0x0
    41bcf:	6a 00                	push   $0x0
    41bd1:	e9 f8 00 00 00       	jmp    41cce <_save_regs>
 
 00041bd6 <__isr_1_DEBUG_EXCEPTION__>:
-   41bd6:	f3 0f 1e fb          	endbr32 
+   41bd6:	f3 0f 1e fb          	repz nop %ebx
    41bda:	6a 00                	push   $0x0
    41bdc:	6a 01                	push   $0x1
    41bde:	e9 eb 00 00 00       	jmp    41cce <_save_regs>
 
 00041be3 <__isr_2_NMI_INTERRUPT__>:
-   41be3:	f3 0f 1e fb          	endbr32 
+   41be3:	f3 0f 1e fb          	repz nop %ebx
    41be7:	6a 00                	push   $0x0
    41be9:	6a 02                	push   $0x2
    41beb:	e9 de 00 00 00       	jmp    41cce <_save_regs>
 
 00041bf0 <__isr_3_BREAKPOINT__>:
-   41bf0:	f3 0f 1e fb          	endbr32 
+   41bf0:	f3 0f 1e fb          	repz nop %ebx
    41bf4:	6a 00                	push   $0x0
    41bf6:	6a 03                	push   $0x3
    41bf8:	e9 d1 00 00 00       	jmp    41cce <_save_regs>
 
 00041bfd <__isr_4_INTO_DETECTED_OVERFLOW__>:
-   41bfd:	f3 0f 1e fb          	endbr32 
+   41bfd:	f3 0f 1e fb          	repz nop %ebx
    41c01:	6a 00                	push   $0x0
    41c03:	6a 04                	push   $0x4
    41c05:	e9 c4 00 00 00       	jmp    41cce <_save_regs>
 
 00041c0a <__isr_5_BOUND_RANGE_EXCEEDED__>:
-   41c0a:	f3 0f 1e fb          	endbr32 
+   41c0a:	f3 0f 1e fb          	repz nop %ebx
    41c0e:	6a 00                	push   $0x0
    41c10:	6a 05                	push   $0x5
    41c12:	e9 b7 00 00 00       	jmp    41cce <_save_regs>
 
 00041c17 <__isr_6_INVALID_OPCODE__>:
-   41c17:	f3 0f 1e fb          	endbr32 
+   41c17:	f3 0f 1e fb          	repz nop %ebx
    41c1b:	6a 00                	push   $0x0
    41c1d:	6a 06                	push   $0x6
    41c1f:	e9 aa 00 00 00       	jmp    41cce <_save_regs>
 
 00041c24 <__isr_7_DEVICE_NOT_AVAILABLE__>:
-   41c24:	f3 0f 1e fb          	endbr32 
+   41c24:	f3 0f 1e fb          	repz nop %ebx
    41c28:	6a 00                	push   $0x0
    41c2a:	6a 07                	push   $0x7
    41c2c:	e9 9d 00 00 00       	jmp    41cce <_save_regs>
 
 00041c31 <__isr_8_ODOUBLE_FAULT__>:
-   41c31:	f3 0f 1e fb          	endbr32 
+   41c31:	f3 0f 1e fb          	repz nop %ebx
    41c35:	6a 08                	push   $0x8
    41c37:	e9 92 00 00 00       	jmp    41cce <_save_regs>
 
 00041c3c <__isr_10_INVALID_TASK_STATE_SEGMENT__>:
-   41c3c:	f3 0f 1e fb          	endbr32 
+   41c3c:	f3 0f 1e fb          	repz nop %ebx
    41c40:	6a 0a                	push   $0xa
    41c42:	e9 87 00 00 00       	jmp    41cce <_save_regs>
 
 00041c47 <__isr_11_SEGMENT_NOT_PRESENT__>:
-   41c47:	f3 0f 1e fb          	endbr32 
+   41c47:	f3 0f 1e fb          	repz nop %ebx
    41c4b:	6a 0b                	push   $0xb
    41c4d:	eb 7f                	jmp    41cce <_save_regs>
 
 00041c4f <__isr_12_STACK_FAULT__>:
-   41c4f:	f3 0f 1e fb          	endbr32 
+   41c4f:	f3 0f 1e fb          	repz nop %ebx
    41c53:	6a 0c                	push   $0xc
    41c55:	eb 77                	jmp    41cce <_save_regs>
 
 00041c57 <__isr_13_GENERAL_PROTECTION__>:
-   41c57:	f3 0f 1e fb          	endbr32 
+   41c57:	f3 0f 1e fb          	repz nop %ebx
    41c5b:	6a 0d                	push   $0xd
    41c5d:	eb 6f                	jmp    41cce <_save_regs>
 
 00041c5f <__isr_14_PAGE_FAULT__>:
-   41c5f:	f3 0f 1e fb          	endbr32 
+   41c5f:	f3 0f 1e fb          	repz nop %ebx
    41c63:	6a 0e                	push   $0xe
    41c65:	eb 67                	jmp    41cce <_save_regs>
 
 00041c67 <__isr_16_FLOATING_POINT_ERROR__>:
-   41c67:	f3 0f 1e fb          	endbr32 
+   41c67:	f3 0f 1e fb          	repz nop %ebx
    41c6b:	6a 00                	push   $0x0
    41c6d:	6a 10                	push   $0x10
    41c6f:	eb 5d                	jmp    41cce <_save_regs>
 
 00041c71 <__isr_17_ALIGNMENT_CHECK__>:
-   41c71:	f3 0f 1e fb          	endbr32 
+   41c71:	f3 0f 1e fb          	repz nop %ebx
    41c75:	6a 11                	push   $0x11
    41c77:	eb 55                	jmp    41cce <_save_regs>
 
 00041c79 <__isr_18_MACHINE_CHECK__>:
-   41c79:	f3 0f 1e fb          	endbr32 
+   41c79:	f3 0f 1e fb          	repz nop %ebx
    41c7d:	f4                   	hlt    
    41c7e:	eb 4e                	jmp    41cce <_save_regs>
 
 00041c80 <__isr_21_CONTROL_PROTECTION__>:
-   41c80:	f3 0f 1e fb          	endbr32 
+   41c80:	f3 0f 1e fb          	repz nop %ebx
    41c84:	6a 15                	push   $0x15
    41c86:	eb 46                	jmp    41cce <_save_regs>
 
 00041c88 <__isr_32_SYSCALL__>:
-   41c88:	f3 0f 1e fb          	endbr32 
+   41c88:	f3 0f 1e fb          	repz nop %ebx
    41c8c:	6a 00                	push   $0x0
    41c8e:	6a 20                	push   $0x20
    41c90:	eb 3c                	jmp    41cce <_save_regs>
 
 00041c92 <__isr_33_HW_DEV_0__>:
-   41c92:	f3 0f 1e fb          	endbr32 
+   41c92:	f3 0f 1e fb          	repz nop %ebx
    41c96:	6a 00                	push   $0x0
    41c98:	6a 21                	push   $0x21
    41c9a:	eb 32                	jmp    41cce <_save_regs>
 
 00041c9c <__isr_34_HW_DEV_1__>:
-   41c9c:	f3 0f 1e fb          	endbr32 
+   41c9c:	f3 0f 1e fb          	repz nop %ebx
    41ca0:	6a 00                	push   $0x0
    41ca2:	6a 22                	push   $0x22
    41ca4:	eb 28                	jmp    41cce <_save_regs>
 
 00041ca6 <__isr_35_HW_DEV_2__>:
-   41ca6:	f3 0f 1e fb          	endbr32 
+   41ca6:	f3 0f 1e fb          	repz nop %ebx
    41caa:	6a 00                	push   $0x0
    41cac:	6a 23                	push   $0x23
    41cae:	eb 1e                	jmp    41cce <_save_regs>
 
 00041cb0 <__isr_36_HW_DEV_3__>:
-   41cb0:	f3 0f 1e fb          	endbr32 
+   41cb0:	f3 0f 1e fb          	repz nop %ebx
    41cb4:	6a 00                	push   $0x0
    41cb6:	6a 24                	push   $0x24
    41cb8:	eb 14                	jmp    41cce <_save_regs>
 
 00041cba <__isr_37_HW_DEV_4__>:
-   41cba:	f3 0f 1e fb          	endbr32 
+   41cba:	f3 0f 1e fb          	repz nop %ebx
    41cbe:	6a 00                	push   $0x0
    41cc0:	6a 25                	push   $0x25
    41cc2:	eb 0a                	jmp    41cce <_save_regs>
 
 00041cc4 <__isr_38_HW_DEV_5__>:
-   41cc4:	f3 0f 1e fb          	endbr32 
+   41cc4:	f3 0f 1e fb          	repz nop %ebx
    41cc8:	6a 00                	push   $0x0
    41cca:	6a 26                	push   $0x26
    41ccc:	eb 00                	jmp    41cce <_save_regs>
@@ -2434,10 +2437,10 @@ Disassembly of section .text_s:
    41d0e:	b9 aa 06 00 00       	mov    $0x6aa,%ecx
    41d13:	0f 32                	rdmsr  
    41d15:	83 e8 07             	sub    $0x7,%eax
-   41d18:	f3 0f 1e c9          	rdsspd %ecx
+   41d18:	f3 0f 1e c9          	repz nop %ecx
    41d1c:	29 c8                	sub    %ecx,%eax
    41d1e:	c1 e8 02             	shr    $0x2,%eax
-   41d21:	f3 0f ae e8          	incsspd %eax
+   41d21:	f3 0f ae e8          	repz lfence 
    41d25:	58                   	pop    %eax
    41d26:	58                   	pop    %eax
    41d27:	8b 58 44             	mov    0x44(%eax),%ebx
@@ -24834,7 +24837,7 @@ Disassembly of section .text_u:
    4f001:	89 e5                	mov    %esp,%ebp
    4f003:	56                   	push   %esi
    4f004:	53                   	push   %ebx
-   4f005:	e8 f6 6f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f005:	e8 f6 6f ff ff       	call   46000 <_text_s_end>
    4f00a:	81 c3 1e 1f 01 00    	add    $0x11f1e,%ebx
    4f010:	8b 45 08             	mov    0x8(%ebp),%eax
    4f013:	8b 75 0c             	mov    0xc(%ebp),%esi
@@ -24946,7 +24949,7 @@ Disassembly of section .text_u:
    4f13d:	53                   	push   %ebx
    4f13e:	89 c6                	mov    %eax,%esi
    4f140:	53                   	push   %ebx
-   4f141:	e8 ba 6e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f141:	e8 ba 6e ff ff       	call   46000 <_text_s_end>
    4f146:	81 c3 e2 1d 01 00    	add    $0x11de2,%ebx
    4f14c:	83 f8 02             	cmp    $0x2,%eax
    4f14f:	74 13                	je     4f164 <scheduler_execute_event+0x2e>
@@ -24985,7 +24988,7 @@ Disassembly of section .text_u:
    4f18b:	56                   	push   %esi
    4f18c:	31 d2                	xor    %edx,%edx
    4f18e:	53                   	push   %ebx
-   4f18f:	e8 6c 6e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f18f:	e8 6c 6e ff ff       	call   46000 <_text_s_end>
    4f194:	81 c3 94 1d 01 00    	add    $0x11d94,%ebx
    4f19a:	83 ec 28             	sub    $0x28,%esp
    4f19d:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -25042,7 +25045,7 @@ Disassembly of section .text_u:
    4f240:	55                   	push   %ebp
    4f241:	89 e5                	mov    %esp,%ebp
    4f243:	53                   	push   %ebx
-   4f244:	e8 b7 6d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f244:	e8 b7 6d ff ff       	call   46000 <_text_s_end>
    4f249:	81 c3 df 1c 01 00    	add    $0x11cdf,%ebx
    4f24f:	ff 75 08             	pushl  0x8(%ebp)
    4f252:	e8 1d 00 00 00       	call   4f274 <ip_load_com_check_for_messages>
@@ -25055,7 +25058,7 @@ Disassembly of section .text_u:
    4f25d:	55                   	push   %ebp
    4f25e:	89 e5                	mov    %esp,%ebp
    4f260:	53                   	push   %ebx
-   4f261:	e8 9a 6d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f261:	e8 9a 6d ff ff       	call   46000 <_text_s_end>
    4f266:	81 c3 c2 1c 01 00    	add    $0x11cc2,%ebx
    4f26c:	e8 d3 01 00 00       	call   4f444 <ip_load_com_init>
    4f271:	5b                   	pop    %ebx
@@ -25072,7 +25075,7 @@ Disassembly of section .text_u:
    4f280:	53                   	push   %ebx
    4f281:	8d bd 74 ff ff ff    	lea    -0x8c(%ebp),%edi
    4f287:	81 ec 90 00 00 00    	sub    $0x90,%esp
-   4f28d:	e8 6e 6d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f28d:	e8 6e 6d ff ff       	call   46000 <_text_s_end>
    4f292:	81 c3 96 1c 01 00    	add    $0x11c96,%ebx
    4f298:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    4f29e:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -25214,7 +25217,7 @@ Disassembly of section .text_u:
    4f448:	56                   	push   %esi
    4f449:	31 f6                	xor    %esi,%esi
    4f44b:	53                   	push   %ebx
-   4f44c:	e8 af 6b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f44c:	e8 af 6b ff ff       	call   46000 <_text_s_end>
    4f451:	81 c3 d7 1a 01 00    	add    $0x11ad7,%ebx
    4f457:	51                   	push   %ecx
    4f458:	8d bb 18 61 01 00    	lea    0x16118(%ebx),%edi
@@ -25257,7 +25260,7 @@ Disassembly of section .text_u:
    4f4af:	53                   	push   %ebx
    4f4b0:	8d 7d 90             	lea    -0x70(%ebp),%edi
    4f4b3:	83 ec 6c             	sub    $0x6c,%esp
-   4f4b6:	e8 45 6b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f4b6:	e8 45 6b ff ff       	call   46000 <_text_s_end>
    4f4bb:	81 c3 6d 1a 01 00    	add    $0x11a6d,%ebx
    4f4c1:	8b 55 0c             	mov    0xc(%ebp),%edx
    4f4c4:	89 55 88             	mov    %edx,-0x78(%ebp)
@@ -25307,7 +25310,7 @@ Disassembly of section .text_u:
    4f53e:	55                   	push   %ebp
    4f53f:	89 e5                	mov    %esp,%ebp
    4f541:	53                   	push   %ebx
-   4f542:	e8 b9 6a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f542:	e8 b9 6a ff ff       	call   46000 <_text_s_end>
    4f547:	81 c3 e1 19 01 00    	add    $0x119e1,%ebx
    4f54d:	8b 45 08             	mov    0x8(%ebp),%eax
    4f550:	83 f8 02             	cmp    $0x2,%eax
@@ -25327,7 +25330,7 @@ Disassembly of section .text_u:
    4f572:	57                   	push   %edi
    4f573:	56                   	push   %esi
    4f574:	53                   	push   %ebx
-   4f575:	e8 86 6a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f575:	e8 86 6a ff ff       	call   46000 <_text_s_end>
    4f57a:	81 c3 ae 19 01 00    	add    $0x119ae,%ebx
    4f580:	50                   	push   %eax
    4f581:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -25382,7 +25385,7 @@ Disassembly of section .text_u:
    4f602:	89 e5                	mov    %esp,%ebp
    4f604:	53                   	push   %ebx
    4f605:	83 ec 0c             	sub    $0xc,%esp
-   4f608:	e8 f3 69 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f608:	e8 f3 69 ff ff       	call   46000 <_text_s_end>
    4f60d:	81 c3 1b 19 01 00    	add    $0x1191b,%ebx
    4f613:	8b 45 08             	mov    0x8(%ebp),%eax
    4f616:	65 8b 0d 14 00 00 00 	mov    %gs:0x14,%ecx
@@ -25414,7 +25417,7 @@ Disassembly of section .text_u:
    4f65b:	89 e5                	mov    %esp,%ebp
    4f65d:	56                   	push   %esi
    4f65e:	53                   	push   %ebx
-   4f65f:	e8 9c 69 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f65f:	e8 9c 69 ff ff       	call   46000 <_text_s_end>
    4f664:	81 c3 c4 18 01 00    	add    $0x118c4,%ebx
    4f66a:	8b 75 08             	mov    0x8(%ebp),%esi
    4f66d:	ff 36                	pushl  (%esi)
@@ -25446,7 +25449,7 @@ Disassembly of section .text_u:
    4f6a7:	56                   	push   %esi
    4f6a8:	89 d7                	mov    %edx,%edi
    4f6aa:	53                   	push   %ebx
-   4f6ab:	e8 50 69 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f6ab:	e8 50 69 ff ff       	call   46000 <_text_s_end>
    4f6b0:	81 c3 78 18 01 00    	add    $0x11878,%ebx
    4f6b6:	83 ec 08             	sub    $0x8,%esp
    4f6b9:	89 4d ec             	mov    %ecx,-0x14(%ebp)
@@ -25503,7 +25506,7 @@ Disassembly of section .text_u:
    4f741:	89 45 f0             	mov    %eax,-0x10(%ebp)
    4f744:	31 c0                	xor    %eax,%eax
    4f746:	f3 ab                	rep stos %eax,%es:(%edi)
-   4f748:	e8 b3 68 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   4f748:	e8 b3 68 ff ff       	call   46000 <_text_s_end>
    4f74d:	81 c3 db 17 01 00    	add    $0x117db,%ebx
    4f753:	0f b6 c2             	movzbl %dl,%eax
    4f756:	89 85 ac fe ff ff    	mov    %eax,-0x154(%ebp)
@@ -26302,7 +26305,7 @@ Disassembly of section .text_u:
    502de:	57                   	push   %edi
    502df:	56                   	push   %esi
    502e0:	53                   	push   %ebx
-   502e1:	e8 1a 5d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   502e1:	e8 1a 5d ff ff       	call   46000 <_text_s_end>
    502e6:	81 c3 42 0c 01 00    	add    $0x10c42,%ebx
    502ec:	83 ec 14             	sub    $0x14,%esp
    502ef:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -26399,7 +26402,7 @@ Disassembly of section .text_u:
    503f9:	57                   	push   %edi
    503fa:	56                   	push   %esi
    503fb:	53                   	push   %ebx
-   503fc:	e8 ff 5b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   503fc:	e8 ff 5b ff ff       	call   46000 <_text_s_end>
    50401:	81 c3 27 0b 01 00    	add    $0x10b27,%ebx
    50407:	50                   	push   %eax
    50408:	8b 55 14             	mov    0x14(%ebp),%edx
@@ -26445,7 +26448,7 @@ Disassembly of section .text_u:
    50464:	57                   	push   %edi
    50465:	56                   	push   %esi
    50466:	53                   	push   %ebx
-   50467:	e8 94 5b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   50467:	e8 94 5b ff ff       	call   46000 <_text_s_end>
    5046c:	81 c3 bc 0a 01 00    	add    $0x10abc,%ebx
    50472:	50                   	push   %eax
    50473:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -26508,7 +26511,7 @@ Disassembly of section .text_u:
    5052f:	89 e5                	mov    %esp,%ebp
    50531:	56                   	push   %esi
    50532:	53                   	push   %ebx
-   50533:	e8 c8 5a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   50533:	e8 c8 5a ff ff       	call   46000 <_text_s_end>
    50538:	81 c3 f0 09 01 00    	add    $0x109f0,%ebx
    5053e:	8b 55 0c             	mov    0xc(%ebp),%edx
    50541:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -26562,7 +26565,7 @@ Disassembly of section .text_u:
    505c5:	55                   	push   %ebp
    505c6:	89 e5                	mov    %esp,%ebp
    505c8:	53                   	push   %ebx
-   505c9:	e8 32 5a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   505c9:	e8 32 5a ff ff       	call   46000 <_text_s_end>
    505ce:	81 c3 5a 09 01 00    	add    $0x1095a,%ebx
    505d4:	8b 55 08             	mov    0x8(%ebp),%edx
    505d7:	85 d2                	test   %edx,%edx
@@ -26585,7 +26588,7 @@ Disassembly of section .text_u:
    50600:	57                   	push   %edi
    50601:	56                   	push   %esi
    50602:	53                   	push   %ebx
-   50603:	e8 f8 59 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   50603:	e8 f8 59 ff ff       	call   46000 <_text_s_end>
    50608:	81 c3 20 09 01 00    	add    $0x10920,%ebx
    5060e:	8d 83 f8 e3 ff ff    	lea    -0x1c08(%ebx),%eax
    50614:	83 ec 2c             	sub    $0x2c,%esp
@@ -27372,7 +27375,7 @@ Disassembly of section .text_u:
    50fea:	55                   	push   %ebp
    50feb:	89 e5                	mov    %esp,%ebp
    50fed:	53                   	push   %ebx
-   50fee:	e8 0d 50 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   50fee:	e8 0d 50 ff ff       	call   46000 <_text_s_end>
    50ff3:	81 c3 35 ff 00 00    	add    $0xff35,%ebx
    50ff9:	8b 45 10             	mov    0x10(%ebp),%eax
    50ffc:	3d 00 80 00 00       	cmp    $0x8000,%eax
@@ -27422,7 +27425,7 @@ Disassembly of section .text_u:
    5105b:	57                   	push   %edi
    5105c:	56                   	push   %esi
    5105d:	53                   	push   %ebx
-   5105e:	e8 9d 4f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5105e:	e8 9d 4f ff ff       	call   46000 <_text_s_end>
    51063:	81 c3 c5 fe 00 00    	add    $0xfec5,%ebx
    51069:	83 ec 08             	sub    $0x8,%esp
    5106c:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -27791,7 +27794,7 @@ Disassembly of section .text_u:
    51530:	53                   	push   %ebx
    51531:	8b 75 08             	mov    0x8(%ebp),%esi
    51534:	ff 75 18             	pushl  0x18(%ebp)
-   51537:	e8 c4 4a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51537:	e8 c4 4a ff ff       	call   46000 <_text_s_end>
    5153c:	81 c3 ec f9 00 00    	add    $0xf9ec,%ebx
    51542:	8d 46 08             	lea    0x8(%esi),%eax
    51545:	8b 7d 14             	mov    0x14(%ebp),%edi
@@ -27834,7 +27837,7 @@ Disassembly of section .text_u:
    51593:	56                   	push   %esi
    51594:	89 c6                	mov    %eax,%esi
    51596:	53                   	push   %ebx
-   51597:	e8 64 4a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51597:	e8 64 4a ff ff       	call   46000 <_text_s_end>
    5159c:	81 c3 8c f9 00 00    	add    $0xf98c,%ebx
    515a2:	83 ec 08             	sub    $0x8,%esp
    515a5:	89 4d f0             	mov    %ecx,-0x10(%ebp)
@@ -27917,7 +27920,7 @@ Disassembly of section .text_u:
    51654:	53                   	push   %ebx
    51655:	8b 75 14             	mov    0x14(%ebp),%esi
    51658:	e8 32 ff ff ff       	call   5158f <att_sb_config>
-   5165d:	e8 9e 49 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5165d:	e8 9e 49 ff ff       	call   46000 <_text_s_end>
    51662:	81 c3 c6 f8 00 00    	add    $0xf8c6,%ebx
    51668:	0f b6 47 18          	movzbl 0x18(%edi),%eax
    5166c:	8b 55 0c             	mov    0xc(%ebp),%edx
@@ -27962,7 +27965,7 @@ Disassembly of section .text_u:
    516c8:	55                   	push   %ebp
    516c9:	89 e5                	mov    %esp,%ebp
    516cb:	53                   	push   %ebx
-   516cc:	e8 2f 49 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   516cc:	e8 2f 49 ff ff       	call   46000 <_text_s_end>
    516d1:	81 c3 57 f8 00 00    	add    $0xf857,%ebx
    516d7:	8b 45 08             	mov    0x8(%ebp),%eax
    516da:	83 f8 03             	cmp    $0x3,%eax
@@ -28041,7 +28044,7 @@ Disassembly of section .text_u:
    5176a:	89 e5                	mov    %esp,%ebp
    5176c:	53                   	push   %ebx
    5176d:	6a 00                	push   $0x0
-   5176f:	e8 8c 48 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5176f:	e8 8c 48 ff ff       	call   46000 <_text_s_end>
    51774:	81 c3 b4 f7 00 00    	add    $0xf7b4,%ebx
    5177a:	6a 00                	push   $0x0
    5177c:	8d 45 08             	lea    0x8(%ebp),%eax
@@ -28059,7 +28062,7 @@ Disassembly of section .text_u:
    51793:	55                   	push   %ebp
    51794:	89 e5                	mov    %esp,%ebp
    51796:	53                   	push   %ebx
-   51797:	e8 64 48 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51797:	e8 64 48 ff ff       	call   46000 <_text_s_end>
    5179c:	81 c3 8c f7 00 00    	add    $0xf78c,%ebx
    517a2:	8b 45 08             	mov    0x8(%ebp),%eax
    517a5:	ff 30                	pushl  (%eax)
@@ -28073,7 +28076,7 @@ Disassembly of section .text_u:
    517b2:	55                   	push   %ebp
    517b3:	89 e5                	mov    %esp,%ebp
    517b5:	53                   	push   %ebx
-   517b6:	e8 45 48 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   517b6:	e8 45 48 ff ff       	call   46000 <_text_s_end>
    517bb:	81 c3 6d f7 00 00    	add    $0xf76d,%ebx
    517c1:	e8 03 00 00 00       	call   517c9 <gsc_srv_fuse_ovrride>
    517c6:	5b                   	pop    %ebx
@@ -28094,7 +28097,7 @@ Disassembly of section .text_u:
    517e3:	89 45 f0             	mov    %eax,-0x10(%ebp)
    517e6:	31 c0                	xor    %eax,%eax
    517e8:	f3 ab                	rep stos %eax,%es:(%edi)
-   517ea:	e8 11 48 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   517ea:	e8 11 48 ff ff       	call   46000 <_text_s_end>
    517ef:	81 c3 39 f7 00 00    	add    $0xf739,%ebx
    517f5:	8d 45 d4             	lea    -0x2c(%ebp),%eax
    517f8:	c7 45 d8 00 00 00 00 	movl   $0x0,-0x28(%ebp)
@@ -28143,7 +28146,7 @@ Disassembly of section .text_u:
    51867:	53                   	push   %ebx
    51868:	8d 7d ea             	lea    -0x16(%ebp),%edi
    5186b:	83 ec 14             	sub    $0x14,%esp
-   5186e:	e8 8d 47 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5186e:	e8 8d 47 ff ff       	call   46000 <_text_s_end>
    51873:	81 c3 b5 f6 00 00    	add    $0xf6b5,%ebx
    51879:	8b 45 08             	mov    0x8(%ebp),%eax
    5187c:	89 45 e4             	mov    %eax,-0x1c(%ebp)
@@ -28271,7 +28274,7 @@ Disassembly of section .text_u:
    519df:	89 e5                	mov    %esp,%ebp
    519e1:	56                   	push   %esi
    519e2:	53                   	push   %ebx
-   519e3:	e8 18 46 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   519e3:	e8 18 46 ff ff       	call   46000 <_text_s_end>
    519e8:	81 c3 40 f5 00 00    	add    $0xf540,%ebx
    519ee:	6a 08                	push   $0x8
    519f0:	8d 45 08             	lea    0x8(%ebp),%eax
@@ -28299,7 +28302,7 @@ Disassembly of section .text_u:
    51a24:	89 e5                	mov    %esp,%ebp
    51a26:	53                   	push   %ebx
    51a27:	6a 08                	push   $0x8
-   51a29:	e8 d2 45 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51a29:	e8 d2 45 ff ff       	call   46000 <_text_s_end>
    51a2e:	81 c3 fa f4 00 00    	add    $0xf4fa,%ebx
    51a34:	6a 00                	push   $0x0
    51a36:	8d 45 08             	lea    0x8(%ebp),%eax
@@ -28321,7 +28324,7 @@ Disassembly of section .text_u:
    51a5e:	89 e5                	mov    %esp,%ebp
    51a60:	56                   	push   %esi
    51a61:	53                   	push   %ebx
-   51a62:	e8 99 45 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51a62:	e8 99 45 ff ff       	call   46000 <_text_s_end>
    51a67:	81 c3 c1 f4 00 00    	add    $0xf4c1,%ebx
    51a6d:	6a 08                	push   $0x8
    51a6f:	8b 75 10             	mov    0x10(%ebp),%esi
@@ -28350,7 +28353,7 @@ Disassembly of section .text_u:
    51aa5:	89 e5                	mov    %esp,%ebp
    51aa7:	53                   	push   %ebx
    51aa8:	50                   	push   %eax
-   51aa9:	e8 52 45 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51aa9:	e8 52 45 ff ff       	call   46000 <_text_s_end>
    51aae:	81 c3 7a f4 00 00    	add    $0xf47a,%ebx
    51ab4:	6a 05                	push   $0x5
    51ab6:	e8 bf 56 ff ff       	call   4717a <sys_att_sb_enable>
@@ -28377,7 +28380,7 @@ Disassembly of section .text_u:
    51aec:	89 e5                	mov    %esp,%ebp
    51aee:	53                   	push   %ebx
    51aef:	6a 05                	push   $0x5
-   51af1:	e8 0a 45 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51af1:	e8 0a 45 ff ff       	call   46000 <_text_s_end>
    51af6:	81 c3 32 f4 00 00    	add    $0xf432,%ebx
    51afc:	e8 79 56 ff ff       	call   4717a <sys_att_sb_enable>
    51b01:	68 00 00 04 00       	push   $0x40000
@@ -28393,7 +28396,7 @@ Disassembly of section .text_u:
    51b17:	55                   	push   %ebp
    51b18:	89 e5                	mov    %esp,%ebp
    51b1a:	53                   	push   %ebx
-   51b1b:	e8 e0 44 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51b1b:	e8 e0 44 ff ff       	call   46000 <_text_s_end>
    51b20:	81 c3 08 f4 00 00    	add    $0xf408,%ebx
    51b26:	e8 33 02 00 00       	call   51d5e <pwr_chassis_hw_init>
    51b2b:	e8 1a 00 00 00       	call   51b4a <pwr_chassis_check_boot_flow>
@@ -28405,7 +28408,7 @@ Disassembly of section .text_u:
    51b33:	55                   	push   %ebp
    51b34:	89 e5                	mov    %esp,%ebp
    51b36:	53                   	push   %ebx
-   51b37:	e8 c4 44 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51b37:	e8 c4 44 ff ff       	call   46000 <_text_s_end>
    51b3c:	81 c3 ec f3 00 00    	add    $0xf3ec,%ebx
    51b42:	e8 b1 02 00 00       	call   51df8 <pwr_chassis_pm_event_handler>
    51b47:	5b                   	pop    %ebx
@@ -28417,7 +28420,7 @@ Disassembly of section .text_u:
    51b4b:	89 e5                	mov    %esp,%ebp
    51b4d:	56                   	push   %esi
    51b4e:	53                   	push   %ebx
-   51b4f:	e8 ac 44 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51b4f:	e8 ac 44 ff ff       	call   46000 <_text_s_end>
    51b54:	81 c3 d4 f3 00 00    	add    $0xf3d4,%ebx
    51b5a:	83 ec 20             	sub    $0x20,%esp
    51b5d:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -28542,7 +28545,7 @@ Disassembly of section .text_u:
    51cb3:	89 e5                	mov    %esp,%ebp
    51cb5:	53                   	push   %ebx
    51cb6:	83 ec 08             	sub    $0x8,%esp
-   51cb9:	e8 42 43 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51cb9:	e8 42 43 ff ff       	call   46000 <_text_s_end>
    51cbe:	81 c3 6a f2 00 00    	add    $0xf26a,%ebx
    51cc4:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    51cca:	89 45 f8             	mov    %eax,-0x8(%ebp)
@@ -28610,7 +28613,7 @@ Disassembly of section .text_u:
    51d5f:	89 e5                	mov    %esp,%ebp
    51d61:	56                   	push   %esi
    51d62:	53                   	push   %ebx
-   51d63:	e8 98 42 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51d63:	e8 98 42 ff ff       	call   46000 <_text_s_end>
    51d68:	81 c3 c0 f1 00 00    	add    $0xf1c0,%ebx
    51d6e:	68 04 02 00 00       	push   $0x204
    51d73:	6a 19                	push   $0x19
@@ -28643,7 +28646,7 @@ Disassembly of section .text_u:
    51dbb:	89 e5                	mov    %esp,%ebp
    51dbd:	56                   	push   %esi
    51dbe:	53                   	push   %ebx
-   51dbf:	e8 3c 42 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51dbf:	e8 3c 42 ff ff       	call   46000 <_text_s_end>
    51dc4:	81 c3 64 f1 00 00    	add    $0xf164,%ebx
    51dca:	68 84 01 00 00       	push   $0x184
    51dcf:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -28670,7 +28673,7 @@ Disassembly of section .text_u:
    51dfc:	56                   	push   %esi
    51dfd:	53                   	push   %ebx
    51dfe:	53                   	push   %ebx
-   51dff:	e8 fc 41 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51dff:	e8 fc 41 ff ff       	call   46000 <_text_s_end>
    51e04:	81 c3 24 f1 00 00    	add    $0xf124,%ebx
    51e0a:	68 80 01 00 00       	push   $0x180
    51e0f:	6a 19                	push   $0x19
@@ -28798,7 +28801,7 @@ Disassembly of section .text_u:
    51f7f:	89 e5                	mov    %esp,%ebp
    51f81:	56                   	push   %esi
    51f82:	53                   	push   %ebx
-   51f83:	e8 78 40 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   51f83:	e8 78 40 ff ff       	call   46000 <_text_s_end>
    51f88:	81 c3 a0 ef 00 00    	add    $0xefa0,%ebx
    51f8e:	83 ec 08             	sub    $0x8,%esp
    51f91:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -28861,7 +28864,7 @@ Disassembly of section .text_u:
    5202d:	57                   	push   %edi
    5202e:	56                   	push   %esi
    5202f:	53                   	push   %ebx
-   52030:	e8 cb 3f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52030:	e8 cb 3f ff ff       	call   46000 <_text_s_end>
    52035:	81 c3 f3 ee 00 00    	add    $0xeef3,%ebx
    5203b:	83 ec 58             	sub    $0x58,%esp
    5203e:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -29055,7 +29058,7 @@ Disassembly of section .text_u:
    5227f:	56                   	push   %esi
    52280:	89 d7                	mov    %edx,%edi
    52282:	53                   	push   %ebx
-   52283:	e8 78 3d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52283:	e8 78 3d ff ff       	call   46000 <_text_s_end>
    52288:	81 c3 a0 ec 00 00    	add    $0xeca0,%ebx
    5228e:	83 ec 08             	sub    $0x8,%esp
    52291:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -29098,7 +29101,7 @@ Disassembly of section .text_u:
    522e9:	56                   	push   %esi
    522ea:	89 d6                	mov    %edx,%esi
    522ec:	53                   	push   %ebx
-   522ed:	e8 0e 3d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   522ed:	e8 0e 3d ff ff       	call   46000 <_text_s_end>
    522f2:	81 c3 36 ec 00 00    	add    $0xec36,%ebx
    522f8:	81 ec 1c 02 00 00    	sub    $0x21c,%esp
    522fe:	89 85 fc fd ff ff    	mov    %eax,-0x204(%ebp)
@@ -29429,7 +29432,7 @@ Disassembly of section .text_u:
    5279d:	57                   	push   %edi
    5279e:	56                   	push   %esi
    5279f:	53                   	push   %ebx
-   527a0:	e8 5b 38 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   527a0:	e8 5b 38 ff ff       	call   46000 <_text_s_end>
    527a5:	81 c3 83 e7 00 00    	add    $0xe783,%ebx
    527ab:	83 ec 10             	sub    $0x10,%esp
    527ae:	8b 45 08             	mov    0x8(%ebp),%eax
@@ -29613,7 +29616,7 @@ Disassembly of section .text_u:
    529b0:	89 45 f0             	mov    %eax,-0x10(%ebp)
    529b3:	31 c0                	xor    %eax,%eax
    529b5:	f3 ab                	rep stos %eax,%es:(%edi)
-   529b7:	e8 44 36 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   529b7:	e8 44 36 ff ff       	call   46000 <_text_s_end>
    529bc:	81 c3 6c e5 00 00    	add    $0xe56c,%ebx
    529c2:	8d 7d c4             	lea    -0x3c(%ebp),%edi
    529c5:	b9 0b 00 00 00       	mov    $0xb,%ecx
@@ -29727,7 +29730,7 @@ Disassembly of section .text_u:
    52b0e:	57                   	push   %edi
    52b0f:	56                   	push   %esi
    52b10:	53                   	push   %ebx
-   52b11:	e8 ea 34 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52b11:	e8 ea 34 ff ff       	call   46000 <_text_s_end>
    52b16:	81 c3 12 e4 00 00    	add    $0xe412,%ebx
    52b1c:	83 ec 14             	sub    $0x14,%esp
    52b1f:	8d 7d e4             	lea    -0x1c(%ebp),%edi
@@ -29832,7 +29835,7 @@ Disassembly of section .text_u:
    52c37:	57                   	push   %edi
    52c38:	56                   	push   %esi
    52c39:	53                   	push   %ebx
-   52c3a:	e8 c1 33 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52c3a:	e8 c1 33 ff ff       	call   46000 <_text_s_end>
    52c3f:	81 c3 e9 e2 00 00    	add    $0xe2e9,%ebx
    52c45:	83 ec 14             	sub    $0x14,%esp
    52c48:	8b 7d 14             	mov    0x14(%ebp),%edi
@@ -29955,7 +29958,7 @@ Disassembly of section .text_u:
    52d90:	53                   	push   %ebx
    52d91:	8d bd 68 fe ff ff    	lea    -0x198(%ebp),%edi
    52d97:	81 ec 9c 01 00 00    	sub    $0x19c,%esp
-   52d9d:	e8 5e 32 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52d9d:	e8 5e 32 ff ff       	call   46000 <_text_s_end>
    52da2:	81 c3 86 e1 00 00    	add    $0xe186,%ebx
    52da8:	8b 45 08             	mov    0x8(%ebp),%eax
    52dab:	89 85 58 fe ff ff    	mov    %eax,-0x1a8(%ebp)
@@ -30025,7 +30028,7 @@ Disassembly of section .text_u:
    52e82:	89 e5                	mov    %esp,%ebp
    52e84:	53                   	push   %ebx
    52e85:	6a 10                	push   $0x10
-   52e87:	e8 74 31 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52e87:	e8 74 31 ff ff       	call   46000 <_text_s_end>
    52e8c:	81 c3 9c e0 00 00    	add    $0xe09c,%ebx
    52e92:	e8 40 4c ff ff       	call   47ad7 <sys_mem_get_address>
    52e97:	8b 5d fc             	mov    -0x4(%ebp),%ebx
@@ -30043,7 +30046,7 @@ Disassembly of section .text_u:
    52eae:	53                   	push   %ebx
    52eaf:	8d bd 00 fd ff ff    	lea    -0x300(%ebp),%edi
    52eb5:	81 ec f8 02 00 00    	sub    $0x2f8,%esp
-   52ebb:	e8 40 31 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52ebb:	e8 40 31 ff ff       	call   46000 <_text_s_end>
    52ec0:	81 c3 68 e0 00 00    	add    $0xe068,%ebx
    52ec6:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    52ecc:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -30100,7 +30103,7 @@ Disassembly of section .text_u:
    52f5b:	57                   	push   %edi
    52f5c:	56                   	push   %esi
    52f5d:	53                   	push   %ebx
-   52f5e:	e8 9d 30 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   52f5e:	e8 9d 30 ff ff       	call   46000 <_text_s_end>
    52f63:	81 c3 c5 df 00 00    	add    $0xdfc5,%ebx
    52f69:	83 ec 24             	sub    $0x24,%esp
    52f6c:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -30251,7 +30254,7 @@ Disassembly of section .text_u:
    53106:	89 e5                	mov    %esp,%ebp
    53108:	57                   	push   %edi
    53109:	53                   	push   %ebx
-   5310a:	e8 f1 2e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5310a:	e8 f1 2e ff ff       	call   46000 <_text_s_end>
    5310f:	81 c3 19 de 00 00    	add    $0xde19,%ebx
    53115:	83 ec 6c             	sub    $0x6c,%esp
    53118:	8d 7d 94             	lea    -0x6c(%ebp),%edi
@@ -30305,7 +30308,7 @@ Disassembly of section .text_u:
    531a0:	89 e5                	mov    %esp,%ebp
    531a2:	57                   	push   %edi
    531a3:	53                   	push   %ebx
-   531a4:	e8 57 2e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   531a4:	e8 57 2e ff ff       	call   46000 <_text_s_end>
    531a9:	81 c3 7f dd 00 00    	add    $0xdd7f,%ebx
    531af:	83 ec 1c             	sub    $0x1c,%esp
    531b2:	8d 7d e0             	lea    -0x20(%ebp),%edi
@@ -30364,7 +30367,7 @@ Disassembly of section .text_u:
    53233:	53                   	push   %ebx
    53234:	8d bd 34 ff ff ff    	lea    -0xcc(%ebp),%edi
    5323a:	81 ec 40 02 00 00    	sub    $0x240,%esp
-   53240:	e8 bb 2d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53240:	e8 bb 2d ff ff       	call   46000 <_text_s_end>
    53245:	81 c3 e3 dc 00 00    	add    $0xdce3,%ebx
    5324b:	8b 45 08             	mov    0x8(%ebp),%eax
    5324e:	89 85 c0 fd ff ff    	mov    %eax,-0x240(%ebp)
@@ -30540,7 +30543,7 @@ Disassembly of section .text_u:
    534d5:	57                   	push   %edi
    534d6:	56                   	push   %esi
    534d7:	53                   	push   %ebx
-   534d8:	e8 23 2b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   534d8:	e8 23 2b ff ff       	call   46000 <_text_s_end>
    534dd:	81 c3 4b da 00 00    	add    $0xda4b,%ebx
    534e3:	81 ec 48 04 00 00    	sub    $0x448,%esp
    534e9:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -30671,7 +30674,7 @@ Disassembly of section .text_u:
    536c0:	53                   	push   %ebx
    536c1:	89 c6                	mov    %eax,%esi
    536c3:	83 ec 0c             	sub    $0xc,%esp
-   536c6:	e8 35 29 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   536c6:	e8 35 29 ff ff       	call   46000 <_text_s_end>
    536cb:	81 c3 5d d8 00 00    	add    $0xd85d,%ebx
    536d1:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    536d7:	89 45 f4             	mov    %eax,-0xc(%ebp)
@@ -30714,7 +30717,7 @@ Disassembly of section .text_u:
    53735:	53                   	push   %ebx
    53736:	8d bd 30 f8 ff ff    	lea    -0x7d0(%ebp),%edi
    5373c:	81 ec fc 07 00 00    	sub    $0x7fc,%esp
-   53742:	e8 b9 28 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53742:	e8 b9 28 ff ff       	call   46000 <_text_s_end>
    53747:	81 c3 e1 d7 00 00    	add    $0xd7e1,%ebx
    5374d:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    53753:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -31073,7 +31076,7 @@ Disassembly of section .text_u:
    53c5e:	57                   	push   %edi
    53c5f:	56                   	push   %esi
    53c60:	53                   	push   %ebx
-   53c61:	e8 9a 23 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53c61:	e8 9a 23 ff ff       	call   46000 <_text_s_end>
    53c66:	81 c3 c2 d2 00 00    	add    $0xd2c2,%ebx
    53c6c:	50                   	push   %eax
    53c6d:	83 7d 14 03          	cmpl   $0x3,0x14(%ebp)
@@ -31141,7 +31144,7 @@ Disassembly of section .text_u:
    53d13:	55                   	push   %ebp
    53d14:	89 e5                	mov    %esp,%ebp
    53d16:	53                   	push   %ebx
-   53d17:	e8 e4 22 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53d17:	e8 e4 22 ff ff       	call   46000 <_text_s_end>
    53d1c:	81 c3 0c d2 00 00    	add    $0xd20c,%ebx
    53d22:	e8 a1 06 00 00       	call   543c8 <fuse_srv_update_sys_info_files>
    53d27:	5b                   	pop    %ebx
@@ -31153,7 +31156,7 @@ Disassembly of section .text_u:
    53d2b:	89 e5                	mov    %esp,%ebp
    53d2d:	56                   	push   %esi
    53d2e:	53                   	push   %ebx
-   53d2f:	e8 cc 22 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53d2f:	e8 cc 22 ff ff       	call   46000 <_text_s_end>
    53d34:	81 c3 f4 d1 00 00    	add    $0xd1f4,%ebx
    53d3a:	8b 75 08             	mov    0x8(%ebp),%esi
    53d3d:	56                   	push   %esi
@@ -31174,7 +31177,7 @@ Disassembly of section .text_u:
    53d56:	55                   	push   %ebp
    53d57:	89 e5                	mov    %esp,%ebp
    53d59:	53                   	push   %ebx
-   53d5a:	e8 a1 22 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53d5a:	e8 a1 22 ff ff       	call   46000 <_text_s_end>
    53d5f:	81 c3 c9 d1 00 00    	add    $0xd1c9,%ebx
    53d65:	8b 45 08             	mov    0x8(%ebp),%eax
    53d68:	83 f8 09             	cmp    $0x9,%eax
@@ -31200,7 +31203,7 @@ Disassembly of section .text_u:
    53d8d:	55                   	push   %ebp
    53d8e:	89 e5                	mov    %esp,%ebp
    53d90:	53                   	push   %ebx
-   53d91:	e8 6a 22 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53d91:	e8 6a 22 ff ff       	call   46000 <_text_s_end>
    53d96:	81 c3 92 d1 00 00    	add    $0xd192,%ebx
    53d9c:	8a 8b d8 b0 01 00    	mov    0x1b0d8(%ebx),%cl
    53da2:	8b 55 08             	mov    0x8(%ebp),%edx
@@ -31234,7 +31237,7 @@ Disassembly of section .text_u:
    53df6:	89 e5                	mov    %esp,%ebp
    53df8:	57                   	push   %edi
    53df9:	53                   	push   %ebx
-   53dfa:	e8 01 22 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53dfa:	e8 01 22 ff ff       	call   46000 <_text_s_end>
    53dff:	81 c3 29 d1 00 00    	add    $0xd129,%ebx
    53e05:	83 ec 24             	sub    $0x24,%esp
    53e08:	8d 7d d4             	lea    -0x2c(%ebp),%edi
@@ -31280,7 +31283,7 @@ Disassembly of section .text_u:
    53e7b:	53                   	push   %ebx
    53e7c:	8d bd d0 f7 ff ff    	lea    -0x830(%ebp),%edi
    53e82:	81 ec 38 08 00 00    	sub    $0x838,%esp
-   53e88:	e8 73 21 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   53e88:	e8 73 21 ff ff       	call   46000 <_text_s_end>
    53e8d:	81 c3 9b d0 00 00    	add    $0xd09b,%ebx
    53e93:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    53e99:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -31457,7 +31460,7 @@ Disassembly of section .text_u:
    540ae:	53                   	push   %ebx
    540af:	8d 7d cc             	lea    -0x34(%ebp),%edi
    540b2:	83 ec 28             	sub    $0x28,%esp
-   540b5:	e8 46 1f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   540b5:	e8 46 1f ff ff       	call   46000 <_text_s_end>
    540ba:	81 c3 6e ce 00 00    	add    $0xce6e,%ebx
    540c0:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    540c6:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -31492,7 +31495,7 @@ Disassembly of section .text_u:
    5410a:	89 e5                	mov    %esp,%ebp
    5410c:	56                   	push   %esi
    5410d:	53                   	push   %ebx
-   5410e:	e8 ed 1e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5410e:	e8 ed 1e ff ff       	call   46000 <_text_s_end>
    54113:	81 c3 15 ce 00 00    	add    $0xce15,%ebx
    54119:	0f b6 b3 ec b0 01 00 	movzbl 0x1b0ec(%ebx),%esi
    54120:	f6 83 ee b0 01 00 01 	testb  $0x1,0x1b0ee(%ebx)
@@ -31532,7 +31535,7 @@ Disassembly of section .text_u:
    54173:	57                   	push   %edi
    54174:	56                   	push   %esi
    54175:	53                   	push   %ebx
-   54176:	e8 85 1e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54176:	e8 85 1e ff ff       	call   46000 <_text_s_end>
    5417b:	81 c3 ad cd 00 00    	add    $0xcdad,%ebx
    54181:	50                   	push   %eax
    54182:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -31576,7 +31579,7 @@ Disassembly of section .text_u:
    541e4:	55                   	push   %ebp
    541e5:	89 e5                	mov    %esp,%ebp
    541e7:	53                   	push   %ebx
-   541e8:	e8 13 1e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   541e8:	e8 13 1e ff ff       	call   46000 <_text_s_end>
    541ed:	81 c3 3b cd 00 00    	add    $0xcd3b,%ebx
    541f3:	8a 83 ee b0 01 00    	mov    0x1b0ee(%ebx),%al
    541f9:	88 c2                	mov    %al,%dl
@@ -31654,7 +31657,7 @@ Disassembly of section .text_u:
    542c5:	53                   	push   %ebx
    542c6:	89 c6                	mov    %eax,%esi
    542c8:	83 ec 0c             	sub    $0xc,%esp
-   542cb:	e8 30 1d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   542cb:	e8 30 1d ff ff       	call   46000 <_text_s_end>
    542d0:	81 c3 58 cc 00 00    	add    $0xcc58,%ebx
    542d6:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    542dc:	89 45 f4             	mov    %eax,-0xc(%ebp)
@@ -31694,7 +31697,7 @@ Disassembly of section .text_u:
    54332:	56                   	push   %esi
    54333:	31 f6                	xor    %esi,%esi
    54335:	53                   	push   %ebx
-   54336:	e8 c5 1c ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54336:	e8 c5 1c ff ff       	call   46000 <_text_s_end>
    5433b:	81 c3 ed cb 00 00    	add    $0xcbed,%ebx
    54341:	83 ec 08             	sub    $0x8,%esp
    54344:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -31752,7 +31755,7 @@ Disassembly of section .text_u:
    543cb:	57                   	push   %edi
    543cc:	56                   	push   %esi
    543cd:	53                   	push   %ebx
-   543ce:	e8 2d 1c ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   543ce:	e8 2d 1c ff ff       	call   46000 <_text_s_end>
    543d3:	81 c3 55 cb 00 00    	add    $0xcb55,%ebx
    543d9:	50                   	push   %eax
    543da:	e8 72 39 00 00       	call   57d51 <mfst_get_fw_arb_svn>
@@ -31797,7 +31800,7 @@ Disassembly of section .text_u:
    54440:	89 e5                	mov    %esp,%ebp
    54442:	31 c0                	xor    %eax,%eax
    54444:	53                   	push   %ebx
-   54445:	e8 b6 1b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54445:	e8 b6 1b ff ff       	call   46000 <_text_s_end>
    5444a:	81 c3 de ca 00 00    	add    $0xcade,%ebx
    54450:	65 8b 00             	mov    %gs:(%eax),%eax
    54453:	81 fa 00 a9 00 40    	cmp    $0x4000a900,%edx
@@ -31821,7 +31824,7 @@ Disassembly of section .text_u:
    54482:	89 e5                	mov    %esp,%ebp
    54484:	53                   	push   %ebx
    54485:	83 ec 08             	sub    $0x8,%esp
-   54488:	e8 73 1b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54488:	e8 73 1b ff ff       	call   46000 <_text_s_end>
    5448d:	81 c3 9b ca 00 00    	add    $0xca9b,%ebx
    54493:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    54499:	89 45 f8             	mov    %eax,-0x8(%ebp)
@@ -31848,7 +31851,7 @@ Disassembly of section .text_u:
    544cd:	55                   	push   %ebp
    544ce:	89 e5                	mov    %esp,%ebp
    544d0:	53                   	push   %ebx
-   544d1:	e8 2a 1b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   544d1:	e8 2a 1b ff ff       	call   46000 <_text_s_end>
    544d6:	81 c3 52 ca 00 00    	add    $0xca52,%ebx
    544dc:	80 bb f0 b0 01 00 00 	cmpb   $0x0,0x1b0f0(%ebx)
    544e3:	74 0a                	je     544ef <gate_hdlr_fuse_srv_ev_hdlr_sys_init+0x22>
@@ -31868,7 +31871,7 @@ Disassembly of section .text_u:
    54507:	89 e5                	mov    %esp,%ebp
    54509:	53                   	push   %ebx
    5450a:	83 ec 08             	sub    $0x8,%esp
-   5450d:	e8 ee 1a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5450d:	e8 ee 1a ff ff       	call   46000 <_text_s_end>
    54512:	81 c3 16 ca 00 00    	add    $0xca16,%ebx
    54518:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5451e:	89 45 f8             	mov    %eax,-0x8(%ebp)
@@ -31896,7 +31899,7 @@ Disassembly of section .text_u:
    54553:	89 e5                	mov    %esp,%ebp
    54555:	56                   	push   %esi
    54556:	53                   	push   %ebx
-   54557:	e8 a4 1a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54557:	e8 a4 1a ff ff       	call   46000 <_text_s_end>
    5455c:	81 c3 cc c9 00 00    	add    $0xc9cc,%ebx
    54562:	8b 75 08             	mov    0x8(%ebp),%esi
    54565:	80 bb f0 b0 01 00 00 	cmpb   $0x0,0x1b0f0(%ebx)
@@ -31926,7 +31929,7 @@ Disassembly of section .text_u:
    5459f:	89 e5                	mov    %esp,%ebp
    545a1:	53                   	push   %ebx
    545a2:	6a 00                	push   $0x0
-   545a4:	e8 57 1a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   545a4:	e8 57 1a ff ff       	call   46000 <_text_s_end>
    545a9:	81 c3 7f c9 00 00    	add    $0xc97f,%ebx
    545af:	6a 00                	push   $0x0
    545b1:	6a 00                	push   $0x0
@@ -31943,7 +31946,7 @@ Disassembly of section .text_u:
    545c6:	55                   	push   %ebp
    545c7:	89 e5                	mov    %esp,%ebp
    545c9:	53                   	push   %ebx
-   545ca:	e8 31 1a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   545ca:	e8 31 1a ff ff       	call   46000 <_text_s_end>
    545cf:	81 c3 59 c9 00 00    	add    $0xc959,%ebx
    545d5:	e8 0a fc ff ff       	call   541e4 <fuse_srv_post_validate_set_fuse>
    545da:	5b                   	pop    %ebx
@@ -31959,7 +31962,7 @@ Disassembly of section .text_u:
    545e7:	53                   	push   %ebx
    545e8:	8d 7d dc             	lea    -0x24(%ebp),%edi
    545eb:	83 ec 24             	sub    $0x24,%esp
-   545ee:	e8 0d 1a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   545ee:	e8 0d 1a ff ff       	call   46000 <_text_s_end>
    545f3:	81 c3 35 c9 00 00    	add    $0xc935,%ebx
    545f9:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    545ff:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -32033,7 +32036,7 @@ Disassembly of section .text_u:
    546b0:	8b 7d 08             	mov    0x8(%ebp),%edi
    546b3:	53                   	push   %ebx
    546b4:	8b 75 0c             	mov    0xc(%ebp),%esi
-   546b7:	e8 44 19 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   546b7:	e8 44 19 ff ff       	call   46000 <_text_s_end>
    546bc:	81 c3 6c c8 00 00    	add    $0xc86c,%ebx
    546c2:	8b 47 04             	mov    0x4(%edi),%eax
    546c5:	83 f8 0c             	cmp    $0xc,%eax
@@ -32070,7 +32073,7 @@ Disassembly of section .text_u:
    5470a:	53                   	push   %ebx
    5470b:	8d 7d dc             	lea    -0x24(%ebp),%edi
    5470e:	83 ec 1c             	sub    $0x1c,%esp
-   54711:	e8 ea 18 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54711:	e8 ea 18 ff ff       	call   46000 <_text_s_end>
    54716:	81 c3 12 c8 00 00    	add    $0xc812,%ebx
    5471c:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    54722:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -32131,7 +32134,7 @@ Disassembly of section .text_u:
    547af:	89 e5                	mov    %esp,%ebp
    547b1:	56                   	push   %esi
    547b2:	53                   	push   %ebx
-   547b3:	e8 48 18 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   547b3:	e8 48 18 ff ff       	call   46000 <_text_s_end>
    547b8:	81 c3 70 c7 00 00    	add    $0xc770,%ebx
    547be:	8b 75 08             	mov    0x8(%ebp),%esi
    547c1:	8b 06                	mov    (%esi),%eax
@@ -32162,7 +32165,7 @@ Disassembly of section .text_u:
    547f9:	89 e5                	mov    %esp,%ebp
    547fb:	56                   	push   %esi
    547fc:	53                   	push   %ebx
-   547fd:	e8 fe 17 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   547fd:	e8 fe 17 ff ff       	call   46000 <_text_s_end>
    54802:	81 c3 26 c7 00 00    	add    $0xc726,%ebx
    54808:	8b 75 08             	mov    0x8(%ebp),%esi
    5480b:	8b 46 04             	mov    0x4(%esi),%eax
@@ -32213,7 +32216,7 @@ Disassembly of section .text_u:
    54875:	55                   	push   %ebp
    54876:	89 e5                	mov    %esp,%ebp
    54878:	53                   	push   %ebx
-   54879:	e8 82 17 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54879:	e8 82 17 ff ff       	call   46000 <_text_s_end>
    5487e:	81 c3 aa c6 00 00    	add    $0xc6aa,%ebx
    54884:	8b 45 08             	mov    0x8(%ebp),%eax
    54887:	0f b6 00             	movzbl (%eax),%eax
@@ -32229,7 +32232,7 @@ Disassembly of section .text_u:
    54897:	89 e5                	mov    %esp,%ebp
    54899:	53                   	push   %ebx
    5489a:	6a 00                	push   $0x0
-   5489c:	e8 5f 17 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5489c:	e8 5f 17 ff ff       	call   46000 <_text_s_end>
    548a1:	81 c3 87 c6 00 00    	add    $0xc687,%ebx
    548a7:	6a 00                	push   $0x0
    548a9:	6a 00                	push   $0x0
@@ -32246,7 +32249,7 @@ Disassembly of section .text_u:
    548be:	55                   	push   %ebp
    548bf:	89 e5                	mov    %esp,%ebp
    548c1:	53                   	push   %ebx
-   548c2:	e8 39 17 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   548c2:	e8 39 17 ff ff       	call   46000 <_text_s_end>
    548c7:	81 c3 61 c6 00 00    	add    $0xc661,%ebx
    548cd:	e8 1e f5 ff ff       	call   53df0 <fuse_srv_post_commit_svn>
    548d2:	5b                   	pop    %ebx
@@ -32262,7 +32265,7 @@ Disassembly of section .text_u:
    548df:	53                   	push   %ebx
    548e0:	8d bd d0 f7 ff ff    	lea    -0x830(%ebp),%edi
    548e6:	81 ec 30 08 00 00    	sub    $0x830,%esp
-   548ec:	e8 0f 17 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   548ec:	e8 0f 17 ff ff       	call   46000 <_text_s_end>
    548f1:	81 c3 37 c6 00 00    	add    $0xc637,%ebx
    548f7:	8b 75 0c             	mov    0xc(%ebp),%esi
    548fa:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -32355,7 +32358,7 @@ Disassembly of section .text_u:
    549f4:	53                   	push   %ebx
    549f5:	8d 7d d0             	lea    -0x30(%ebp),%edi
    549f8:	83 ec 24             	sub    $0x24,%esp
-   549fb:	e8 00 16 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   549fb:	e8 00 16 ff ff       	call   46000 <_text_s_end>
    54a00:	81 c3 28 c5 00 00    	add    $0xc528,%ebx
    54a06:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    54a0c:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -32414,7 +32417,7 @@ Disassembly of section .text_u:
    54a94:	53                   	push   %ebx
    54a95:	8d bd cc f7 ff ff    	lea    -0x834(%ebp),%edi
    54a9b:	81 ec 2c 08 00 00    	sub    $0x82c,%esp
-   54aa1:	e8 5a 15 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54aa1:	e8 5a 15 ff ff       	call   46000 <_text_s_end>
    54aa6:	81 c3 82 c4 00 00    	add    $0xc482,%ebx
    54aac:	8b 75 0c             	mov    0xc(%ebp),%esi
    54aaf:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -32490,7 +32493,7 @@ Disassembly of section .text_u:
    54b87:	55                   	push   %ebp
    54b88:	89 e5                	mov    %esp,%ebp
    54b8a:	53                   	push   %ebx
-   54b8b:	e8 70 14 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54b8b:	e8 70 14 ff ff       	call   46000 <_text_s_end>
    54b90:	81 c3 98 c3 00 00    	add    $0xc398,%ebx
    54b96:	83 f8 03             	cmp    $0x3,%eax
    54b99:	74 46                	je     54be1 <fuse_srv_translate_fuse_drv_status+0x5a>
@@ -32526,7 +32529,7 @@ Disassembly of section .text_u:
    54be6:	55                   	push   %ebp
    54be7:	89 e5                	mov    %esp,%ebp
    54be9:	53                   	push   %ebx
-   54bea:	e8 11 14 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54bea:	e8 11 14 ff ff       	call   46000 <_text_s_end>
    54bef:	81 c3 39 c3 00 00    	add    $0xc339,%ebx
    54bf5:	ff 75 10             	pushl  0x10(%ebp)
    54bf8:	ff 75 0c             	pushl  0xc(%ebp)
@@ -32542,7 +32545,7 @@ Disassembly of section .text_u:
    54c11:	55                   	push   %ebp
    54c12:	89 e5                	mov    %esp,%ebp
    54c14:	53                   	push   %ebx
-   54c15:	e8 e6 13 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54c15:	e8 e6 13 ff ff       	call   46000 <_text_s_end>
    54c1a:	81 c3 0e c3 00 00    	add    $0xc30e,%ebx
    54c20:	ff 75 10             	pushl  0x10(%ebp)
    54c23:	ff 75 0c             	pushl  0xc(%ebp)
@@ -32558,7 +32561,7 @@ Disassembly of section .text_u:
    54c3b:	89 e5                	mov    %esp,%ebp
    54c3d:	56                   	push   %esi
    54c3e:	53                   	push   %ebx
-   54c3f:	e8 bc 13 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54c3f:	e8 bc 13 ff ff       	call   46000 <_text_s_end>
    54c44:	81 c3 e4 c2 00 00    	add    $0xc2e4,%ebx
    54c4a:	8d b3 f8 b0 01 00    	lea    0x1b0f8(%ebx),%esi
    54c50:	56                   	push   %esi
@@ -32583,7 +32586,7 @@ Disassembly of section .text_u:
    54c76:	57                   	push   %edi
    54c77:	56                   	push   %esi
    54c78:	53                   	push   %ebx
-   54c79:	e8 82 13 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54c79:	e8 82 13 ff ff       	call   46000 <_text_s_end>
    54c7e:	81 c3 aa c2 00 00    	add    $0xc2aa,%ebx
    54c84:	83 ec 08             	sub    $0x8,%esp
    54c87:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -32624,7 +32627,7 @@ Disassembly of section .text_u:
    54cdd:	57                   	push   %edi
    54cde:	56                   	push   %esi
    54cdf:	53                   	push   %ebx
-   54ce0:	e8 1b 13 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54ce0:	e8 1b 13 ff ff       	call   46000 <_text_s_end>
    54ce5:	81 c3 43 c2 00 00    	add    $0xc243,%ebx
    54ceb:	83 ec 08             	sub    $0x8,%esp
    54cee:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -32664,7 +32667,7 @@ Disassembly of section .text_u:
    54d43:	55                   	push   %ebp
    54d44:	89 e5                	mov    %esp,%ebp
    54d46:	53                   	push   %ebx
-   54d47:	e8 b4 12 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54d47:	e8 b4 12 ff ff       	call   46000 <_text_s_end>
    54d4c:	81 c3 dc c1 00 00    	add    $0xc1dc,%ebx
    54d52:	ff 75 10             	pushl  0x10(%ebp)
    54d55:	ff 75 0c             	pushl  0xc(%ebp)
@@ -32680,7 +32683,7 @@ Disassembly of section .text_u:
    54d6c:	55                   	push   %ebp
    54d6d:	89 e5                	mov    %esp,%ebp
    54d6f:	53                   	push   %ebx
-   54d70:	e8 8b 12 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54d70:	e8 8b 12 ff ff       	call   46000 <_text_s_end>
    54d75:	81 c3 b3 c1 00 00    	add    $0xc1b3,%ebx
    54d7b:	ff 75 10             	pushl  0x10(%ebp)
    54d7e:	ff 75 0c             	pushl  0xc(%ebp)
@@ -32696,7 +32699,7 @@ Disassembly of section .text_u:
    54d95:	55                   	push   %ebp
    54d96:	89 e5                	mov    %esp,%ebp
    54d98:	53                   	push   %ebx
-   54d99:	e8 62 12 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54d99:	e8 62 12 ff ff       	call   46000 <_text_s_end>
    54d9e:	81 c3 8a c1 00 00    	add    $0xc18a,%ebx
    54da4:	8d 83 f8 b0 01 00    	lea    0x1b0f8(%ebx),%eax
    54daa:	50                   	push   %eax
@@ -32711,7 +32714,7 @@ Disassembly of section .text_u:
    54db8:	57                   	push   %edi
    54db9:	56                   	push   %esi
    54dba:	53                   	push   %ebx
-   54dbb:	e8 40 12 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54dbb:	e8 40 12 ff ff       	call   46000 <_text_s_end>
    54dc0:	81 c3 68 c1 00 00    	add    $0xc168,%ebx
    54dc6:	81 ec 9c 01 00 00    	sub    $0x19c,%esp
    54dcc:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -32792,7 +32795,7 @@ Disassembly of section .text_u:
    54ecc:	53                   	push   %ebx
    54ecd:	8d bd 64 fd ff ff    	lea    -0x29c(%ebp),%edi
    54ed3:	81 ec a8 02 00 00    	sub    $0x2a8,%esp
-   54ed9:	e8 22 11 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   54ed9:	e8 22 11 ff ff       	call   46000 <_text_s_end>
    54ede:	81 c3 4a c0 00 00    	add    $0xc04a,%ebx
    54ee4:	8b 45 08             	mov    0x8(%ebp),%eax
    54ee7:	8b 75 10             	mov    0x10(%ebp),%esi
@@ -32894,7 +32897,7 @@ Disassembly of section .text_u:
    55041:	89 e5                	mov    %esp,%ebp
    55043:	53                   	push   %ebx
    55044:	83 ec 08             	sub    $0x8,%esp
-   55047:	e8 b4 0f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55047:	e8 b4 0f ff ff       	call   46000 <_text_s_end>
    5504c:	81 c3 dc be 00 00    	add    $0xbedc,%ebx
    55052:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    55058:	89 45 f8             	mov    %eax,-0x8(%ebp)
@@ -32921,7 +32924,7 @@ Disassembly of section .text_u:
    5508c:	55                   	push   %ebp
    5508d:	89 e5                	mov    %esp,%ebp
    5508f:	53                   	push   %ebx
-   55090:	e8 6b 0f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55090:	e8 6b 0f ff ff       	call   46000 <_text_s_end>
    55095:	81 c3 93 be 00 00    	add    $0xbe93,%ebx
    5509b:	80 bb 30 b3 01 00 00 	cmpb   $0x0,0x1b330(%ebx)
    550a2:	74 0a                	je     550ae <gate_hdlr_fpf_ev_hdlr_sys_init+0x22>
@@ -32943,7 +32946,7 @@ Disassembly of section .text_u:
    550c9:	56                   	push   %esi
    550ca:	89 d6                	mov    %edx,%esi
    550cc:	53                   	push   %ebx
-   550cd:	e8 2e 0f ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   550cd:	e8 2e 0f ff ff       	call   46000 <_text_s_end>
    550d2:	81 c3 56 be 00 00    	add    $0xbe56,%ebx
    550d8:	83 ec 0c             	sub    $0xc,%esp
    550db:	89 45 ec             	mov    %eax,-0x14(%ebp)
@@ -33002,7 +33005,7 @@ Disassembly of section .text_u:
    55150:	53                   	push   %ebx
    55151:	89 d6                	mov    %edx,%esi
    55153:	83 ec 10             	sub    $0x10,%esp
-   55156:	e8 a5 0e ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55156:	e8 a5 0e ff ff       	call   46000 <_text_s_end>
    5515b:	81 c3 cd bd 00 00    	add    $0xbdcd,%ebx
    55161:	8b 42 08             	mov    0x8(%edx),%eax
    55164:	89 4d e4             	mov    %ecx,-0x1c(%ebp)
@@ -33092,7 +33095,7 @@ Disassembly of section .text_u:
    5522c:	53                   	push   %ebx
    5522d:	89 cf                	mov    %ecx,%edi
    5522f:	83 ec 10             	sub    $0x10,%esp
-   55232:	e8 c9 0d ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55232:	e8 c9 0d ff ff       	call   46000 <_text_s_end>
    55237:	81 c3 f1 bc 00 00    	add    $0xbcf1,%ebx
    5523d:	8b 8e 0c 02 00 00    	mov    0x20c(%esi),%ecx
    55243:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -33175,7 +33178,7 @@ Disassembly of section .text_u:
    55317:	56                   	push   %esi
    55318:	53                   	push   %ebx
    55319:	53                   	push   %ebx
-   5531a:	e8 e1 0c ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5531a:	e8 e1 0c ff ff       	call   46000 <_text_s_end>
    5531f:	81 c3 09 bc 00 00    	add    $0xbc09,%ebx
    55325:	89 45 f0             	mov    %eax,-0x10(%ebp)
    55328:	80 7d 18 00          	cmpb   $0x0,0x18(%ebp)
@@ -33217,7 +33220,7 @@ Disassembly of section .text_u:
    5537e:	57                   	push   %edi
    5537f:	56                   	push   %esi
    55380:	53                   	push   %ebx
-   55381:	e8 7a 0c ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55381:	e8 7a 0c ff ff       	call   46000 <_text_s_end>
    55386:	81 c3 a2 bb 00 00    	add    $0xbba2,%ebx
    5538c:	52                   	push   %edx
    5538d:	85 c0                	test   %eax,%eax
@@ -33287,7 +33290,7 @@ Disassembly of section .text_u:
    5541b:	53                   	push   %ebx
    5541c:	be 01 00 00 00       	mov    $0x1,%esi
    55421:	83 ec 10             	sub    $0x10,%esp
-   55424:	e8 d7 0b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55424:	e8 d7 0b ff ff       	call   46000 <_text_s_end>
    55429:	81 c3 ff ba 00 00    	add    $0xbaff,%ebx
    5542f:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    55435:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -33363,7 +33366,7 @@ Disassembly of section .text_u:
    554f7:	53                   	push   %ebx
    554f8:	89 c6                	mov    %eax,%esi
    554fa:	52                   	push   %edx
-   554fb:	e8 00 0b ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   554fb:	e8 00 0b ff ff       	call   46000 <_text_s_end>
    55500:	81 c3 28 ba 00 00    	add    $0xba28,%ebx
    55506:	50                   	push   %eax
    55507:	e8 d0 13 00 00       	call   568dc <fpf_get_semaphore>
@@ -33397,7 +33400,7 @@ Disassembly of section .text_u:
    55543:	56                   	push   %esi
    55544:	89 c6                	mov    %eax,%esi
    55546:	53                   	push   %ebx
-   55547:	e8 b4 0a ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55547:	e8 b4 0a ff ff       	call   46000 <_text_s_end>
    5554c:	81 c3 dc b9 00 00    	add    $0xb9dc,%ebx
    55552:	83 ec 24             	sub    $0x24,%esp
    55555:	89 4d d0             	mov    %ecx,-0x30(%ebp)
@@ -33478,7 +33481,7 @@ Disassembly of section .text_u:
    5561d:	53                   	push   %ebx
    5561e:	89 55 f0             	mov    %edx,-0x10(%ebp)
    55621:	8b 00                	mov    (%eax),%eax
-   55623:	e8 d8 09 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55623:	e8 d8 09 ff ff       	call   46000 <_text_s_end>
    55628:	81 c3 00 b9 00 00    	add    $0xb900,%ebx
    5562e:	0f b7 56 08          	movzwl 0x8(%esi),%edx
    55632:	c1 e8 0f             	shr    $0xf,%eax
@@ -33530,7 +33533,7 @@ Disassembly of section .text_u:
    5569a:	53                   	push   %ebx
    5569b:	8d 7d e0             	lea    -0x20(%ebp),%edi
    5569e:	83 ec 28             	sub    $0x28,%esp
-   556a1:	e8 5a 09 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   556a1:	e8 5a 09 ff ff       	call   46000 <_text_s_end>
    556a6:	81 c3 82 b8 00 00    	add    $0xb882,%ebx
    556ac:	89 45 d0             	mov    %eax,-0x30(%ebp)
    556af:	b9 04 00 00 00       	mov    $0x4,%ecx
@@ -33613,7 +33616,7 @@ Disassembly of section .text_u:
    5578a:	89 45 f0             	mov    %eax,-0x10(%ebp)
    5578d:	31 c0                	xor    %eax,%eax
    5578f:	f3 ab                	rep stos %eax,%es:(%edi)
-   55791:	e8 6a 08 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55791:	e8 6a 08 ff ff       	call   46000 <_text_s_end>
    55796:	81 c3 92 b7 00 00    	add    $0xb792,%ebx
    5579c:	89 d0                	mov    %edx,%eax
    5579e:	c7 45 dc 00 00 00 00 	movl   $0x0,-0x24(%ebp)
@@ -33847,7 +33850,7 @@ Disassembly of section .text_u:
    55a7e:	56                   	push   %esi
    55a7f:	89 c6                	mov    %eax,%esi
    55a81:	53                   	push   %ebx
-   55a82:	e8 79 05 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55a82:	e8 79 05 ff ff       	call   46000 <_text_s_end>
    55a87:	81 c3 a1 b4 00 00    	add    $0xb4a1,%ebx
    55a8d:	83 ec 08             	sub    $0x8,%esp
    55a90:	8b 45 08             	mov    0x8(%ebp),%eax
@@ -33941,7 +33944,7 @@ Disassembly of section .text_u:
    55b7c:	56                   	push   %esi
    55b7d:	8b 7d 10             	mov    0x10(%ebp),%edi
    55b80:	53                   	push   %ebx
-   55b81:	e8 7a 04 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55b81:	e8 7a 04 ff ff       	call   46000 <_text_s_end>
    55b86:	81 c3 a2 b3 00 00    	add    $0xb3a2,%ebx
    55b8c:	83 7d 0c 00          	cmpl   $0x0,0xc(%ebp)
    55b90:	0f 94 c2             	sete   %dl
@@ -33995,7 +33998,7 @@ Disassembly of section .text_u:
    55c0b:	8b 75 08             	mov    0x8(%ebp),%esi
    55c0e:	53                   	push   %ebx
    55c0f:	8b 7d 0c             	mov    0xc(%ebp),%edi
-   55c12:	e8 e9 03 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55c12:	e8 e9 03 ff ff       	call   46000 <_text_s_end>
    55c17:	81 c3 11 b3 00 00    	add    $0xb311,%ebx
    55c1d:	8b 55 10             	mov    0x10(%ebp),%edx
    55c20:	85 f6                	test   %esi,%esi
@@ -34045,7 +34048,7 @@ Disassembly of section .text_u:
    55c91:	53                   	push   %ebx
    55c92:	8d 7d e4             	lea    -0x1c(%ebp),%edi
    55c95:	83 ec 18             	sub    $0x18,%esp
-   55c98:	e8 63 03 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55c98:	e8 63 03 ff ff       	call   46000 <_text_s_end>
    55c9d:	81 c3 8b b2 00 00    	add    $0xb28b,%ebx
    55ca3:	8b 45 14             	mov    0x14(%ebp),%eax
    55ca6:	8b 55 08             	mov    0x8(%ebp),%edx
@@ -34165,7 +34168,7 @@ Disassembly of section .text_u:
    55ddc:	53                   	push   %ebx
    55ddd:	8d 7d d4             	lea    -0x2c(%ebp),%edi
    55de0:	83 ec 48             	sub    $0x48,%esp
-   55de3:	e8 18 02 ff ff       	call   46000 <__x86.get_pc_thunk.bx>
+   55de3:	e8 18 02 ff ff       	call   46000 <_text_s_end>
    55de8:	81 c3 40 b1 00 00    	add    $0xb140,%ebx
    55dee:	8b 45 08             	mov    0x8(%ebp),%eax
    55df1:	8b 55 14             	mov    0x14(%ebp),%edx
@@ -34553,7 +34556,7 @@ Disassembly of section .text_u:
    562dd:	57                   	push   %edi
    562de:	56                   	push   %esi
    562df:	53                   	push   %ebx
-   562e0:	e8 1b fd fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   562e0:	e8 1b fd fe ff       	call   46000 <_text_s_end>
    562e5:	81 c3 43 ac 00 00    	add    $0xac43,%ebx
    562eb:	83 ec 34             	sub    $0x34,%esp
    562ee:	8b 45 10             	mov    0x10(%ebp),%eax
@@ -34955,7 +34958,7 @@ Disassembly of section .text_u:
    56808:	89 e5                	mov    %esp,%ebp
    5680a:	56                   	push   %esi
    5680b:	53                   	push   %ebx
-   5680c:	e8 ef f7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5680c:	e8 ef f7 fe ff       	call   46000 <_text_s_end>
    56811:	81 c3 17 a7 00 00    	add    $0xa717,%ebx
    56817:	83 ec 08             	sub    $0x8,%esp
    5681a:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -35027,7 +35030,7 @@ Disassembly of section .text_u:
    568e1:	bf e8 03 00 00       	mov    $0x3e8,%edi
    568e6:	8b 75 08             	mov    0x8(%ebp),%esi
    568e9:	53                   	push   %ebx
-   568ea:	e8 11 f7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   568ea:	e8 11 f7 fe ff       	call   46000 <_text_s_end>
    568ef:	81 c3 39 a6 00 00    	add    $0xa639,%ebx
    568f5:	66 c7 86 08 02 00 00 	movw   $0x2,0x208(%esi)
    568fc:	02 00 
@@ -35062,7 +35065,7 @@ Disassembly of section .text_u:
    56947:	89 e5                	mov    %esp,%ebp
    56949:	56                   	push   %esi
    5694a:	53                   	push   %ebx
-   5694b:	e8 b0 f6 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5694b:	e8 b0 f6 fe ff       	call   46000 <_text_s_end>
    56950:	81 c3 d8 a5 00 00    	add    $0xa5d8,%ebx
    56956:	8b 75 08             	mov    0x8(%ebp),%esi
    56959:	66 c7 86 08 02 00 00 	movw   $0x2,0x208(%esi)
@@ -35200,7 +35203,7 @@ Disassembly of section .text_u:
    56a9f:	89 e5                	mov    %esp,%ebp
    56aa1:	56                   	push   %esi
    56aa2:	53                   	push   %ebx
-   56aa3:	e8 58 f5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   56aa3:	e8 58 f5 fe ff       	call   46000 <_text_s_end>
    56aa8:	81 c3 80 a4 00 00    	add    $0xa480,%ebx
    56aae:	8b 75 08             	mov    0x8(%ebp),%esi
    56ab1:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -35253,7 +35256,7 @@ Disassembly of section .text_u:
    56b6b:	56                   	push   %esi
    56b6c:	31 ff                	xor    %edi,%edi
    56b6e:	53                   	push   %ebx
-   56b6f:	e8 8c f4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   56b6f:	e8 8c f4 fe ff       	call   46000 <_text_s_end>
    56b74:	81 c3 b4 a3 00 00    	add    $0xa3b4,%ebx
    56b7a:	83 ec 08             	sub    $0x8,%esp
    56b7d:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -35508,7 +35511,7 @@ Disassembly of section .text_u:
    56f17:	57                   	push   %edi
    56f18:	56                   	push   %esi
    56f19:	53                   	push   %ebx
-   56f1a:	e8 e1 f0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   56f1a:	e8 e1 f0 fe ff       	call   46000 <_text_s_end>
    56f1f:	81 c3 09 a0 00 00    	add    $0xa009,%ebx
    56f25:	83 ec 1c             	sub    $0x1c,%esp
    56f28:	8b 4d 18             	mov    0x18(%ebp),%ecx
@@ -35666,7 +35669,7 @@ Disassembly of section .text_u:
    570e9:	56                   	push   %esi
    570ea:	bf 09 00 00 00       	mov    $0x9,%edi
    570ef:	53                   	push   %ebx
-   570f0:	e8 0b ef fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   570f0:	e8 0b ef fe ff       	call   46000 <_text_s_end>
    570f5:	81 c3 33 9e 00 00    	add    $0x9e33,%ebx
    570fb:	83 ec 08             	sub    $0x8,%esp
    570fe:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -35886,7 +35889,7 @@ Disassembly of section .text_u:
    573cb:	8b 45 08             	mov    0x8(%ebp),%eax
    573ce:	53                   	push   %ebx
    573cf:	8b 75 0c             	mov    0xc(%ebp),%esi
-   573d2:	e8 29 ec fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   573d2:	e8 29 ec fe ff       	call   46000 <_text_s_end>
    573d7:	81 c3 51 9b 00 00    	add    $0x9b51,%ebx
    573dd:	8b 7d 10             	mov    0x10(%ebp),%edi
    573e0:	83 f8 01             	cmp    $0x1,%eax
@@ -35933,7 +35936,7 @@ Disassembly of section .text_u:
    5743c:	89 e5                	mov    %esp,%ebp
    5743e:	56                   	push   %esi
    5743f:	53                   	push   %ebx
-   57440:	e8 bb eb fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57440:	e8 bb eb fe ff       	call   46000 <_text_s_end>
    57445:	81 c3 e3 9a 00 00    	add    $0x9ae3,%ebx
    5744b:	8b 45 08             	mov    0x8(%ebp),%eax
    5744e:	8b 75 0c             	mov    0xc(%ebp),%esi
@@ -35976,7 +35979,7 @@ Disassembly of section .text_u:
    574a7:	55                   	push   %ebp
    574a8:	89 e5                	mov    %esp,%ebp
    574aa:	53                   	push   %ebx
-   574ab:	e8 50 eb fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   574ab:	e8 50 eb fe ff       	call   46000 <_text_s_end>
    574b0:	81 c3 78 9a 00 00    	add    $0x9a78,%ebx
    574b6:	e8 7f d7 ff ff       	call   54c3a <fpf_drv_init>
    574bb:	5b                   	pop    %ebx
@@ -35989,7 +35992,7 @@ Disassembly of section .text_u:
    574c1:	57                   	push   %edi
    574c2:	56                   	push   %esi
    574c3:	53                   	push   %ebx
-   574c4:	e8 37 eb fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   574c4:	e8 37 eb fe ff       	call   46000 <_text_s_end>
    574c9:	81 c3 5f 9a 00 00    	add    $0x9a5f,%ebx
    574cf:	83 ec 0c             	sub    $0xc,%esp
    574d2:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -36046,7 +36049,7 @@ Disassembly of section .text_u:
    5755b:	55                   	push   %ebp
    5755c:	89 e5                	mov    %esp,%ebp
    5755e:	53                   	push   %ebx
-   5755f:	e8 9c ea fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5755f:	e8 9c ea fe ff       	call   46000 <_text_s_end>
    57564:	81 c3 c4 99 00 00    	add    $0x99c4,%ebx
    5756a:	8b 45 0c             	mov    0xc(%ebp),%eax
    5756d:	85 c0                	test   %eax,%eax
@@ -36075,7 +36078,7 @@ Disassembly of section .text_u:
    575a4:	53                   	push   %ebx
    575a5:	8d bd 44 fe ff ff    	lea    -0x1bc(%ebp),%edi
    575ab:	81 ec bc 01 00 00    	sub    $0x1bc,%esp
-   575b1:	e8 4a ea fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   575b1:	e8 4a ea fe ff       	call   46000 <_text_s_end>
    575b6:	81 c3 72 99 00 00    	add    $0x9972,%ebx
    575bc:	8b 45 10             	mov    0x10(%ebp),%eax
    575bf:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -36163,7 +36166,7 @@ Disassembly of section .text_u:
    576d3:	53                   	push   %ebx
    576d4:	8d bd 44 fe ff ff    	lea    -0x1bc(%ebp),%edi
    576da:	81 ec cc 01 00 00    	sub    $0x1cc,%esp
-   576e0:	e8 1b e9 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   576e0:	e8 1b e9 fe ff       	call   46000 <_text_s_end>
    576e5:	81 c3 43 98 00 00    	add    $0x9843,%ebx
    576eb:	8b 45 0c             	mov    0xc(%ebp),%eax
    576ee:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -36276,7 +36279,7 @@ Disassembly of section .text_u:
    57847:	81 ec 14 02 00 00    	sub    $0x214,%esp
    5784d:	89 85 ec fd ff ff    	mov    %eax,-0x214(%ebp)
    57853:	89 95 e8 fd ff ff    	mov    %edx,-0x218(%ebp)
-   57859:	e8 a2 e7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57859:	e8 a2 e7 fe ff       	call   46000 <_text_s_end>
    5785e:	81 c3 ca 96 00 00    	add    $0x96ca,%ebx
    57864:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5786a:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -36370,7 +36373,7 @@ Disassembly of section .text_u:
    5797d:	56                   	push   %esi
    5797e:	89 c6                	mov    %eax,%esi
    57980:	53                   	push   %ebx
-   57981:	e8 7a e6 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57981:	e8 7a e6 fe ff       	call   46000 <_text_s_end>
    57986:	81 c3 a2 95 00 00    	add    $0x95a2,%ebx
    5798c:	83 ec 34             	sub    $0x34,%esp
    5798f:	89 4d d0             	mov    %ecx,-0x30(%ebp)
@@ -36491,7 +36494,7 @@ Disassembly of section .text_u:
    57ad3:	53                   	push   %ebx
    57ad4:	8d 7d c4             	lea    -0x3c(%ebp),%edi
    57ad7:	83 ec 3c             	sub    $0x3c,%esp
-   57ada:	e8 21 e5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57ada:	e8 21 e5 fe ff       	call   46000 <_text_s_end>
    57adf:	81 c3 49 94 00 00    	add    $0x9449,%ebx
    57ae5:	8b 45 10             	mov    0x10(%ebp),%eax
    57ae8:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -36556,7 +36559,7 @@ Disassembly of section .text_u:
    57b87:	53                   	push   %ebx
    57b88:	8d bd 40 fe ff ff    	lea    -0x1c0(%ebp),%edi
    57b8e:	81 ec 64 02 00 00    	sub    $0x264,%esp
-   57b94:	e8 67 e4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57b94:	e8 67 e4 fe ff       	call   46000 <_text_s_end>
    57b99:	81 c3 8f 93 00 00    	add    $0x938f,%ebx
    57b9f:	8b 45 08             	mov    0x8(%ebp),%eax
    57ba2:	8d b5 40 fe ff ff    	lea    -0x1c0(%ebp),%esi
@@ -36674,7 +36677,7 @@ Disassembly of section .text_u:
    57d10:	55                   	push   %ebp
    57d11:	89 e5                	mov    %esp,%ebp
    57d13:	53                   	push   %ebx
-   57d14:	e8 e7 e2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57d14:	e8 e7 e2 fe ff       	call   46000 <_text_s_end>
    57d19:	81 c3 0f 92 00 00    	add    $0x920f,%ebx
    57d1f:	83 7d 14 30          	cmpl   $0x30,0x14(%ebp)
    57d23:	74 0a                	je     57d2f <mfst_get_partition_hash_from_manifest+0x1f>
@@ -36699,7 +36702,7 @@ Disassembly of section .text_u:
    57d52:	89 e5                	mov    %esp,%ebp
    57d54:	56                   	push   %esi
    57d55:	53                   	push   %ebx
-   57d56:	e8 a5 e2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57d56:	e8 a5 e2 fe ff       	call   46000 <_text_s_end>
    57d5b:	81 c3 cd 91 00 00    	add    $0x91cd,%ebx
    57d61:	83 ec 0c             	sub    $0xc,%esp
    57d64:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -36742,7 +36745,7 @@ Disassembly of section .text_u:
    57dc4:	53                   	push   %ebx
    57dc5:	8d bd c0 fd ff ff    	lea    -0x240(%ebp),%edi
    57dcb:	81 ec 44 02 00 00    	sub    $0x244,%esp
-   57dd1:	e8 2a e2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57dd1:	e8 2a e2 fe ff       	call   46000 <_text_s_end>
    57dd6:	81 c3 52 91 00 00    	add    $0x9152,%ebx
    57ddc:	8b 45 0c             	mov    0xc(%ebp),%eax
    57ddf:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -36863,7 +36866,7 @@ Disassembly of section .text_u:
    57f5e:	53                   	push   %ebx
    57f5f:	8d bd 40 fe ff ff    	lea    -0x1c0(%ebp),%edi
    57f65:	81 ec 70 02 00 00    	sub    $0x270,%esp
-   57f6b:	e8 90 e0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   57f6b:	e8 90 e0 fe ff       	call   46000 <_text_s_end>
    57f70:	81 c3 b8 8f 00 00    	add    $0x8fb8,%ebx
    57f76:	8b 45 08             	mov    0x8(%ebp),%eax
    57f79:	89 85 88 fd ff ff    	mov    %eax,-0x278(%ebp)
@@ -37066,7 +37069,7 @@ Disassembly of section .text_u:
    58237:	89 e5                	mov    %esp,%ebp
    58239:	57                   	push   %edi
    5823a:	53                   	push   %ebx
-   5823b:	e8 c0 dd fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5823b:	e8 c0 dd fe ff       	call   46000 <_text_s_end>
    58240:	81 c3 e8 8c 00 00    	add    $0x8ce8,%ebx
    58246:	50                   	push   %eax
    58247:	8b 7d 08             	mov    0x8(%ebp),%edi
@@ -37105,7 +37108,7 @@ Disassembly of section .text_u:
    58290:	57                   	push   %edi
    58291:	56                   	push   %esi
    58292:	53                   	push   %ebx
-   58293:	e8 68 dd fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58293:	e8 68 dd fe ff       	call   46000 <_text_s_end>
    58298:	81 c3 90 8c 00 00    	add    $0x8c90,%ebx
    5829e:	83 ec 20             	sub    $0x20,%esp
    582a1:	89 45 d4             	mov    %eax,-0x2c(%ebp)
@@ -37188,7 +37191,7 @@ Disassembly of section .text_u:
    58373:	89 45 f0             	mov    %eax,-0x10(%ebp)
    58376:	31 c0                	xor    %eax,%eax
    58378:	f3 ab                	rep stos %eax,%es:(%edi)
-   5837a:	e8 81 dc fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5837a:	e8 81 dc fe ff       	call   46000 <_text_s_end>
    5837f:	81 c3 a9 8b 00 00    	add    $0x8ba9,%ebx
    58385:	8d 45 b0             	lea    -0x50(%ebp),%eax
    58388:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -37255,7 +37258,7 @@ Disassembly of section .text_u:
    58437:	57                   	push   %edi
    58438:	56                   	push   %esi
    58439:	53                   	push   %ebx
-   5843a:	e8 c1 db fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5843a:	e8 c1 db fe ff       	call   46000 <_text_s_end>
    5843f:	81 c3 e9 8a 00 00    	add    $0x8ae9,%ebx
    58445:	81 ec c4 00 00 00    	sub    $0xc4,%esp
    5844b:	89 85 40 ff ff ff    	mov    %eax,-0xc0(%ebp)
@@ -37518,7 +37521,7 @@ Disassembly of section .text_u:
    587bb:	57                   	push   %edi
    587bc:	56                   	push   %esi
    587bd:	53                   	push   %ebx
-   587be:	e8 3d d8 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   587be:	e8 3d d8 fe ff       	call   46000 <_text_s_end>
    587c3:	81 c3 65 87 00 00    	add    $0x8765,%ebx
    587c9:	83 ec 54             	sub    $0x54,%esp
    587cc:	8b 45 08             	mov    0x8(%ebp),%eax
@@ -37779,7 +37782,7 @@ Disassembly of section .text_u:
    58aae:	8b 55 08             	mov    0x8(%ebp),%edx
    58ab1:	53                   	push   %ebx
    58ab2:	8b 45 0c             	mov    0xc(%ebp),%eax
-   58ab5:	e8 46 d5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58ab5:	e8 46 d5 fe ff       	call   46000 <_text_s_end>
    58aba:	81 c3 6e 84 00 00    	add    $0x846e,%ebx
    58ac0:	8b 7d 10             	mov    0x10(%ebp),%edi
    58ac3:	8b 75 14             	mov    0x14(%ebp),%esi
@@ -37826,7 +37829,7 @@ Disassembly of section .text_u:
    58b23:	56                   	push   %esi
    58b24:	be 01 00 00 00       	mov    $0x1,%esi
    58b29:	53                   	push   %ebx
-   58b2a:	e8 d1 d4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58b2a:	e8 d1 d4 fe ff       	call   46000 <_text_s_end>
    58b2f:	81 c3 f9 83 00 00    	add    $0x83f9,%ebx
    58b35:	8b 40 18             	mov    0x18(%eax),%eax
    58b38:	83 fa 7f             	cmp    $0x7f,%edx
@@ -37876,7 +37879,7 @@ Disassembly of section .text_u:
    58ba9:	31 c0                	xor    %eax,%eax
    58bab:	8d 45 c4             	lea    -0x3c(%ebp),%eax
    58bae:	51                   	push   %ecx
-   58baf:	e8 4c d4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58baf:	e8 4c d4 fe ff       	call   46000 <_text_s_end>
    58bb4:	81 c3 74 83 00 00    	add    $0x8374,%ebx
    58bba:	52                   	push   %edx
    58bbb:	89 45 bc             	mov    %eax,-0x44(%ebp)
@@ -37918,7 +37921,7 @@ Disassembly of section .text_u:
    58c0f:	89 e5                	mov    %esp,%ebp
    58c11:	56                   	push   %esi
    58c12:	53                   	push   %ebx
-   58c13:	e8 e8 d3 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58c13:	e8 e8 d3 fe ff       	call   46000 <_text_s_end>
    58c18:	81 c3 10 83 00 00    	add    $0x8310,%ebx
    58c1e:	50                   	push   %eax
    58c1f:	8b 75 18             	mov    0x18(%ebp),%esi
@@ -37964,7 +37967,7 @@ Disassembly of section .text_u:
    58c74:	57                   	push   %edi
    58c75:	56                   	push   %esi
    58c76:	53                   	push   %ebx
-   58c77:	e8 84 d3 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58c77:	e8 84 d3 fe ff       	call   46000 <_text_s_end>
    58c7c:	81 c3 ac 82 00 00    	add    $0x82ac,%ebx
    58c82:	83 ec 28             	sub    $0x28,%esp
    58c85:	8b 45 14             	mov    0x14(%ebp),%eax
@@ -38192,7 +38195,7 @@ Disassembly of section .text_u:
    58f30:	89 e5                	mov    %esp,%ebp
    58f32:	56                   	push   %esi
    58f33:	53                   	push   %ebx
-   58f34:	e8 c7 d0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58f34:	e8 c7 d0 fe ff       	call   46000 <_text_s_end>
    58f39:	81 c3 ef 7f 00 00    	add    $0x7fef,%ebx
    58f3f:	6a 00                	push   $0x0
    58f41:	6a 23                	push   $0x23
@@ -38226,7 +38229,7 @@ Disassembly of section .text_u:
    58f81:	89 e5                	mov    %esp,%ebp
    58f83:	56                   	push   %esi
    58f84:	53                   	push   %ebx
-   58f85:	e8 76 d0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   58f85:	e8 76 d0 fe ff       	call   46000 <_text_s_end>
    58f8a:	81 c3 9e 7f 00 00    	add    $0x7f9e,%ebx
    58f90:	6a 00                	push   $0x0
    58f92:	6a 16                	push   $0x16
@@ -38296,7 +38299,7 @@ Disassembly of section .text_u:
    5901a:	53                   	push   %ebx
    5901b:	8d bd 38 fe ff ff    	lea    -0x1c8(%ebp),%edi
    59021:	81 ec f8 01 00 00    	sub    $0x1f8,%esp
-   59027:	e8 d4 cf fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59027:	e8 d4 cf fe ff       	call   46000 <_text_s_end>
    5902c:	81 c3 fc 7e 00 00    	add    $0x7efc,%ebx
    59032:	8b 45 14             	mov    0x14(%ebp),%eax
    59035:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -38537,7 +38540,7 @@ Disassembly of section .text_u:
    59394:	57                   	push   %edi
    59395:	56                   	push   %esi
    59396:	53                   	push   %ebx
-   59397:	e8 64 cc fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59397:	e8 64 cc fe ff       	call   46000 <_text_s_end>
    5939c:	81 c3 8c 7b 00 00    	add    $0x7b8c,%ebx
    593a2:	83 ec 08             	sub    $0x8,%esp
    593a5:	8b 45 20             	mov    0x20(%ebp),%eax
@@ -38613,7 +38616,7 @@ Disassembly of section .text_u:
    59453:	57                   	push   %edi
    59454:	56                   	push   %esi
    59455:	53                   	push   %ebx
-   59456:	e8 a5 cb fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59456:	e8 a5 cb fe ff       	call   46000 <_text_s_end>
    5945b:	81 c3 cd 7a 00 00    	add    $0x7acd,%ebx
    59461:	83 ec 08             	sub    $0x8,%esp
    59464:	8b 45 14             	mov    0x14(%ebp),%eax
@@ -38681,7 +38684,7 @@ Disassembly of section .text_u:
    59503:	57                   	push   %edi
    59504:	56                   	push   %esi
    59505:	53                   	push   %ebx
-   59506:	e8 f5 ca fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59506:	e8 f5 ca fe ff       	call   46000 <_text_s_end>
    5950b:	81 c3 1d 7a 00 00    	add    $0x7a1d,%ebx
    59511:	6a 00                	push   $0x0
    59513:	6a 16                	push   $0x16
@@ -38735,7 +38738,7 @@ Disassembly of section .text_u:
    59589:	56                   	push   %esi
    5958a:	31 ff                	xor    %edi,%edi
    5958c:	53                   	push   %ebx
-   5958d:	e8 6e ca fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5958d:	e8 6e ca fe ff       	call   46000 <_text_s_end>
    59592:	81 c3 96 79 00 00    	add    $0x7996,%ebx
    59598:	83 ec 0c             	sub    $0xc,%esp
    5959b:	6a 00                	push   $0x0
@@ -38812,7 +38815,7 @@ Disassembly of section .text_u:
    59642:	56                   	push   %esi
    59643:	89 cf                	mov    %ecx,%edi
    59645:	53                   	push   %ebx
-   59646:	e8 b5 c9 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59646:	e8 b5 c9 fe ff       	call   46000 <_text_s_end>
    5964b:	81 c3 dd 78 00 00    	add    $0x78dd,%ebx
    59651:	81 ec 14 03 00 00    	sub    $0x314,%esp
    59657:	89 95 e8 fc ff ff    	mov    %edx,-0x318(%ebp)
@@ -38877,7 +38880,7 @@ Disassembly of section .text_u:
    5971a:	57                   	push   %edi
    5971b:	56                   	push   %esi
    5971c:	53                   	push   %ebx
-   5971d:	e8 de c8 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5971d:	e8 de c8 fe ff       	call   46000 <_text_s_end>
    59722:	81 c3 06 78 00 00    	add    $0x7806,%ebx
    59728:	83 ec 50             	sub    $0x50,%esp
    5972b:	8d 7d b4             	lea    -0x4c(%ebp),%edi
@@ -38947,7 +38950,7 @@ Disassembly of section .text_u:
    597e1:	57                   	push   %edi
    597e2:	56                   	push   %esi
    597e3:	53                   	push   %ebx
-   597e4:	e8 17 c8 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   597e4:	e8 17 c8 fe ff       	call   46000 <_text_s_end>
    597e9:	81 c3 3f 77 00 00    	add    $0x773f,%ebx
    597ef:	83 ec 28             	sub    $0x28,%esp
    597f2:	89 45 e4             	mov    %eax,-0x1c(%ebp)
@@ -39129,7 +39132,7 @@ Disassembly of section .text_u:
    59a18:	57                   	push   %edi
    59a19:	56                   	push   %esi
    59a1a:	53                   	push   %ebx
-   59a1b:	e8 e0 c5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59a1b:	e8 e0 c5 fe ff       	call   46000 <_text_s_end>
    59a20:	81 c3 08 75 00 00    	add    $0x7508,%ebx
    59a26:	83 ec 08             	sub    $0x8,%esp
    59a29:	e8 e5 06 00 00       	call   5a113 <boot_device_init>
@@ -39238,7 +39241,7 @@ Disassembly of section .text_u:
    59b4d:	57                   	push   %edi
    59b4e:	56                   	push   %esi
    59b4f:	53                   	push   %ebx
-   59b50:	e8 ab c4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59b50:	e8 ab c4 fe ff       	call   46000 <_text_s_end>
    59b55:	81 c3 d3 73 00 00    	add    $0x73d3,%ebx
    59b5b:	8d 93 d8 20 02 00    	lea    0x220d8(%ebx),%edx
    59b61:	8d 83 d8 c0 0b 00    	lea    0xbc0d8(%ebx),%eax
@@ -39312,7 +39315,7 @@ Disassembly of section .text_u:
    59c07:	57                   	push   %edi
    59c08:	56                   	push   %esi
    59c09:	53                   	push   %ebx
-   59c0a:	e8 f1 c3 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59c0a:	e8 f1 c3 fe ff       	call   46000 <_text_s_end>
    59c0f:	81 c3 19 73 00 00    	add    $0x7319,%ebx
    59c15:	56                   	push   %esi
    59c16:	89 c6                	mov    %eax,%esi
@@ -39357,7 +39360,7 @@ Disassembly of section .text_u:
    59c6d:	57                   	push   %edi
    59c6e:	56                   	push   %esi
    59c6f:	53                   	push   %ebx
-   59c70:	e8 8b c3 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59c70:	e8 8b c3 fe ff       	call   46000 <_text_s_end>
    59c75:	81 c3 b3 72 00 00    	add    $0x72b3,%ebx
    59c7b:	52                   	push   %edx
    59c7c:	8b 7d 14             	mov    0x14(%ebp),%edi
@@ -39414,7 +39417,7 @@ Disassembly of section .text_u:
    59d00:	56                   	push   %esi
    59d01:	53                   	push   %ebx
    59d02:	53                   	push   %ebx
-   59d03:	e8 f8 c2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59d03:	e8 f8 c2 fe ff       	call   46000 <_text_s_end>
    59d08:	81 c3 20 72 00 00    	add    $0x7220,%ebx
    59d0e:	6a 0c                	push   $0xc
    59d10:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -39457,7 +39460,7 @@ Disassembly of section .text_u:
    59d64:	57                   	push   %edi
    59d65:	56                   	push   %esi
    59d66:	53                   	push   %ebx
-   59d67:	e8 94 c2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59d67:	e8 94 c2 fe ff       	call   46000 <_text_s_end>
    59d6c:	81 c3 bc 71 00 00    	add    $0x71bc,%ebx
    59d72:	51                   	push   %ecx
    59d73:	83 7d 08 00          	cmpl   $0x0,0x8(%ebp)
@@ -39506,7 +39509,7 @@ Disassembly of section .text_u:
    59ddb:	57                   	push   %edi
    59ddc:	56                   	push   %esi
    59ddd:	53                   	push   %ebx
-   59dde:	e8 1d c2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59dde:	e8 1d c2 fe ff       	call   46000 <_text_s_end>
    59de3:	81 c3 45 71 00 00    	add    $0x7145,%ebx
    59de9:	83 ec 10             	sub    $0x10,%esp
    59dec:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -39634,7 +39637,7 @@ Disassembly of section .text_u:
    59f4a:	89 e5                	mov    %esp,%ebp
    59f4c:	53                   	push   %ebx
    59f4d:	6a 17                	push   $0x17
-   59f4f:	e8 ac c0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59f4f:	e8 ac c0 fe ff       	call   46000 <_text_s_end>
    59f54:	81 c3 d4 6f 00 00    	add    $0x6fd4,%ebx
    59f5a:	e8 78 db fe ff       	call   47ad7 <sys_mem_get_address>
    59f5f:	59                   	pop    %ecx
@@ -39664,7 +39667,7 @@ Disassembly of section .text_u:
    59f99:	89 e5                	mov    %esp,%ebp
    59f9b:	53                   	push   %ebx
    59f9c:	6a 17                	push   $0x17
-   59f9e:	e8 5d c0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59f9e:	e8 5d c0 fe ff       	call   46000 <_text_s_end>
    59fa3:	81 c3 85 6f 00 00    	add    $0x6f85,%ebx
    59fa9:	e8 38 cf fe ff       	call   46ee6 <sys_mem_alloc>
    59fae:	58                   	pop    %eax
@@ -39679,7 +39682,7 @@ Disassembly of section .text_u:
    59fb8:	56                   	push   %esi
    59fb9:	31 ff                	xor    %edi,%edi
    59fbb:	53                   	push   %ebx
-   59fbc:	e8 3f c0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   59fbc:	e8 3f c0 fe ff       	call   46000 <_text_s_end>
    59fc1:	81 c3 67 6f 00 00    	add    $0x6f67,%ebx
    59fc7:	83 ec 28             	sub    $0x28,%esp
    59fca:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -39765,7 +39768,7 @@ Disassembly of section .text_u:
    5a0b8:	55                   	push   %ebp
    5a0b9:	89 e5                	mov    %esp,%ebp
    5a0bb:	53                   	push   %ebx
-   5a0bc:	e8 3f bf fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a0bc:	e8 3f bf fe ff       	call   46000 <_text_s_end>
    5a0c1:	81 c3 67 6e 00 00    	add    $0x6e67,%ebx
    5a0c7:	ff 75 14             	pushl  0x14(%ebp)
    5a0ca:	ff 75 10             	pushl  0x10(%ebp)
@@ -39780,7 +39783,7 @@ Disassembly of section .text_u:
    5a0dd:	55                   	push   %ebp
    5a0de:	89 e5                	mov    %esp,%ebp
    5a0e0:	53                   	push   %ebx
-   5a0e1:	e8 1a bf fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a0e1:	e8 1a bf fe ff       	call   46000 <_text_s_end>
    5a0e6:	81 c3 42 6e 00 00    	add    $0x6e42,%ebx
    5a0ec:	ff 75 0c             	pushl  0xc(%ebp)
    5a0ef:	ff 75 08             	pushl  0x8(%ebp)
@@ -39793,7 +39796,7 @@ Disassembly of section .text_u:
    5a0fc:	55                   	push   %ebp
    5a0fd:	89 e5                	mov    %esp,%ebp
    5a0ff:	53                   	push   %ebx
-   5a100:	e8 fb be fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a100:	e8 fb be fe ff       	call   46000 <_text_s_end>
    5a105:	81 c3 23 6e 00 00    	add    $0x6e23,%ebx
    5a10b:	e8 43 00 00 00       	call   5a153 <boot_device_rmt_get_max_partition_size>
    5a110:	5b                   	pop    %ebx
@@ -39807,7 +39810,7 @@ Disassembly of section .text_u:
    5a114:	55                   	push   %ebp
    5a115:	89 e5                	mov    %esp,%ebp
    5a117:	53                   	push   %ebx
-   5a118:	e8 e3 be fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a118:	e8 e3 be fe ff       	call   46000 <_text_s_end>
    5a11d:	81 c3 0b 6e 00 00    	add    $0x6e0b,%ebx
    5a123:	ff 75 14             	pushl  0x14(%ebp)
    5a126:	ff 75 10             	pushl  0x10(%ebp)
@@ -39844,7 +39847,7 @@ Disassembly of section .text_u:
    5a163:	53                   	push   %ebx
    5a164:	8d 7d c0             	lea    -0x40(%ebp),%edi
    5a167:	83 ec 4c             	sub    $0x4c,%esp
-   5a16a:	e8 91 be fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a16a:	e8 91 be fe ff       	call   46000 <_text_s_end>
    5a16f:	81 c3 b9 6d 00 00    	add    $0x6db9,%ebx
    5a175:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5a17b:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -40043,7 +40046,7 @@ Disassembly of section .text_u:
    5a3aa:	89 e5                	mov    %esp,%ebp
    5a3ac:	56                   	push   %esi
    5a3ad:	53                   	push   %ebx
-   5a3ae:	e8 4d bc fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a3ae:	e8 4d bc fe ff       	call   46000 <_text_s_end>
    5a3b3:	81 c3 75 6b 00 00    	add    $0x6b75,%ebx
    5a3b9:	8b 75 08             	mov    0x8(%ebp),%esi
    5a3bc:	56                   	push   %esi
@@ -40064,7 +40067,7 @@ Disassembly of section .text_u:
    5a3d4:	57                   	push   %edi
    5a3d5:	56                   	push   %esi
    5a3d6:	53                   	push   %ebx
-   5a3d7:	e8 24 bc fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a3d7:	e8 24 bc fe ff       	call   46000 <_text_s_end>
    5a3dc:	81 c3 4c 6b 00 00    	add    $0x6b4c,%ebx
    5a3e2:	81 ec ac 00 00 00    	sub    $0xac,%esp
    5a3e8:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -40278,7 +40281,7 @@ Disassembly of section .text_u:
    5a715:	56                   	push   %esi
    5a716:	31 f6                	xor    %esi,%esi
    5a718:	53                   	push   %ebx
-   5a719:	e8 e2 b8 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a719:	e8 e2 b8 fe ff       	call   46000 <_text_s_end>
    5a71e:	81 c3 0a 68 00 00    	add    $0x680a,%ebx
    5a724:	83 ec 18             	sub    $0x18,%esp
    5a727:	8b 45 10             	mov    0x10(%ebp),%eax
@@ -40385,7 +40388,7 @@ Disassembly of section .text_u:
    5a870:	53                   	push   %ebx
    5a871:	8d bd 2c ff ff ff    	lea    -0xd4(%ebp),%edi
    5a877:	51                   	push   %ecx
-   5a878:	e8 83 b7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5a878:	e8 83 b7 fe ff       	call   46000 <_text_s_end>
    5a87d:	81 c3 ab 66 00 00    	add    $0x66ab,%ebx
    5a883:	81 ec d8 00 00 00    	sub    $0xd8,%esp
    5a889:	8b 41 04             	mov    0x4(%ecx),%eax
@@ -40527,7 +40530,7 @@ Disassembly of section .text_u:
    5aa6d:	89 e5                	mov    %esp,%ebp
    5aa6f:	56                   	push   %esi
    5aa70:	53                   	push   %ebx
-   5aa71:	e8 8a b5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5aa71:	e8 8a b5 fe ff       	call   46000 <_text_s_end>
    5aa76:	81 c3 b2 64 00 00    	add    $0x64b2,%ebx
    5aa7c:	0f b6 45 0c          	movzbl 0xc(%ebp),%eax
    5aa80:	0f b6 75 08          	movzbl 0x8(%ebp),%esi
@@ -40551,7 +40554,7 @@ Disassembly of section .text_u:
    5aaa5:	57                   	push   %edi
    5aaa6:	56                   	push   %esi
    5aaa7:	53                   	push   %ebx
-   5aaa8:	e8 53 b5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5aaa8:	e8 53 b5 fe ff       	call   46000 <_text_s_end>
    5aaad:	81 c3 7b 64 00 00    	add    $0x647b,%ebx
    5aab3:	83 ec 18             	sub    $0x18,%esp
    5aab6:	8b 45 10             	mov    0x10(%ebp),%eax
@@ -40644,7 +40647,7 @@ Disassembly of section .text_u:
    5ab96:	57                   	push   %edi
    5ab97:	56                   	push   %esi
    5ab98:	53                   	push   %ebx
-   5ab99:	e8 62 b4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5ab99:	e8 62 b4 fe ff       	call   46000 <_text_s_end>
    5ab9e:	81 c3 8a 63 00 00    	add    $0x638a,%ebx
    5aba4:	81 ec 84 00 00 00    	sub    $0x84,%esp
    5abaa:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -40753,7 +40756,7 @@ Disassembly of section .text_u:
    5acf6:	57                   	push   %edi
    5acf7:	56                   	push   %esi
    5acf8:	53                   	push   %ebx
-   5acf9:	e8 02 b3 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5acf9:	e8 02 b3 fe ff       	call   46000 <_text_s_end>
    5acfe:	81 c3 2a 62 00 00    	add    $0x622a,%ebx
    5ad04:	81 ec 8c 00 00 00    	sub    $0x8c,%esp
    5ad0a:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -40863,7 +40866,7 @@ Disassembly of section .text_u:
    5ae61:	89 e5                	mov    %esp,%ebp
    5ae63:	56                   	push   %esi
    5ae64:	53                   	push   %ebx
-   5ae65:	e8 96 b1 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5ae65:	e8 96 b1 fe ff       	call   46000 <_text_s_end>
    5ae6a:	81 c3 be 60 00 00    	add    $0x60be,%ebx
    5ae70:	ff 75 08             	pushl  0x8(%ebp)
    5ae73:	8b 75 0c             	mov    0xc(%ebp),%esi
@@ -40894,7 +40897,7 @@ Disassembly of section .text_u:
    5aeaf:	57                   	push   %edi
    5aeb0:	56                   	push   %esi
    5aeb1:	53                   	push   %ebx
-   5aeb2:	e8 49 b1 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5aeb2:	e8 49 b1 fe ff       	call   46000 <_text_s_end>
    5aeb7:	81 c3 71 60 00 00    	add    $0x6071,%ebx
    5aebd:	8d b3 18 e9 ff ff    	lea    -0x16e8(%ebx),%esi
    5aec3:	83 ec 18             	sub    $0x18,%esp
@@ -40949,7 +40952,7 @@ Disassembly of section .text_u:
    5af41:	89 e5                	mov    %esp,%ebp
    5af43:	53                   	push   %ebx
    5af44:	6a 01                	push   $0x1
-   5af46:	e8 b5 b0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5af46:	e8 b5 b0 fe ff       	call   46000 <_text_s_end>
    5af4b:	81 c3 dd 5f 00 00    	add    $0x5fdd,%ebx
    5af51:	68 c0 00 00 00       	push   $0xc0
    5af56:	ff 75 08             	pushl  0x8(%ebp)
@@ -40965,7 +40968,7 @@ Disassembly of section .text_u:
    5af69:	89 e5                	mov    %esp,%ebp
    5af6b:	56                   	push   %esi
    5af6c:	53                   	push   %ebx
-   5af6d:	e8 8e b0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5af6d:	e8 8e b0 fe ff       	call   46000 <_text_s_end>
    5af72:	81 c3 b6 5f 00 00    	add    $0x5fb6,%ebx
    5af78:	8b 75 08             	mov    0x8(%ebp),%esi
    5af7b:	6a 0c                	push   $0xc
@@ -40996,7 +40999,7 @@ Disassembly of section .text_u:
    5afaf:	57                   	push   %edi
    5afb0:	56                   	push   %esi
    5afb1:	53                   	push   %ebx
-   5afb2:	e8 49 b0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5afb2:	e8 49 b0 fe ff       	call   46000 <_text_s_end>
    5afb7:	81 c3 71 5f 00 00    	add    $0x5f71,%ebx
    5afbd:	50                   	push   %eax
    5afbe:	6a 48                	push   $0x48
@@ -41050,7 +41053,7 @@ Disassembly of section .text_u:
    5b031:	57                   	push   %edi
    5b032:	56                   	push   %esi
    5b033:	53                   	push   %ebx
-   5b034:	e8 c7 af fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b034:	e8 c7 af fe ff       	call   46000 <_text_s_end>
    5b039:	81 c3 ef 5e 00 00    	add    $0x5eef,%ebx
    5b03f:	83 ec 20             	sub    $0x20,%esp
    5b042:	c7 45 e4 00 00 00 00 	movl   $0x0,-0x1c(%ebp)
@@ -41177,7 +41180,7 @@ Disassembly of section .text_u:
    5b195:	57                   	push   %edi
    5b196:	56                   	push   %esi
    5b197:	53                   	push   %ebx
-   5b198:	e8 63 ae fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b198:	e8 63 ae fe ff       	call   46000 <_text_s_end>
    5b19d:	81 c3 8b 5d 00 00    	add    $0x5d8b,%ebx
    5b1a3:	83 ec 0c             	sub    $0xc,%esp
    5b1a6:	8d 7d ea             	lea    -0x16(%ebp),%edi
@@ -41239,7 +41242,7 @@ Disassembly of section .text_u:
    5b23f:	57                   	push   %edi
    5b240:	56                   	push   %esi
    5b241:	53                   	push   %ebx
-   5b242:	e8 b9 ad fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b242:	e8 b9 ad fe ff       	call   46000 <_text_s_end>
    5b247:	81 c3 e1 5c 00 00    	add    $0x5ce1,%ebx
    5b24d:	83 ec 0c             	sub    $0xc,%esp
    5b250:	8b 45 14             	mov    0x14(%ebp),%eax
@@ -41306,7 +41309,7 @@ Disassembly of section .text_u:
    5b2e0:	55                   	push   %ebp
    5b2e1:	89 e5                	mov    %esp,%ebp
    5b2e3:	53                   	push   %ebx
-   5b2e4:	e8 17 ad fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b2e4:	e8 17 ad fe ff       	call   46000 <_text_s_end>
    5b2e9:	81 c3 3f 5c 00 00    	add    $0x5c3f,%ebx
    5b2ef:	e8 58 01 00 00       	call   5b44c <imr_mmio_sanity_check>
    5b2f4:	5b                   	pop    %ebx
@@ -41321,7 +41324,7 @@ Disassembly of section .text_u:
    5b2fd:	55                   	push   %ebp
    5b2fe:	89 e5                	mov    %esp,%ebp
    5b300:	53                   	push   %ebx
-   5b301:	e8 fa ac fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b301:	e8 fa ac fe ff       	call   46000 <_text_s_end>
    5b306:	81 c3 22 5c 00 00    	add    $0x5c22,%ebx
    5b30c:	8b 45 08             	mov    0x8(%ebp),%eax
    5b30f:	83 f8 0c             	cmp    $0xc,%eax
@@ -41366,7 +41369,7 @@ Disassembly of section .text_u:
    5b366:	56                   	push   %esi
    5b367:	89 c6                	mov    %eax,%esi
    5b369:	53                   	push   %ebx
-   5b36a:	e8 91 ac fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b36a:	e8 91 ac fe ff       	call   46000 <_text_s_end>
    5b36f:	81 c3 b9 5b 00 00    	add    $0x5bb9,%ebx
    5b375:	6a 06                	push   $0x6
    5b377:	e8 fe bd fe ff       	call   4717a <sys_att_sb_enable>
@@ -41398,7 +41401,7 @@ Disassembly of section .text_u:
    5b3ab:	53                   	push   %ebx
    5b3ac:	89 c6                	mov    %eax,%esi
    5b3ae:	53                   	push   %ebx
-   5b3af:	e8 4c ac fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b3af:	e8 4c ac fe ff       	call   46000 <_text_s_end>
    5b3b4:	81 c3 74 5b 00 00    	add    $0x5b74,%ebx
    5b3ba:	6a 06                	push   $0x6
    5b3bc:	89 55 f0             	mov    %edx,-0x10(%ebp)
@@ -41520,7 +41523,7 @@ Disassembly of section .text_u:
    5b4be:	53                   	push   %ebx
    5b4bf:	8d 7d d8             	lea    -0x28(%ebp),%edi
    5b4c2:	83 ec 24             	sub    $0x24,%esp
-   5b4c5:	e8 36 ab fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b4c5:	e8 36 ab fe ff       	call   46000 <_text_s_end>
    5b4ca:	81 c3 5e 5a 00 00    	add    $0x5a5e,%ebx
    5b4d0:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5b4d6:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -41652,7 +41655,7 @@ Disassembly of section .text_u:
    5b64f:	53                   	push   %ebx
    5b650:	8d 7d d8             	lea    -0x28(%ebp),%edi
    5b653:	83 ec 1c             	sub    $0x1c,%esp
-   5b656:	e8 a5 a9 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b656:	e8 a5 a9 fe ff       	call   46000 <_text_s_end>
    5b65b:	81 c3 cd 58 00 00    	add    $0x58cd,%ebx
    5b661:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5b667:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -41788,7 +41791,7 @@ Disassembly of section .text_u:
    5b7c8:	89 e5                	mov    %esp,%ebp
    5b7ca:	53                   	push   %ebx
    5b7cb:	50                   	push   %eax
-   5b7cc:	e8 2f a8 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b7cc:	e8 2f a8 fe ff       	call   46000 <_text_s_end>
    5b7d1:	81 c3 57 57 00 00    	add    $0x5757,%ebx
    5b7d7:	8b 45 08             	mov    0x8(%ebp),%eax
    5b7da:	8b 55 0c             	mov    0xc(%ebp),%edx
@@ -41819,7 +41822,7 @@ Disassembly of section .text_u:
    5b81c:	57                   	push   %edi
    5b81d:	56                   	push   %esi
    5b81e:	53                   	push   %ebx
-   5b81f:	e8 dc a7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b81f:	e8 dc a7 fe ff       	call   46000 <_text_s_end>
    5b824:	81 c3 04 57 00 00    	add    $0x5704,%ebx
    5b82a:	50                   	push   %eax
    5b82b:	8b 45 08             	mov    0x8(%ebp),%eax
@@ -41878,7 +41881,7 @@ Disassembly of section .text_u:
    5b8b9:	89 e5                	mov    %esp,%ebp
    5b8bb:	56                   	push   %esi
    5b8bc:	53                   	push   %ebx
-   5b8bd:	e8 3e a7 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b8bd:	e8 3e a7 fe ff       	call   46000 <_text_s_end>
    5b8c2:	81 c3 66 56 00 00    	add    $0x5666,%ebx
    5b8c8:	83 ec 14             	sub    $0x14,%esp
    5b8cb:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -41950,7 +41953,7 @@ Disassembly of section .text_u:
    5b994:	89 45 f0             	mov    %eax,-0x10(%ebp)
    5b997:	31 c0                	xor    %eax,%eax
    5b999:	f3 ab                	rep stos %eax,%es:(%edi)
-   5b99b:	e8 60 a6 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5b99b:	e8 60 a6 fe ff       	call   46000 <_text_s_end>
    5b9a0:	81 c3 88 55 00 00    	add    $0x5588,%ebx
    5b9a6:	8b 85 6c ff ff ff    	mov    -0x94(%ebp),%eax
    5b9ac:	8b 55 0c             	mov    0xc(%ebp),%edx
@@ -42029,7 +42032,7 @@ Disassembly of section .text_u:
    5ba98:	57                   	push   %edi
    5ba99:	56                   	push   %esi
    5ba9a:	53                   	push   %ebx
-   5ba9b:	e8 60 a5 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5ba9b:	e8 60 a5 fe ff       	call   46000 <_text_s_end>
    5baa0:	81 c3 88 54 00 00    	add    $0x5488,%ebx
    5baa6:	83 ec 1c             	sub    $0x1c,%esp
    5baa9:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -42133,7 +42136,7 @@ Disassembly of section .text_u:
    5bbc6:	57                   	push   %edi
    5bbc7:	56                   	push   %esi
    5bbc8:	53                   	push   %ebx
-   5bbc9:	e8 32 a4 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5bbc9:	e8 32 a4 fe ff       	call   46000 <_text_s_end>
    5bbce:	81 c3 5a 53 00 00    	add    $0x535a,%ebx
    5bbd4:	81 ec 90 00 00 00    	sub    $0x90,%esp
    5bbda:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -42240,7 +42243,7 @@ Disassembly of section .text_u:
    5bd44:	53                   	push   %ebx
    5bd45:	8d bd 78 ff ff ff    	lea    -0x88(%ebp),%edi
    5bd4b:	81 ec 90 00 00 00    	sub    $0x90,%esp
-   5bd51:	e8 aa a2 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5bd51:	e8 aa a2 fe ff       	call   46000 <_text_s_end>
    5bd56:	81 c3 d2 51 00 00    	add    $0x51d2,%ebx
    5bd5c:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5bd62:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -42346,7 +42349,7 @@ Disassembly of section .text_u:
    5be98:	8b 75 10             	mov    0x10(%ebp),%esi
    5be9b:	53                   	push   %ebx
    5be9c:	8b 45 0c             	mov    0xc(%ebp),%eax
-   5be9f:	e8 5c a1 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5be9f:	e8 5c a1 fe ff       	call   46000 <_text_s_end>
    5bea4:	81 c3 84 50 00 00    	add    $0x5084,%ebx
    5beaa:	8b 16                	mov    (%esi),%edx
    5beac:	8b 7d 14             	mov    0x14(%ebp),%edi
@@ -42386,7 +42389,7 @@ Disassembly of section .text_u:
    5bef5:	57                   	push   %edi
    5bef6:	56                   	push   %esi
    5bef7:	53                   	push   %ebx
-   5bef8:	e8 03 a1 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5bef8:	e8 03 a1 fe ff       	call   46000 <_text_s_end>
    5befd:	81 c3 2b 50 00 00    	add    $0x502b,%ebx
    5bf03:	83 ec 0c             	sub    $0xc,%esp
    5bf06:	65 8b 0d 14 00 00 00 	mov    %gs:0x14,%ecx
@@ -42448,7 +42451,7 @@ Disassembly of section .text_u:
    5bfa4:	57                   	push   %edi
    5bfa5:	56                   	push   %esi
    5bfa6:	53                   	push   %ebx
-   5bfa7:	e8 54 a0 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5bfa7:	e8 54 a0 fe ff       	call   46000 <_text_s_end>
    5bfac:	81 c3 7c 4f 00 00    	add    $0x4f7c,%ebx
    5bfb2:	83 ec 0c             	sub    $0xc,%esp
    5bfb5:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -42498,7 +42501,7 @@ Disassembly of section .text_u:
    5c032:	57                   	push   %edi
    5c033:	56                   	push   %esi
    5c034:	53                   	push   %ebx
-   5c035:	e8 c6 9f fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c035:	e8 c6 9f fe ff       	call   46000 <_text_s_end>
    5c03a:	81 c3 ee 4e 00 00    	add    $0x4eee,%ebx
    5c040:	83 ec 1c             	sub    $0x1c,%esp
    5c043:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -42619,7 +42622,7 @@ Disassembly of section .text_u:
    5c191:	89 e5                	mov    %esp,%ebp
    5c193:	56                   	push   %esi
    5c194:	53                   	push   %ebx
-   5c195:	e8 66 9e fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c195:	e8 66 9e fe ff       	call   46000 <_text_s_end>
    5c19a:	81 c3 8e 4d 00 00    	add    $0x4d8e,%ebx
    5c1a0:	83 ec 08             	sub    $0x8,%esp
    5c1a3:	31 f6                	xor    %esi,%esi
@@ -42659,7 +42662,7 @@ Disassembly of section .text_u:
    5c1f0:	89 e5                	mov    %esp,%ebp
    5c1f2:	53                   	push   %ebx
    5c1f3:	6a 11                	push   $0x11
-   5c1f5:	e8 06 9e fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c1f5:	e8 06 9e fe ff       	call   46000 <_text_s_end>
    5c1fa:	81 c3 2e 4d 00 00    	add    $0x4d2e,%ebx
    5c200:	e8 e1 ac fe ff       	call   46ee6 <sys_mem_alloc>
    5c205:	6a 02                	push   $0x2
@@ -42678,7 +42681,7 @@ Disassembly of section .text_u:
    5c21c:	56                   	push   %esi
    5c21d:	89 c7                	mov    %eax,%edi
    5c21f:	53                   	push   %ebx
-   5c220:	e8 db 9d fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c220:	e8 db 9d fe ff       	call   46000 <_text_s_end>
    5c225:	81 c3 03 4d 00 00    	add    $0x4d03,%ebx
    5c22b:	50                   	push   %eax
    5c22c:	8d 83 f8 e9 ff ff    	lea    -0x1608(%ebx),%eax
@@ -42707,7 +42710,7 @@ Disassembly of section .text_u:
    5c25c:	56                   	push   %esi
    5c25d:	53                   	push   %ebx
    5c25e:	89 ce                	mov    %ecx,%esi
-   5c260:	e8 9b 9d fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c260:	e8 9b 9d fe ff       	call   46000 <_text_s_end>
    5c265:	81 c3 c3 4c 00 00    	add    $0x4cc3,%ebx
    5c26b:	85 c0                	test   %eax,%eax
    5c26d:	75 08                	jne    5c277 <get_data_buffer+0x1e>
@@ -42744,7 +42747,7 @@ Disassembly of section .text_u:
    5c2b3:	53                   	push   %ebx
    5c2b4:	8d 7d b0             	lea    -0x50(%ebp),%edi
    5c2b7:	83 ec 5c             	sub    $0x5c,%esp
-   5c2ba:	e8 41 9d fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c2ba:	e8 41 9d fe ff       	call   46000 <_text_s_end>
    5c2bf:	81 c3 69 4c 00 00    	add    $0x4c69,%ebx
    5c2c5:	8b 45 0c             	mov    0xc(%ebp),%eax
    5c2c8:	8b 75 18             	mov    0x18(%ebp),%esi
@@ -42884,7 +42887,7 @@ Disassembly of section .text_u:
    5c43c:	8b 45 14             	mov    0x14(%ebp),%eax
    5c43f:	8b 75 18             	mov    0x18(%ebp),%esi
    5c442:	89 45 a4             	mov    %eax,-0x5c(%ebp)
-   5c445:	e8 b6 9b fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c445:	e8 b6 9b fe ff       	call   46000 <_text_s_end>
    5c44a:	81 c3 de 4a 00 00    	add    $0x4ade,%ebx
    5c450:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5c456:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -43006,7 +43009,7 @@ Disassembly of section .text_u:
    5c599:	89 85 58 ff ff ff    	mov    %eax,-0xa8(%ebp)
    5c59f:	8b 45 24             	mov    0x24(%ebp),%eax
    5c5a2:	89 85 54 ff ff ff    	mov    %eax,-0xac(%ebp)
-   5c5a8:	e8 53 9a fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c5a8:	e8 53 9a fe ff       	call   46000 <_text_s_end>
    5c5ad:	81 c3 7b 49 00 00    	add    $0x497b,%ebx
    5c5b3:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5c5b9:	89 45 f0             	mov    %eax,-0x10(%ebp)
@@ -43155,7 +43158,7 @@ Disassembly of section .text_u:
    5c778:	89 e5                	mov    %esp,%ebp
    5c77a:	53                   	push   %ebx
    5c77b:	6a 00                	push   $0x0
-   5c77d:	e8 7e 98 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c77d:	e8 7e 98 fe ff       	call   46000 <_text_s_end>
    5c782:	81 c3 a6 47 00 00    	add    $0x47a6,%ebx
    5c788:	6a 00                	push   $0x0
    5c78a:	6a 00                	push   $0x0
@@ -43172,7 +43175,7 @@ Disassembly of section .text_u:
    5c79f:	55                   	push   %ebp
    5c7a0:	89 e5                	mov    %esp,%ebp
    5c7a2:	53                   	push   %ebx
-   5c7a3:	e8 58 98 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c7a3:	e8 58 98 fe ff       	call   46000 <_text_s_end>
    5c7a8:	81 c3 80 47 00 00    	add    $0x4780,%ebx
    5c7ae:	80 bb d8 70 01 00 00 	cmpb   $0x0,0x170d8(%ebx)
    5c7b5:	74 0a                	je     5c7c1 <gate_hdlr_ip_com_ev_hdlr_sys_init+0x22>
@@ -43191,7 +43194,7 @@ Disassembly of section .text_u:
    5c7d6:	89 e5                	mov    %esp,%ebp
    5c7d8:	53                   	push   %ebx
    5c7d9:	83 ec 08             	sub    $0x8,%esp
-   5c7dc:	e8 1f 98 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c7dc:	e8 1f 98 fe ff       	call   46000 <_text_s_end>
    5c7e1:	81 c3 47 47 00 00    	add    $0x4747,%ebx
    5c7e7:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5c7ed:	89 45 f8             	mov    %eax,-0x8(%ebp)
@@ -43218,7 +43221,7 @@ Disassembly of section .text_u:
    5c825:	55                   	push   %ebp
    5c826:	89 e5                	mov    %esp,%ebp
    5c828:	53                   	push   %ebx
-   5c829:	e8 d2 97 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c829:	e8 d2 97 fe ff       	call   46000 <_text_s_end>
    5c82e:	81 c3 fa 46 00 00    	add    $0x46fa,%ebx
    5c834:	e8 b1 04 00 00       	call   5ccea <ip_com_is_new_message_available>
    5c839:	8b 55 0c             	mov    0xc(%ebp),%edx
@@ -43258,7 +43261,7 @@ Disassembly of section .text_u:
    5c88b:	89 e5                	mov    %esp,%ebp
    5c88d:	56                   	push   %esi
    5c88e:	53                   	push   %ebx
-   5c88f:	e8 6c 97 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c88f:	e8 6c 97 fe ff       	call   46000 <_text_s_end>
    5c894:	81 c3 94 46 00 00    	add    $0x4694,%ebx
    5c89a:	80 bb d9 70 01 00 00 	cmpb   $0x0,0x170d9(%ebx)
    5c8a1:	74 0a                	je     5c8ad <ip_com_allocate_msg_buffer+0x23>
@@ -43284,7 +43287,7 @@ Disassembly of section .text_u:
    5c8d0:	89 e5                	mov    %esp,%ebp
    5c8d2:	53                   	push   %ebx
    5c8d3:	68 07 00 74 01       	push   $0x1740007
-   5c8d8:	e8 23 97 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c8d8:	e8 23 97 fe ff       	call   46000 <_text_s_end>
    5c8dd:	81 c3 4b 46 00 00    	add    $0x464b,%ebx
    5c8e3:	e8 6d 9f fe ff       	call   46855 <internal_trace_print_0>
    5c8e8:	6a 00                	push   $0x0
@@ -43305,7 +43308,7 @@ Disassembly of section .text_u:
    5c907:	53                   	push   %ebx
    5c908:	8d 7d d8             	lea    -0x28(%ebp),%edi
    5c90b:	83 ec 30             	sub    $0x30,%esp
-   5c90e:	e8 ed 96 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5c90e:	e8 ed 96 fe ff       	call   46000 <_text_s_end>
    5c913:	81 c3 15 46 00 00    	add    $0x4615,%ebx
    5c919:	8b 45 0c             	mov    0xc(%ebp),%eax
    5c91c:	8b 75 14             	mov    0x14(%ebp),%esi
@@ -43445,7 +43448,7 @@ Disassembly of section .text_u:
    5cabb:	57                   	push   %edi
    5cabc:	56                   	push   %esi
    5cabd:	53                   	push   %ebx
-   5cabe:	e8 3d 95 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5cabe:	e8 3d 95 fe ff       	call   46000 <_text_s_end>
    5cac3:	81 c3 65 44 00 00    	add    $0x4465,%ebx
    5cac9:	83 ec 30             	sub    $0x30,%esp
    5cacc:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -43627,7 +43630,7 @@ Disassembly of section .text_u:
    5ccee:	53                   	push   %ebx
    5ccef:	31 f6                	xor    %esi,%esi
    5ccf1:	83 ec 08             	sub    $0x8,%esp
-   5ccf4:	e8 07 93 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5ccf4:	e8 07 93 fe ff       	call   46000 <_text_s_end>
    5ccf9:	81 c3 2f 42 00 00    	add    $0x422f,%ebx
    5ccff:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
    5cd05:	89 45 f4             	mov    %eax,-0xc(%ebp)
@@ -43665,7 +43668,7 @@ Disassembly of section .text_u:
    5cd52:	57                   	push   %edi
    5cd53:	56                   	push   %esi
    5cd54:	53                   	push   %ebx
-   5cd55:	e8 a6 92 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5cd55:	e8 a6 92 fe ff       	call   46000 <_text_s_end>
    5cd5a:	81 c3 ce 41 00 00    	add    $0x41ce,%ebx
    5cd60:	83 ec 0c             	sub    $0xc,%esp
    5cd63:	83 7d 10 00          	cmpl   $0x0,0x10(%ebp)
@@ -43765,7 +43768,7 @@ Disassembly of section .text_u:
    5ce79:	57                   	push   %edi
    5ce7a:	56                   	push   %esi
    5ce7b:	53                   	push   %ebx
-   5ce7c:	e8 7f 91 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5ce7c:	e8 7f 91 fe ff       	call   46000 <_text_s_end>
    5ce81:	81 c3 a7 40 00 00    	add    $0x40a7,%ebx
    5ce87:	50                   	push   %eax
    5ce88:	8d 83 18 9c 01 00    	lea    0x19c18(%ebx),%eax
@@ -43799,7 +43802,7 @@ Disassembly of section .text_u:
    5cec4:	57                   	push   %edi
    5cec5:	56                   	push   %esi
    5cec6:	53                   	push   %ebx
-   5cec7:	e8 34 91 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5cec7:	e8 34 91 fe ff       	call   46000 <_text_s_end>
    5cecc:	81 c3 5c 40 00 00    	add    $0x405c,%ebx
    5ced2:	81 ec 98 00 00 00    	sub    $0x98,%esp
    5ced8:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -43893,7 +43896,7 @@ Disassembly of section .text_u:
    5d02a:	55                   	push   %ebp
    5d02b:	89 e5                	mov    %esp,%ebp
    5d02d:	53                   	push   %ebx
-   5d02e:	e8 cd 8f fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d02e:	e8 cd 8f fe ff       	call   46000 <_text_s_end>
    5d033:	81 c3 f5 3e 00 00    	add    $0x3ef5,%ebx
    5d039:	6b 45 08 28          	imul   $0x28,0x8(%ebp),%eax
    5d03d:	ff b4 03 3c 9c 01 00 	pushl  0x19c3c(%ebx,%eax,1)
@@ -43910,7 +43913,7 @@ Disassembly of section .text_u:
    5d059:	57                   	push   %edi
    5d05a:	56                   	push   %esi
    5d05b:	53                   	push   %ebx
-   5d05c:	e8 9f 8f fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d05c:	e8 9f 8f fe ff       	call   46000 <_text_s_end>
    5d061:	81 c3 c7 3e 00 00    	add    $0x3ec7,%ebx
    5d067:	81 ec ac 00 00 00    	sub    $0xac,%esp
    5d06d:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -44090,7 +44093,7 @@ Disassembly of section .text_u:
    5d314:	56                   	push   %esi
    5d315:	53                   	push   %ebx
    5d316:	89 c6                	mov    %eax,%esi
-   5d318:	e8 e3 8c fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d318:	e8 e3 8c fe ff       	call   46000 <_text_s_end>
    5d31d:	81 c3 0b 3c 00 00    	add    $0x3c0b,%ebx
    5d323:	f6 40 07 01          	testb  $0x1,0x7(%eax)
    5d327:	74 11                	je     5d33a <ipc_drv_reset_endpoint_clients+0x29>
@@ -44132,7 +44135,7 @@ Disassembly of section .text_u:
    5d387:	57                   	push   %edi
    5d388:	56                   	push   %esi
    5d389:	53                   	push   %ebx
-   5d38a:	e8 71 8c fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d38a:	e8 71 8c fe ff       	call   46000 <_text_s_end>
    5d38f:	81 c3 99 3b 00 00    	add    $0x3b99,%ebx
    5d395:	83 ec 08             	sub    $0x8,%esp
    5d398:	83 78 0c 00          	cmpl   $0x0,0xc(%eax)
@@ -44312,7 +44315,7 @@ Disassembly of section .text_u:
    5d5b4:	55                   	push   %ebp
    5d5b5:	89 e5                	mov    %esp,%ebp
    5d5b7:	53                   	push   %ebx
-   5d5b8:	e8 43 8a fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d5b8:	e8 43 8a fe ff       	call   46000 <_text_s_end>
    5d5bd:	81 c3 6b 39 00 00    	add    $0x396b,%ebx
    5d5c3:	e8 6f 09 00 00       	call   5df37 <__wrap_ipc_drv_hw_cfg_init>
    5d5c8:	5b                   	pop    %ebx
@@ -44323,7 +44326,7 @@ Disassembly of section .text_u:
    5d5cb:	55                   	push   %ebp
    5d5cc:	89 e5                	mov    %esp,%ebp
    5d5ce:	53                   	push   %ebx
-   5d5cf:	e8 2c 8a fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d5cf:	e8 2c 8a fe ff       	call   46000 <_text_s_end>
    5d5d4:	81 c3 54 39 00 00    	add    $0x3954,%ebx
    5d5da:	e8 58 09 00 00       	call   5df37 <__wrap_ipc_drv_hw_cfg_init>
    5d5df:	5b                   	pop    %ebx
@@ -44337,7 +44340,7 @@ Disassembly of section .text_u:
    5d5e6:	56                   	push   %esi
    5d5e7:	31 f6                	xor    %esi,%esi
    5d5e9:	53                   	push   %ebx
-   5d5ea:	e8 11 8a fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d5ea:	e8 11 8a fe ff       	call   46000 <_text_s_end>
    5d5ef:	81 c3 39 39 00 00    	add    $0x3939,%ebx
    5d5f5:	56                   	push   %esi
    5d5f6:	e8 f4 08 00 00       	call   5deef <get_ipc_endpoint>
@@ -44376,7 +44379,7 @@ Disassembly of section .text_u:
    5d63b:	8b 7d 0c             	mov    0xc(%ebp),%edi
    5d63e:	53                   	push   %ebx
    5d63f:	8b 75 08             	mov    0x8(%ebp),%esi
-   5d642:	e8 b9 89 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d642:	e8 b9 89 fe ff       	call   46000 <_text_s_end>
    5d647:	81 c3 e1 38 00 00    	add    $0x38e1,%ebx
    5d64d:	83 ff 02             	cmp    $0x2,%edi
    5d650:	77 04                	ja     5d656 <ipc_drv_initialize+0x20>
@@ -44414,7 +44417,7 @@ Disassembly of section .text_u:
    5d6a0:	57                   	push   %edi
    5d6a1:	56                   	push   %esi
    5d6a2:	53                   	push   %ebx
-   5d6a3:	e8 58 89 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d6a3:	e8 58 89 fe ff       	call   46000 <_text_s_end>
    5d6a8:	81 c3 80 38 00 00    	add    $0x3880,%ebx
    5d6ae:	50                   	push   %eax
    5d6af:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -44480,7 +44483,7 @@ Disassembly of section .text_u:
    5d768:	55                   	push   %ebp
    5d769:	89 e5                	mov    %esp,%ebp
    5d76b:	53                   	push   %ebx
-   5d76c:	e8 8f 88 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d76c:	e8 8f 88 fe ff       	call   46000 <_text_s_end>
    5d771:	81 c3 b7 37 00 00    	add    $0x37b7,%ebx
    5d777:	8b 45 08             	mov    0x8(%ebp),%eax
    5d77a:	85 c0                	test   %eax,%eax
@@ -44506,7 +44509,7 @@ Disassembly of section .text_u:
    5d7aa:	57                   	push   %edi
    5d7ab:	56                   	push   %esi
    5d7ac:	53                   	push   %ebx
-   5d7ad:	e8 4e 88 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d7ad:	e8 4e 88 fe ff       	call   46000 <_text_s_end>
    5d7b2:	81 c3 76 37 00 00    	add    $0x3776,%ebx
    5d7b8:	83 ec 10             	sub    $0x10,%esp
    5d7bb:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -44620,7 +44623,7 @@ Disassembly of section .text_u:
    5d900:	57                   	push   %edi
    5d901:	56                   	push   %esi
    5d902:	53                   	push   %ebx
-   5d903:	e8 f8 86 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5d903:	e8 f8 86 fe ff       	call   46000 <_text_s_end>
    5d908:	81 c3 20 36 00 00    	add    $0x3620,%ebx
    5d90e:	83 ec 10             	sub    $0x10,%esp
    5d911:	8b 75 08             	mov    0x8(%ebp),%esi
@@ -44745,7 +44748,7 @@ Disassembly of section .text_u:
    5da74:	57                   	push   %edi
    5da75:	56                   	push   %esi
    5da76:	53                   	push   %ebx
-   5da77:	e8 84 85 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5da77:	e8 84 85 fe ff       	call   46000 <_text_s_end>
    5da7c:	81 c3 ac 34 00 00    	add    $0x34ac,%ebx
    5da82:	81 ec a4 00 00 00    	sub    $0xa4,%esp
    5da88:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -44934,7 +44937,7 @@ Disassembly of section .text_u:
    5dd0a:	57                   	push   %edi
    5dd0b:	56                   	push   %esi
    5dd0c:	53                   	push   %ebx
-   5dd0d:	e8 ee 82 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5dd0d:	e8 ee 82 fe ff       	call   46000 <_text_s_end>
    5dd12:	81 c3 16 32 00 00    	add    $0x3216,%ebx
    5dd18:	83 ec 10             	sub    $0x10,%esp
    5dd1b:	8b 7d 08             	mov    0x8(%ebp),%edi
@@ -45037,7 +45040,7 @@ Disassembly of section .text_u:
    5de23:	8b 7d 08             	mov    0x8(%ebp),%edi
    5de26:	53                   	push   %ebx
    5de27:	8b 55 0c             	mov    0xc(%ebp),%edx
-   5de2a:	e8 d1 81 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5de2a:	e8 d1 81 fe ff       	call   46000 <_text_s_end>
    5de2f:	81 c3 f9 30 00 00    	add    $0x30f9,%ebx
    5de35:	85 ff                	test   %edi,%edi
    5de37:	74 05                	je     5de3e <ipc_drv_is_message_available+0x20>
@@ -45072,7 +45075,7 @@ Disassembly of section .text_u:
    5de7b:	57                   	push   %edi
    5de7c:	56                   	push   %esi
    5de7d:	53                   	push   %ebx
-   5de7e:	e8 7d 81 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5de7e:	e8 7d 81 fe ff       	call   46000 <_text_s_end>
    5de83:	81 c3 a5 30 00 00    	add    $0x30a5,%ebx
    5de89:	8d b3 38 ea ff ff    	lea    -0x15c8(%ebx),%esi
    5de8f:	8d be d8 00 00 00    	lea    0xd8(%esi),%edi
@@ -45113,7 +45116,7 @@ Disassembly of section .text_u:
    5deef:	55                   	push   %ebp
    5def0:	89 e5                	mov    %esp,%ebp
    5def2:	53                   	push   %ebx
-   5def3:	e8 08 81 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5def3:	e8 08 81 fe ff       	call   46000 <_text_s_end>
    5def8:	81 c3 30 30 00 00    	add    $0x3030,%ebx
    5defe:	8b 45 08             	mov    0x8(%ebp),%eax
    5df01:	83 f8 02             	cmp    $0x2,%eax
@@ -45131,7 +45134,7 @@ Disassembly of section .text_u:
    5df20:	55                   	push   %ebp
    5df21:	89 e5                	mov    %esp,%ebp
    5df23:	53                   	push   %ebx
-   5df24:	e8 d7 80 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5df24:	e8 d7 80 fe ff       	call   46000 <_text_s_end>
    5df29:	81 c3 ff 2f 00 00    	add    $0x2fff,%ebx
    5df2f:	e8 44 ff ff ff       	call   5de78 <ipc_drv_hw_cfg_init>
    5df34:	5b                   	pop    %ebx
@@ -45143,7 +45146,7 @@ Disassembly of section .text_u:
    5df38:	89 e5                	mov    %esp,%ebp
    5df3a:	53                   	push   %ebx
    5df3b:	6a 00                	push   $0x0
-   5df3d:	e8 be 80 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5df3d:	e8 be 80 fe ff       	call   46000 <_text_s_end>
    5df42:	81 c3 e6 2f 00 00    	add    $0x2fe6,%ebx
    5df48:	6a 00                	push   $0x0
    5df4a:	6a 00                	push   $0x0
@@ -45163,7 +45166,7 @@ Disassembly of section .text_u:
    5df67:	57                   	push   %edi
    5df68:	56                   	push   %esi
    5df69:	53                   	push   %ebx
-   5df6a:	e8 91 80 fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5df6a:	e8 91 80 fe ff       	call   46000 <_text_s_end>
    5df6f:	81 c3 b9 2f 00 00    	add    $0x2fb9,%ebx
    5df75:	83 ec 1c             	sub    $0x1c,%esp
    5df78:	8b 45 0c             	mov    0xc(%ebp),%eax
@@ -45235,7 +45238,7 @@ Disassembly of section .text_u:
    5e031:	57                   	push   %edi
    5e032:	56                   	push   %esi
    5e033:	53                   	push   %ebx
-   5e034:	e8 c7 7f fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5e034:	e8 c7 7f fe ff       	call   46000 <_text_s_end>
    5e039:	81 c3 ef 2e 00 00    	add    $0x2eef,%ebx
    5e03f:	83 ec 10             	sub    $0x10,%esp
    5e042:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -45305,7 +45308,7 @@ Disassembly of section .text_u:
    5e0f3:	53                   	push   %ebx
    5e0f4:	8d 7d d8             	lea    -0x28(%ebp),%edi
    5e0f7:	83 ec 20             	sub    $0x20,%esp
-   5e0fa:	e8 01 7f fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5e0fa:	e8 01 7f fe ff       	call   46000 <_text_s_end>
    5e0ff:	81 c3 29 2e 00 00    	add    $0x2e29,%ebx
    5e105:	8b 75 08             	mov    0x8(%ebp),%esi
    5e108:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -45426,7 +45429,7 @@ Disassembly of section .text_u:
    5e25b:	53                   	push   %ebx
    5e25c:	8d bd 30 ff ff ff    	lea    -0xd0(%ebp),%edi
    5e262:	81 ec c8 00 00 00    	sub    $0xc8,%esp
-   5e268:	e8 93 7d fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5e268:	e8 93 7d fe ff       	call   46000 <_text_s_end>
    5e26d:	81 c3 bb 2c 00 00    	add    $0x2cbb,%ebx
    5e273:	8b 55 08             	mov    0x8(%ebp),%edx
    5e276:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
@@ -45508,7 +45511,7 @@ Disassembly of section .text_u:
    5e381:	55                   	push   %ebp
    5e382:	89 e5                	mov    %esp,%ebp
    5e384:	53                   	push   %ebx
-   5e385:	e8 76 7c fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5e385:	e8 76 7c fe ff       	call   46000 <_text_s_end>
    5e38a:	81 c3 9e 2b 00 00    	add    $0x2b9e,%ebx
    5e390:	8b 45 08             	mov    0x8(%ebp),%eax
    5e393:	80 78 0b 00          	cmpb   $0x0,0xb(%eax)
@@ -45539,7 +45542,7 @@ Disassembly of section .text_u:
    5e3d3:	53                   	push   %ebx
    5e3d4:	8d 7d dc             	lea    -0x24(%ebp),%edi
    5e3d7:	83 ec 24             	sub    $0x24,%esp
-   5e3da:	e8 21 7c fe ff       	call   46000 <__x86.get_pc_thunk.bx>
+   5e3da:	e8 21 7c fe ff       	call   46000 <_text_s_end>
    5e3df:	81 c3 49 2b 00 00    	add    $0x2b49,%ebx
    5e3e5:	8b 75 08             	mov    0x8(%ebp),%esi
    5e3e8:	65 a1 14 00 00 00    	mov    %gs:0x14,%eax
