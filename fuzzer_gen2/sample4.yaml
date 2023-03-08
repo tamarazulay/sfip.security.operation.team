@@ -1,0 +1,9 @@
+feature: img_layout_tests
+inject_method:
+  internal:
+    ult_test_name: img_layout_ult_validate_bpdt_pos
+    function_name: img_layout_validate_bpdt
+    dynamic_data: descriptor_count
+    fuzz_parameters: True
+    #fuzz_varriable: False
+flow: ult
