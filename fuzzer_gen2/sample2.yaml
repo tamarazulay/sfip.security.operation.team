@@ -1,0 +1,4 @@
+feature: manifest
+inject_method:
+  external: bb
+flow: black_box
