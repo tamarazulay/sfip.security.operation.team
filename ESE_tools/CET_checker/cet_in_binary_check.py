@@ -21,7 +21,7 @@ import sys
 import time
 from dataclasses import dataclass
 
-import_path = os.path.join(os.getcwd(), '..')
+import_path = os.path.join(os.path.dirname(__file__), '..')
 sys.path.append(import_path)
 
 from INCLUDE import tools
@@ -36,7 +36,7 @@ from INCLUDE.send_email import SendErrorEmail
 # Tester related things
 TEST = True
 
-LOG_PATH = os.path.join('log', 'cet_checker.log')
+LOG_PATH = os.path.join(os.path.dirname(__file__), '..', 'LOGS', 'cet_checker.log')
 PATH_TOOLS = os.path.abspath(os.path.join(os.path.dirname(__file__), "TOOLS"))
 PATH_DUMP = os.path.abspath(os.path.join(os.path.dirname(__file__), "DUMP"))
 PATH_REPORT = os.path.abspath(os.path.join(os.path.dirname(__file__), "REPORTS"))

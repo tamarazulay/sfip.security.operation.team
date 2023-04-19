@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-import_path = os.path.join(os.getcwd(), '..')
+import_path = os.path.join(os.path.dirname(__file__), '..')
 sys.path.append(import_path)
 
 from INCLUDE import tools
@@ -26,11 +26,11 @@ from INCLUDE.send_email import SendErrorEmail
 
 # region Globals
 
-DUMP_DEFAULT = os.path.join('dump')
+DUMP_DEFAULT = os.path.abspath(os.path.join(os.path.dirname(__file__), "DUMP"))
 
 ELF_PATH = None
 DUMP_PATH = DUMP_DEFAULT
-LOG_PATH = os.path.join('log', 'endbr32_checker.log')
+LOG_PATH = os.path.join(os.path.dirname(__file__), '..', 'LOGS', 'endbr32_checker.log')
 TOOLS_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "TOOLS"))
 
 DELETE_DUMP = False

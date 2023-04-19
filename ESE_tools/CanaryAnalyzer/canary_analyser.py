@@ -17,7 +17,7 @@ import sys
 import time
 import zipfile
 
-import_path = os.path.join(os.getcwd(), '..')
+import_path = os.path.join(os.path.dirname(__file__), '..')
 sys.path.append(import_path)
 
 from INCLUDE.report_generator import generate_full_report, generate_elf_report, generate_ci_report, count_values_in_dic
@@ -99,7 +99,7 @@ PATH_TOOLS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "TOOL
 PATH_DUMP = os.path.join(PATH_ROOT, "DUMP")
 PATH_REPORT = os.path.join(PATH_ROOT, "REPORTS")
 XML_PATH = os.path.join(PATH_ROOT, "CONFIG_FILES", "ESE.xml")
-LOG_PATH = os.path.join(PATH_ROOT, 'log', 'canary_analyzer.log')
+LOG_PATH = os.path.join(os.path.dirname(__file__), '..', 'LOGS', 'canary_analyzer.log')
 
 
 PROJECT_BEING_TESTED = "MTL_M"
