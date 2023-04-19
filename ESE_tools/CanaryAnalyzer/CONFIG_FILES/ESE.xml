@@ -1,0 +1,11 @@
+<Config>
+
+    <Module>
+        <Name>efw.elf</Name>
+        <Canary>GCC-SCRUBBING</Canary>
+		<White-list>
+             <Function>__stack_chk_fail_local</Function>
+         </White-list>
+    </Module>
+
+</Config>

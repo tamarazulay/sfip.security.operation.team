@@ -70,9 +70,10 @@ def generate_objdump_from_files(list_of_elf_paths, path_to_dump_files, tools_pat
     Return: Boolean value, True if succeed
     """
 
-    print("=======================================")
-    print("| Generating objdump of files")
-    print("---------------------------------------")
+    if verbose:
+        print("=======================================")
+        print("| Generating objdump of files")
+        print("---------------------------------------")
 
     # checking tools
     if platform.system() == 'Windows':
@@ -105,8 +106,7 @@ def generate_objdump_from_files(list_of_elf_paths, path_to_dump_files, tools_pat
     if verbose:
         print("| [-] Preparing to objdump ELF files into folder")
         print("| [-] Files dump will be save in: ", path_to_dump_files)
-
-    print("| [*] Starting the objdump...")
+        print("| [*] Starting the objdump...")
 
     for elf_file in elf_files_on_folder:
 
@@ -118,9 +118,13 @@ def generate_objdump_from_files(list_of_elf_paths, path_to_dump_files, tools_pat
             print("| [-] As: ", elf_file + ".asm")
 
         if os.system(objdump_command):
+            print("---------------------------------------")
             print("| [!] Something fail on the current command\n[!] Command: ", objdump_command)
+            print("=======================================")
             return False
+    
+    if verbose:
+        print("| [*] All files were dumped successfully !!!")
+        print("=======================================\n")
 
-    print("| [*] All files were dumped successfully !!!")
-    print("=======================================")
     return True

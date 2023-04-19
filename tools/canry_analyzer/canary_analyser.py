@@ -23,12 +23,12 @@ sendemail_path = os.path.join(os.getcwd(), '..', '..', 'tools', 'SendEmail')
 sys.path.append(sendemail_path)
 import send_email
 
-#region Global Variables
+# region Global Variables
 # ============================================================================#
 #                                       GLOBAL VARIABLES
 # ============================================================================#
 
-#Name off all canary functions, this could have a hardcoded value,
+# Name off all canary functions, this could have a hardcoded value,
 # but the user may be allowed
 # to change via a command line
 results_dict_xml = {}
@@ -44,9 +44,9 @@ XOR_CANARY_EPILOG_NAME = [
     "canary_epilog_xor_ret_generic"
 ]
 # This is a workaround, since that in Ring0, the first function on the binary
-# will be the the canary, and objdump will chose to use the __text symbol
+# will be the canary, and objdump will chose to use the __text symbol
 # instead of the canary one, on Ring3 the __text symbol can never be called
-# since is the procees prolog
+# since is the process prolog
 XOR_CANARY_EPILOG_NAME += ["__text"]
 
 XOR_CANARY_PROLOG_NAME = [
@@ -110,7 +110,7 @@ LIST_OF_PROJECTS = [
     "PTL_P",
     "eaglestream"]
 
-#ignored modules:
+# ignored modules
 MODULES_IGNORE_LIST = [
     "OSTST.ELF",
 ]
@@ -135,7 +135,7 @@ ENV_VAR_NAME = "CSME_PROJECT"
 PERCENTAGE_STRONG_STRONG = 65
 PERCENTAGE_GCC_INLINE = 0.1
 VERSION = "v3.0.1"
-#endregion
+# endregion
 
 # region Help functions
 # =============================================================================#
@@ -154,7 +154,8 @@ def count_values_in_dic(dictionary):
 
     return counts
 
-# get all no types from
+
+# get all no types from elf
 def get_no_type_from_elf(elf_file_path):
     """Return the list of all no NOTYPE on the elf from readelf"""
 
@@ -163,38 +164,36 @@ def get_no_type_from_elf(elf_file_path):
         return list()
 
     # output the result to file output.txt, so we can read the result
-    output_file_name = os.path.join(PATH_DUMP, "output_" +  elf_file_path.split("\\")[-1].split(".")[0] + ".txt" )
+    output_file_name = os.path.join(PATH_DUMP, "output_" + elf_file_path.split("\\")[-1].split(".")[0] + ".txt")
     if platform.system() == 'Linux':
         readelf = "readelf"
         grep = "grep"
     else:
         readelf = os.path.join(PATH_TOOLS, "readelf.exe")
         grep = os.path.join(PATH_TOOLS, "grep.exe")
-    readelf_cmd = "{} -sW \"{}\"  | {}  NOTYPE >  {}".format(readelf,
-                                                                 elf_file_path,
-                                                                 grep,
-                                                                 output_file_name)     
+    readelf_cmd = "{} -sW \"{}\"  | {}  NOTYPE >  {}".format(readelf, elf_file_path, grep, output_file_name)
                                                                    
     os.system(readelf_cmd)
 
     with open(output_file_name, "r") as output_file:
-        for line in output_file.readlines():
-            splited_line = line.split()
+        for out_file_line in output_file.readlines():
+            splited_line = out_file_line.split()
             if len(splited_line) < 8:
                 continue
             no_type_list.append(splited_line[7])
     return no_type_list
 
+
 # do objdump off all files
 def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PATH_DUMP):
-    """ Run objdump and generate a dump file for each ELF file on the forder
-    files generate will have the same values as the original with but with the concancation
+    """ Run objdump and generate a dump file for each ELF file on the folder
+    files generate will have the same values as the original with but with the concatenation
     of ".dump" at the end of the file
 
     Arguments: [1] The path to the folder containing all the ELF files
                [2] The path to save all the dump files
 
-    Return: Bolean value, True if succeed
+    Return: Boolean value, True if succeed
     """
     if platform.system() == 'Windows':
         if not os.path.exists(path_elfs) or \
@@ -205,7 +204,7 @@ def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PAT
         os.makedirs(path_to_dump_files)
 
     print("[*] Preparing to objdump ELF files on the folder\n[*] Folder: %s" % PATH_ELF_FILES)
-    print("[*] Files dump will be save in: %s" % (PATH_DUMP))
+    print("[*] Files dump will be save in: %s" % PATH_DUMP)
 
     files_on_folder = os.listdir(path_elfs)
     elf_files_on_folder = [elf_files for elf_files in files_on_folder if elf_files.lower().endswith(".elf")]
@@ -226,12 +225,12 @@ def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PAT
                                                     os.path.join(PATH_ELF_FILES, elf_file),
                                                     os.path.join(PATH_DUMP, elf_file + ".dump"))
 
-        print("[-] Creating objdump of file: %s" % (elf_file))
+        print("[-] Creating objdump of file: %s" % elf_file)
         if os.system(objdump_command):
-            print("[!] Something fail on the current command\n[!] Command: %s" % (objdump_command))
+            print("[!] Something fail on the current command\n[!] Command: %s" % objdump_command)
             return False
 
-    print("[*] All files were dumped succesfuly !!!")
+    print("[*] All files were dumped successfully !!!")
     return True
 
 
@@ -252,7 +251,6 @@ def check_tools(tools_path):
        and os.path.isfile(html):
         print("[-] All files were found")
         return True
-
 
     tools_zip = os.path.join(tools_path, "TOOLS.zip")
     if not os.path.isfile(tools_zip):
@@ -280,7 +278,7 @@ def check_tools(tools_path):
     return True
 
 
-#print global path variables
+# print global path variables
 def print_global_path():
     print("[*] PATH_ROOT: %s" % (PATH_ROOT))
     print("[*] PATH_ELF_FILES: %s" % (PATH_ELF_FILES))
@@ -288,22 +286,23 @@ def print_global_path():
     print("[*] PATH_REPORT: %s" % (PATH_REPORT))
     print("[*] PATH_TOOLS: %s" % (PATH_TOOLS))
 
-#endregion
+# endregion
 
-#region Arguments Parsing
+# region Arguments Parsing
 # ================================================================================================#
 #                                       Arguments Parsing
 # ================================================================================================#
 
-#argparser
-parser = argparse.ArgumentParser(description="This script generates an analysis result on the canary status of elf files" + \
-                                              "The ELF to be anylized shoud be added to XML - See the example and you will understand the magic :D ")
+
+# argparser
+parser = argparse.ArgumentParser(description="This script generates an analysis result on the canary status of elf files\n"
+                                             "The ELF to be analyzed should be added to XML - See the example and you will understand the magic :D ")
 parser.add_argument('elf_path', type=str, help="Path to folder of elf files", default=PATH_ELF_FILES)
 parser.add_argument('-p', "--project", type=str, help="The project being test. (Default ICL)"
                     "List of projects: {}".format(', '.join(LIST_OF_PROJECTS)), default="ICL")
 parser.add_argument('-dp', '--dump-path', type=str, help="Path to folder that will/are stored all objdump files", default=PATH_DUMP)
 parser.add_argument('-rp', '--report-path', type=str, help="Path to create the report", default=PATH_REPORT)
-#parser.add_argument('-cf', '--config-path', type=str, help="Path to XML config file", default=XML_PATH)
+# parser.add_argument('-cf', '--config-path', type=str, help="Path to XML config file", default=XML_PATH)
 parser.add_argument('-dd', '--delete-dump', help="Delete all disassembly files generated by objdump", action='store_true')
 parser.add_argument('-uv', '--use-version', type=str, help="choose what canary version will to check: (OLD = XOR-Canary | 24 = XOR-Canary + Shift 8) Default 24", default="24")
 parser.add_argument('-qb', '--get-quickbuild-env-project', help="Get project from environment variable, this flag is set to be used when running with quickbuild, will check for the"
