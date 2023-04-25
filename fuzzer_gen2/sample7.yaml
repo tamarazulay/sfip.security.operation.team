@@ -1,0 +1,4 @@
+feature: ip_com
+inject_method:
+  external: bb
+flow: black_box

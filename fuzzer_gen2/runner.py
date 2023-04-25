@@ -42,8 +42,9 @@ def main():
     "feature.manifest_flow.black_box":  features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
     "feature.img_layout_tests_flow.ult": features_tests.img_layout.img_layout_gdb_test.ImageLayoutGdbTest,
     "feature.img_layout_tests_flow.full_flow": features_tests.img_layout.img_layout_gdb_full_flow_test.ImageLayoutFullFlowTest,
-    "feature.fpf_flow.black_box":  features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest
+    "feature.fpf_flow.black_box":  features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest, 
 
+    "feature.ip_com_flow.black_box":  features_tests.ip_com.ip_com_bbox_test.IpComBboxTest
     } 
 
     import utils.config_parser as pars
@@ -69,6 +70,8 @@ def import_all_test():
     import features_tests.img_layout.img_layout_gdb_test
     import features_tests.img_layout.img_layout_gdb_full_flow_test
     import features_tests.fpf_tests.fpf_bbox_test
+
+    import features_tests.ip_com.ip_com_bbox_test
 
 def load_self_in_gdb():
     """

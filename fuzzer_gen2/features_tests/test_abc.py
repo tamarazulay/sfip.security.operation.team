@@ -16,7 +16,7 @@ from utils.simics_handler import SimicsHandler
 class Test(ABC):
     def __init__(self, data):
         self.non_excpeted_prints = ["bbb", "FW exception!!!"]
-        self.data_from_test = ""
+        self.data_from_test = data
         self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
         if (not os.path.exists(self.ese_log)):
             self.ese_log = os.path.join(simics_logs_path ,"mtl.ese.qemu.log")  
@@ -26,6 +26,9 @@ class Test(ABC):
     #preparation for the test
     @abstractmethod
     def pre_test(self):
+        """
+        preparation for the test
+        """
         print (f'****{fuzzer_dir}****')
         _path = os.path.join(simics_logs_path, "simics.log")
         if os.path.isfile(_path):
@@ -44,12 +47,19 @@ class Test(ABC):
     #execute the primary test
     @abstractmethod
     def execute_test(self):
+        """
+        execute the primary test
+        """
         pass
 
     #gather data from logs and closure of the test
     @abstractmethod
     def post_test(self):
-        pass
+        """
+        gather data from logs and closure of the test
+        """
+        try: self.simics_handler.quit_simics()
+        except: pass
 
     #fuzzer - while loop pre, post and execute function
     @abstractmethod

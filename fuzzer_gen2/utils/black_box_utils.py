@@ -72,6 +72,23 @@ class Black_box_utils(object):
             f.write(new_coruupted_data)
             f.close()
 
+    def trigger_write_ipc_msg(self, raw_msg, sender = 'me', delay = 3): 
+        """
+        Triggers a call to write_ipc_message_raw in simics
+        """
+        cmd = f'@conf.esesbx.{sender}.gsk_ipc.iface.ipc_bboxi.write_ipc_message_raw(bytes({raw_msg}))'
+        self.simics_handler.write_message_to_simics(cmd)
+        time.sleep(delay)
+
+    def trigger_write_ipc_msg_db(self, raw_msg, db = None, sender = 'me', delay = 3): 
+        """
+        Triggers a call to write_ipc_message_raw_with_db in simics
+        """
+        if db is None: 
+            db = len(raw_msg)
+        cmd = f'@conf.esesbx.{sender}.gsk_ipc.iface.ipc_bboxi.write_ipc_message_raw_with_db(bytes({raw_msg}), {db})'
+        self.simics_handler.write_message_to_simics(cmd)
+        time.sleep(delay)
 
     #  Parse SPI_image file to get the ese region
     #  and save this as region as ese_image.bin file
