@@ -1,0 +1,4 @@
+feature: fpf
+inject_method:
+  external: bb
+flow: black_box
