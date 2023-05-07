@@ -6,13 +6,16 @@ import GetLatestCode as glc
 import EmailReader as er
 import EmailParser as ep
 import RemoveExpired as rme
+import SigningTests as st
 import logger as log
+import send_email as email
 
 
 DO_NOT_REMOVE = [r'firmware.security.cse.main']
 
 log_path = os.path.join('signing_automation.log')
 log.init_logger(log_path)
+result = None
 
 
 if __name__ == '__main__':
@@ -33,19 +36,53 @@ if __name__ == '__main__':
         print('.', end='')
         sys.stdout.flush()
 
-        messages = er.readEmail(inbox)
+        message = er.readEmail(inbox)
 
-        if len(messages):
+        if message:
             print()
-            log.info(f'Received {len(messages)} new Requests.')
+            log.info(f'Received 1 new Request.')
         else:
-            # log.info('No new Requests.')
             continue
 
-        data = ep.parseEmail(messages)
-        glc.create_worktree(data)
+        data = ep.parseEmail(message)
 
-        messages = []
+        pr = data['pr_number']
+        kit = data['kit_num']
+        more_info = f"PR Number: {pr}<br>Kit: {kit}"
+
+        pv_bit = st.CheckPVBit(inbox, data)
+        if pv_bit:
+            log.info('PV BIT iS ON')
+
+            more_info += "<br>PV Bit: ON"
+
+            result = glc.create_worktree(data)
+
+        elif pv_bit is None:
+            log.info("Can't find PV bit status")
+
+            more_info += "<br>Can't find PV bit status. Please check manually."
+
+            result = glc.create_worktree(data)
+
+        elif not pv_bit:
+            log.info('PV BIT iS OFF')
+
+            title = 'No Need To Review!'
+            more_info += "<br>PV Bit: OFF"
+            error = False
+
+        if result:
+            title = result['title']
+            error = result['error']
+            if 'more_info' in result:
+                more_info += result['more_info']
+
+        email.SendInfoEmail(title=title,
+                            more_info=more_info,
+                            pr=pr,
+                            error=error)
+
         print('\n| [-] Waiting for more requests', end='')
 
     print('\n')

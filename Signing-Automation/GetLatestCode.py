@@ -5,7 +5,6 @@ from github import Github
 import logger as log
 from send_email import SendInfoEmail
 
-
 PATH_FILES = os.path.join(os.path.dirname(__file__), 'Files')
 REPO = r'firmware.security.cse.main'
 PATH_TEMPLATE = os.path.join(PATH_FILES, REPO)
@@ -55,55 +54,78 @@ def is_valid_hash(hash_to_check):
 
 
 def create_worktree(data):
-    for item in data:
-        base, private = get_base_target_branch(int(data[item]["pr_number"]))
-        data[item]['base_branch'] = base
-        data[item]['private_branch'] = private
+    base, private = get_base_target_branch(int(data["pr_number"]))
+    data['base_branch'] = base
+    data['private_branch'] = private
 
-        log.info(f'PR number: {data[item]["pr_number"]}')
+    log.info(f'PR number: {data["pr_number"]}')
 
-        if not is_valid_hash(data[item]['last_sec_sign']):
-            log_msg = f"Hash: {data[item]['last_sec_sign']} is not valid"
-            log.exception(log_msg)
-            email_msg = f"PR Number {data[item]['pr_number']}<br>" + log_msg
-            SendInfoEmail(email_msg, error=True)
-            continue
+    if not is_valid_hash(data['last_sec_sign']):
+        log_msg = f"Hash: {data['last_sec_sign']} is not valid"
+        log.exception(log_msg)
 
-        pr_path = os.path.join(PATH_FILES, str(data[item]["pr_number"]))
-        worktree_path_left = os.path.join(pr_path, data[item]["base_branch"])
-        worktree_path_right = os.path.join(pr_path, 'private')
+        return {
+            'title': "Hash not valid",
+            'more_info': f"<br>{log_msg}<br>Please follow the instructions and open a new ticket<br>Sender: {data['sender']}",
+            'error': True
+        }
 
-        try:
-            os.makedirs(pr_path)
-        except FileExistsError:
-            SendInfoEmail(f"PR Number {data[item]['pr_number']} already downloaded and exist in Files/{data[item]['pr_number']}", error=False)
-            log.exception('PR already downloaded!')
-            continue
+    pr_path = os.path.join(PATH_FILES, str(data["pr_number"]))
+    worktree_path_left = os.path.join(pr_path, data["base_branch"])
+    worktree_path_right = os.path.join(pr_path, 'private')
 
-        cmd = f'git pull'
-        if not execute_cmd(cmd, PATH_TEMPLATE):
-            SendInfoEmail(f"PR Number {data[item]['pr_number']}<br>Error Executing Command {cmd}", error=True)
-            continue
+    try:
+        os.makedirs(pr_path)
+    except FileExistsError:
+        log_msg = 'PR already downloaded'
+        log.exception(log_msg)
 
-        cmd = f"git worktree add {worktree_path_left} {data[item]['last_sec_sign']}"
-        if not execute_cmd(cmd, PATH_TEMPLATE):
-            SendInfoEmail(f"PR Number {data[item]['pr_number']}<br>Error Executing Command {cmd}", error=True)
-            continue
+        return {
+            'title': log_msg,
+            'more_info': f"<br>PR Number {data['pr_number']} already downloaded and exist in Files/{data['pr_number']}",
+            'error': False
+        }
 
-        cmd = f'git worktree add {worktree_path_right} {data[item]["private_branch"]}'
-        if not execute_cmd(cmd, PATH_TEMPLATE):
-            SendInfoEmail(f"PR Number {data[item]['pr_number']}<br>Error Executing Command {cmd}", error=True)
-            continue
+    cmd = f'git pull'
+    if not execute_cmd(cmd, PATH_TEMPLATE):
+        return {
+            'title': 'Error Executing Command',
+            'more_info': f"Error Executing Command: {cmd}",
+            'error': True
+        }
 
-        cmd_bc = f'BCompare {worktree_path_left} {worktree_path_right}'
-        cmd = f'start cmd /k "code {worktree_path_right} && {cmd_bc} && exit"'
-        try:
-            print()
-            log.info(cmd)
-            print()
-            subprocess.run(cmd, text=True, cwd=PATH_TEMPLATE, check=True, shell=True)
-        except subprocess.CalledProcessError as e:
-            SendInfoEmail(f"PR Number {data[item]['pr_number']}<br>Error Executing Command {cmd}", error=True)
-            log.exception(f"Error executing command: {e}")
+    cmd = f"git worktree add {worktree_path_left} {data['last_sec_sign']}"
+    if not execute_cmd(cmd, PATH_TEMPLATE):
+        return {
+            'title': 'Error Executing Command',
+            'more_info': f"Error Executing Command: {cmd}",
+            'error': True
+        }
 
-        SendInfoEmail(f"PR Number {data[item]['pr_number']} is ready to review", error=False)
+    cmd = f'git worktree add {worktree_path_right} {data["private_branch"]}'
+    if not execute_cmd(cmd, PATH_TEMPLATE):
+        return {
+            'title': 'Error Executing Command',
+            'more_info': f"Error Executing Command: {cmd}",
+            'error': True
+        }
+
+    cmd_bc = f"BCompare {os.path.join(worktree_path_left, 'fw', 'src')} {os.path.join(worktree_path_right, 'fw', 'src')}"
+    cmd = f'start cmd /k "code {worktree_path_right} && {cmd_bc} && exit"'
+    try:
+        print()
+        log.info(cmd)
+        print()
+        subprocess.run(cmd, text=True, cwd=PATH_TEMPLATE, check=True, shell=True)
+    except subprocess.CalledProcessError as e:
+        log.exception(f"Error executing command: {e}")
+        return {
+            'title': 'Error Executing Command',
+            'more_info': f"Error Executing Command: {cmd}",
+            'error': True
+        }
+
+    return {
+        'title': f"Ready To Review",
+        'error': False
+    }

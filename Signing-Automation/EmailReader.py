@@ -1,4 +1,3 @@
-import logging
 import re
 import win32com.client
 import logger as log
@@ -19,16 +18,34 @@ def startSession():
 
 def readEmail(inbox):
     try:
-        mails = []
+        # mails = []
         messages = inbox.Items
         messages = messages.Restrict("[Unread] = true")
         for message in messages:
             if message.UnRead and new_ticket.search(message.Body.split('\n')[1]):
-                mails.append(message)
+                # mails.append(message)
                 message.UnRead = False  # Mark the email as read
                 message.Save()  # Mark the email as read by saving it
+                return message
 
-        return mails
+        # return mails
     except Exception as e:
         log.exception(f"Error: {str(e)}")
-        return []
+        return None
+        # return []
+
+
+def getCSSMail(inbox, subject):
+    try:
+        log.info(subject)
+        css_folder = inbox.Folders('CSS-Signing')
+
+        messages = css_folder.Items
+        if messages.Count == 0:
+            print(0)
+            return None
+        return messages
+
+    except Exception as e:
+        log.exception(f"Error: {str(e)}")
+        return None
