@@ -1,0 +1,29 @@
+# Get FW Update Script
+# 19-Nov-2012
+# Copyright(R) 2012 Intel Corp.
+
+# Open FullClient Client
+# {12F80028-B4B7-4B2D-ACA8-46E0FF65814C}
+OPEN {12F80028-B4B7-4B2D-ACA8-46E0FF65814C}
+
+# Write - Get AMT State
+WRITE 01 00 00 00 01 00 00 01 00 00 00 08 89 EC 50 09 1C DE 41 f2 88 0A 27 4B AC BC 11 59  
+
+# Read up to 0xC8B Bytes 
+READ C8B
+
+# Close Handle
+CLOSE
+
+# Open FullClient Client
+# {12F80028-B4B7-4B2D-ACA8-46E0FF65814C}
+OPEN {12F80028-B4B7-4B2D-ACA8-46E0FF65814C}
+
+# Write - Get AMT State
+WRITE 01 00 00 00 01 00 00 01 00 00 00 08 89 EC 50 09 1C DE 41 f2 88 0A 27 4B AC BC 11 59  
+
+# Read up to 0x1AFB Bytes 
+READ 1AFB
+
+# Close Handle
+CLOSE

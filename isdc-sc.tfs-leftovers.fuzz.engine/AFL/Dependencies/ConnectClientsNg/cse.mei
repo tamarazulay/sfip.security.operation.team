@@ -1,0 +1,16 @@
+# Get FW Update Script
+# 19-Nov-2012
+# Copyright(R) 2012 Intel Corp.
+
+# Open FullClient Client
+OPEN {309DCDE8-CCB1-4062-8F78-600115A34327}
+
+
+# Write - Get Version Message
+WRITE 88 00 00 00
+
+# Read up to 0x2800 Bytes - 10KB
+READ 19008
+
+# Close Handle
+CLOSE

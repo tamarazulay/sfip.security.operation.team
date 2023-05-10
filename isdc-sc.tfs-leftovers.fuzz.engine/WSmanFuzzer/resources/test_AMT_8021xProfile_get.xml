@@ -1,0 +1,53 @@
+<Peach>
+    <DataModel name="TheDataModel">
+         <String value="&lt;soap:Envelope xmlns:soap=&quot;http://www.w3.org/2003/05/soap-envelope&quot; xmlns:tns=&quot;http://intel.com/wbem/wscim/1/amt-schema/1/AMT_8021XProfile&quot; xmlns:wsdl=&quot;http://schemas.xmlsoap.org/wsdl/&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:wsman=&quot;http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd&quot; xmlns:wscat=&quot;http://schemas.xmlsoap.org/ws/2005/06/wsmancat&quot; xmlns:wsa=&quot;http://schemas.xmlsoap.org/ws/2004/08/addressing&quot; xmlns:wxf=&quot;http://schemas.xmlsoap.org/ws/2004/09/transfer&quot; xmlns:wse=&quot;http://schemas.xmlsoap.org/ws/2004/08/eventing&quot; xmlns:cim=&quot;http://schemas.dmtf.org/wbem/wscim/1/common&quot; xmlns:wsen=&quot;http://schemas.xmlsoap.org/ws/2004/09/enumeration&quot;&gt;" mutable="false" length="651"/>       
+        <String value="&lt;soap:Header&gt;" mutable="false" length="13"/>          
+           <String value="&lt;wsa:To&gt;" mutable="false" length="8"/>
+           <String value="http://134.134.134.134:16992/wsman"  mutable="false" length="34"/>
+           <String value="&lt;/wsa:To&gt;" mutable="false" length="9"/>          
+           <String value="&lt;wsa:ReplyTo&gt;" mutable="false" length="13"/>             
+              <String value="&lt;wsa:Address soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false" length="40"/>
+              <String value="http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous"  mutable="false" length="63"/>
+              <String value="&lt;/wsa:Address&gt;" mutable="false" length="14"/>
+           <String value="&lt;/wsa:ReplyTo&gt;" mutable="false" length="14"/>          
+           <String value="&lt;wsa:Action soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false" length="39"/>
+           <String value="http://schemas.xmlsoap.org/ws/2004/09/transfer/Get"  mutable="false" length="50"/>
+           <String value="&lt;/wsa:Action&gt;" mutable="false" length="13"/>          
+           <String value="&lt;wsman:MaxEnvelopeSize soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false" length="50"/>
+           <String value="51200"  mutable="false" length="5">
+                        <Hint name="NumericalString"  value="true" />
+              </String>
+           <String value="&lt;/wsman:MaxEnvelopeSize&gt;" mutable="false" length="24"/>          
+           <String value="&lt;wsa:MessageID&gt;" mutable="false" length="15"/>
+           <String value="uuid:66741563-3786-5052-8222-015081367500"  mutable="false" length="41"/>
+           <String value="&lt;/wsa:MessageID&gt;" mutable="false" length="16"/>          
+           <String value="&lt;wsman:ResourceURI soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false" length="46"/>
+           <String value="http://intel.com/wbem/wscim/1/amt-schema/1/AMT_8021XProfile"  mutable="false" length="59"/>
+           <String value="&lt;/wsman:ResourceURI&gt;" mutable="false" length="20"/>          
+           <String value="&lt;wsman:OperationTimeout&gt;" mutable="false" length="24"/>
+           <String value="PT60.000S"  mutable="false" length="9"/>
+           <String value="&lt;/wsman:OperationTimeout&gt;" mutable="false" length="25"/>
+        <String value="&lt;/soap:Header&gt;" mutable="false" length="14"/>       
+        <String value="&lt;soap:Body /&gt;" mutable="false" length="13"/>
+     <String value="&lt;/soap:Envelope&gt;" mutable="false" length="16"/>
+    </DataModel>
+	
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output" publisher="fileW">
+				<DataModel ref="TheDataModel"/>
+				<!--<Data fileName="meimage.bin" />-->
+			</Action>
+			<Action type="close" publisher="fileW" />
+			<!-- <Action type="call" publisher="loader" method="runit" onComplete="sleep(8)" /> -->
+		</State>
+	</StateModel>
+
+	<Test name="TheTest">
+		<StateModel ref="TheState"/>
+		<Publisher name="fileW" class="file.FileWriter">
+			<Param name="FileName" value="fuzzed.xml" />
+		</Publisher>
+	</Test>
+
+    </Peach>

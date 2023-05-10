@@ -1,0 +1,35 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28307.1169
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WsmanFuzzer", "WSmanFuzzer\WsmanFuzzer.csproj", "{892555E6-0E06-4188-A044-E0F4F792E911}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{892555E6-0E06-4188-A044-E0F4F792E911}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{892555E6-0E06-4188-A044-E0F4F792E911}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{892555E6-0E06-4188-A044-E0F4F792E911}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{892555E6-0E06-4188-A044-E0F4F792E911}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C76AA168-FE51-4EED-AE8E-6DE9950D971C}
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 1
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = https://idc-tfs-01.devtools.intel.com:8088/tfs/isdc
+		SccProjectUniqueName0 = WSmanFuzzer\\WsmanFuzzer.csproj
+		SccProjectName0 = WSmanFuzzer
+		SccAuxPath0 = https://idc-tfs-01.devtools.intel.com:8088/tfs/isdc
+		SccLocalPath0 = WSmanFuzzer
+		SccProvider0 = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+	EndGlobalSection
+EndGlobal

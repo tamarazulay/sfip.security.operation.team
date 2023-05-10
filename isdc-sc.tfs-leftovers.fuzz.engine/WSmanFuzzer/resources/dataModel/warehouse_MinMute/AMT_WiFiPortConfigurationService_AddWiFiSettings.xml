@@ -1,0 +1,148 @@
+<Peach>
+<DataModel name="SoapEnvelope">
+    <String value="&lt;soap:Envelope xmlns:soap=&quot;http://www.w3.org/2003/05/soap-envelope&quot; xmlns:tns=&quot;http://intel.com/wbem/wscim/1/amt-schema/1/AMT_WiFiPortConfigurationService&quot; xmlns:wsdl=&quot;http://schemas.xmlsoap.org/wsdl/&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:wsman=&quot;http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd&quot; xmlns:wscat=&quot;http://schemas.xmlsoap.org/ws/2005/06/wsmancat&quot; xmlns:wsa=&quot;http://schemas.xmlsoap.org/ws/2004/08/addressing&quot; xmlns:wxf=&quot;http://schemas.xmlsoap.org/ws/2004/09/transfer&quot; xmlns:wse=&quot;http://schemas.xmlsoap.org/ws/2004/08/eventing&quot; xmlns:cim=&quot;http://schemas.dmtf.org/wbem/wscim/1/common&quot; xmlns:wsen=&quot;http://schemas.xmlsoap.org/ws/2004/09/enumeration&quot; xmlns:f=&quot;http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_WiFiEndpointSettings&quot; xmlns:g=&quot;http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_IEEE8021xSettings&quot;&gt;" mutable="false"/>
+       <String value="&lt;soap:Header&gt;" mutable="false"/>
+          <String value="&lt;wsa:To&gt;" mutable="false"/>
+          <String value="http://10.1.0.5:16992/wsman/"  mutable="false"/>
+          <String value="&lt;/wsa:To&gt;" mutable="false"/>
+          <String value="&lt;wsa:ReplyTo&gt;" mutable="false"/>
+             <String value="&lt;wsa:Address soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false"/>
+             <String value="http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous"  mutable="false"/>
+             <String value="&lt;/wsa:Address&gt;" mutable="false"/>
+          <String value="&lt;/wsa:ReplyTo&gt;" mutable="false"/>
+          <String value="&lt;wsa:Action soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false"/>
+          <String value="http://intel.com/wbem/wscim/1/amt-schema/1/AMT_WiFiPortConfigurationService/AddWiFiSettings"  mutable="false"/>
+          <String value="&lt;/wsa:Action&gt;" mutable="false"/>
+          <String value="&lt;wsman:MaxEnvelopeSize soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false"/>
+          <String value="51200"  mutable="false">
+                    <Hint name="NumericalString"  value="true" />
+          </String>
+          <String value="&lt;/wsman:MaxEnvelopeSize&gt;" mutable="false"/>
+          <String value="&lt;wsa:MessageID&gt;" mutable="false"/>
+          <String value="uuid:32346756-3246-1368-0173-475721345322"  mutable="false"/>
+          <String value="&lt;/wsa:MessageID&gt;" mutable="false"/>
+          <String value="&lt;wsman:ResourceURI soap:mustUnderstand=&quot;true&quot;&gt;" mutable="false"/>
+          <String value="http://intel.com/wbem/wscim/1/amt-schema/1/AMT_WiFiPortConfigurationService"  mutable="false"/>
+          <String value="&lt;/wsman:ResourceURI&gt;" mutable="false"/>
+          <String value="&lt;wsman:OperationTimeout&gt;" mutable="false"/>
+          <String value="PT60.000S"  mutable="false"/>
+          <String value="&lt;/wsman:OperationTimeout&gt;" mutable="false"/>
+       <String value="&lt;/soap:Header&gt;" mutable="false"/>
+       <String value="&lt;soap:Body&gt;" mutable="false"/>
+          <String value="&lt;tns:AddWiFiSettings_INPUT&gt;" mutable="false"/>
+             <String value="&lt;tns:WiFiEndpoint&gt;" mutable="false"/>
+                <String value="&lt;wsa:Address&gt;" mutable="false"/>
+                <String value="default"  mutable="true"/>
+                <String value="&lt;/wsa:Address&gt;" mutable="false"/>
+                <String value="&lt;wsa:ReferenceParameters&gt;" mutable="false"/>
+                   <String value="&lt;wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_WiFiEndpoint"  mutable="true"/>
+                   <String value="&lt;/wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="&lt;wsman:SelectorSet&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;Name&quot;&gt;" mutable="false"/>
+                      <String value="WiFi Endpoint 0"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;SystemName&quot;&gt;" mutable="false"/>
+                      <String value="Intel(r) AMT"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;CreationClassName&quot;&gt;" mutable="false"/>
+                      <String value="CIM_WiFiEndpoint"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;SystemCreationClassName&quot;&gt;" mutable="false"/>
+                      <String value="CIM_ComputerSystem"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                   <String value="&lt;/wsman:SelectorSet&gt;" mutable="false"/>
+                <String value="&lt;/wsa:ReferenceParameters&gt;" mutable="false"/>
+             <String value="&lt;/tns:WiFiEndpoint&gt;" mutable="false"/>
+             <String value="&lt;tns:WiFiEndpointSettingsInput&gt;" mutable="false"/>
+                <String value="&lt;f:AuthenticationMethod&gt;" mutable="false"/>
+                <String value="7"  mutable="true">
+                                <Hint name="NumericalString"  value="true" />
+                </String>
+                <String value="&lt;/f:AuthenticationMethod&gt;" mutable="false"/>
+                <String value="&lt;f:ElementName&gt;" mutable="false"/>
+                <String value="P85"  mutable="true"/>
+                <String value="&lt;/f:ElementName&gt;" mutable="false"/>
+                <String value="&lt;f:EncryptionMethod&gt;" mutable="false"/>
+                <String value="32768"  mutable="true">
+                                <Hint name="NumericalString"  value="true" />
+                </String>
+                <String value="&lt;/f:EncryptionMethod&gt;" mutable="false"/>
+                <String value="&lt;f:InstanceID&gt;" mutable="false"/>
+                <String name="InstanceID" value="Intel(r) AMT:WiFi Endpoint Settings P89"  mutable="true"/>
+                <String value="&lt;/f:InstanceID&gt;" mutable="false"/>
+                <String value="&lt;f:Priority&gt;" mutable="false"/>
+                <String value="8"  mutable="true">
+                                <Hint name="NumericalString"  value="true" />
+                </String>
+                <String value="&lt;/f:Priority&gt;" mutable="false"/>
+                <String value="&lt;f:SSID&gt;" mutable="false"/>
+                <String value="P8-AP"  mutable="true"/>
+                <String value="&lt;/f:SSID&gt;" mutable="false"/>
+             <String value="&lt;/tns:WiFiEndpointSettingsInput&gt;" mutable="false"/>
+             <String value="&lt;tns:IEEE8021xSettingsInput&gt;" mutable="false"/>
+                <String value="&lt;g:AuthenticationProtocol&gt;" mutable="false"/>
+                <String value="0"  mutable="true">
+                                <Hint name="NumericalString"  value="true" />
+                </String>
+                <String value="&lt;/g:AuthenticationProtocol&gt;" mutable="false"/>
+                <String value="&lt;g:ElementName&gt;" mutable="false"/>
+                <String value="P84"  mutable="true"/>
+                <String value="&lt;/g:ElementName&gt;" mutable="false"/>
+                <String value="&lt;g:InstanceID&gt;" mutable="false"/>
+                <String value="Intel(r) AMT:WiFi Endpoint Settings P81"  mutable="true"/>
+                <String value="&lt;/g:InstanceID&gt;" mutable="false"/>
+                <String value="&lt;g:Password&gt;" mutable="false"/>
+                <String value="Pa$$w0rd"  mutable="true"/>
+                <String value="&lt;/g:Password&gt;" mutable="false"/>
+                <String value="&lt;g:Username&gt;" mutable="false"/>
+                <String value="aruba"  mutable="true"/>
+                <String value="&lt;/g:Username&gt;" mutable="false"/>
+             <String value="&lt;/tns:IEEE8021xSettingsInput&gt;" mutable="false"/>
+             <String value="&lt;tns:ClientCredential&gt;" mutable="false"/>
+                <String value="&lt;wsa:Address&gt;" mutable="false"/>
+                <String value="default"  mutable="true"/>
+                <String value="&lt;/wsa:Address&gt;" mutable="false"/>
+                <String value="&lt;wsa:ReferenceParameters&gt;" mutable="false"/>
+                   <String value="&lt;wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="http://intel.com/wbem/wscim/1/amt-schema/1/AMT_PublicKeyCertificate"  mutable="true"/>
+                   <String value="&lt;/wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="&lt;wsman:SelectorSet&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;InstanceID&quot;&gt;" mutable="false"/>
+                      <String value="Intel(r) AMT Certificate: Handle: 1"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                   <String value="&lt;/wsman:SelectorSet&gt;" mutable="false"/>
+                <String value="&lt;/wsa:ReferenceParameters&gt;" mutable="false"/>
+             <String value="&lt;/tns:ClientCredential&gt;" mutable="false"/>
+             <String value="&lt;tns:CACredential&gt;" mutable="false"/>
+                <String value="&lt;wsa:Address&gt;" mutable="false"/>
+                <String value="default"  mutable="true"/>
+                <String value="&lt;/wsa:Address&gt;" mutable="false"/>
+                <String value="&lt;wsa:ReferenceParameters&gt;" mutable="false"/>
+                   <String value="&lt;wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="http://intel.com/wbem/wscim/1/amt-schema/1/AMT_PublicKeyCertificate"  mutable="true"/>
+                   <String value="&lt;/wsman:ResourceURI&gt;" mutable="false"/>
+                   <String value="&lt;wsman:SelectorSet&gt;" mutable="false"/>
+                      <String value="&lt;wsman:Selector Name=&quot;InstanceID&quot;&gt;" mutable="false"/>
+                      <String value="Intel(r) AMT Certificate: Handle: 0"  mutable="true"/>
+                      <String value="&lt;/wsman:Selector&gt;" mutable="false"/>
+                   <String value="&lt;/wsman:SelectorSet&gt;" mutable="false"/>
+                <String value="&lt;/wsa:ReferenceParameters&gt;" mutable="false"/>
+             <String value="&lt;/tns:CACredential&gt;" mutable="false"/>
+          <String value="&lt;/tns:AddWiFiSettings_INPUT&gt;" mutable="false"/>
+       <String value="&lt;/soap:Body&gt;" mutable="false"/>
+    <String value="&lt;/soap:Envelope&gt;" mutable="false"/>
+</DataModel>  <StateModel name="TheState" initialState="Initial">
+      <State name="Initial">
+          <Action type="output" publisher="fileW">
+              <DataModel ref="SoapEnvelope"/>
+          </Action>
+          <Action type="close" publisher="fileW" />
+      </State>
+  </StateModel>
+  <Test name="TheTest">
+      <StateModel ref="TheState"/>
+      <Publisher name="fileW" class="file.FileWriter">
+          <Param name="FileName" value="fuzzed.xml" />
+      </Publisher>
+  </Test></Peach>

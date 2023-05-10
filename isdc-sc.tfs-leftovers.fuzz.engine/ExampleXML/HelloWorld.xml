@@ -1,0 +1,24 @@
+<Peach>
+	<DataModel name="TheDataModel">
+		<Block name="WrapperBlock1" mutable="false">
+			<String name="First"  length="5"/>
+		</Block>
+		<Block name="WrapperBlock2" mutable="false">
+			<String name="TheRest"/>
+		</Block>
+	</DataModel>
+	
+	<StateModel name="TheState" initialState="init">
+		<State name="init">
+			<Action type="output">
+				<DataModel ref="TheDataModel"/>
+			</Action>
+		</State>
+	</StateModel>
+	
+	<Test name="Default">
+		<StateModel ref="TheState"/>		
+		<Strategy class="Sequential" />
+		<Publisher class="ConsoleHex" />
+	</Test>
+</Peach>

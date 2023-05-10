@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{85C3E7D2-F7C7-42AD-ADAC-8661BB6DCD13}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>AFL</RootNamespace>
+    <AssemblyName>AFL</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>
+    </SccProjectName>
+    <SccLocalPath>
+    </SccLocalPath>
+    <SccAuxPath>
+    </SccAuxPath>
+    <SccProvider>
+    </SccProvider>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework, Version=10.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AFLTestController.cs" />
+    <Compile Include="CLIHeciPublisher.cs" />
+    <Compile Include="PriorityQueue.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="QueueManager.cs" />
+    <Compile Include="TestMutators.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Dependencies\ConnectClientsNg\bigData.cmd" />
+    <None Include="Dependencies\ConnectClientsNg\ConnectClientNg.zip" />
+    <None Include="Dependencies\ConnectClientsNg\cse.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse15.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse150.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse17.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse2.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse3.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse4.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse5.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse5_single.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse6.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse7.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse7_single.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\cse_simple.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\fwu_getplatform.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\openclose.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\openclose_simple.mei" />
+    <None Include="Dependencies\ConnectClientsNg\ut\PHTI.mei" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataModelTestController\DataModelTestController.csproj">
+      <Project>{40599099-780e-47db-bb9a-7fab0ab96698}</Project>
+      <Name>DataModelTestController</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Peach.Core\Peach.Core.csproj">
+      <Project>{ef1f3cd6-7b15-4f9c-8143-1af1e38ead5a}</Project>
+      <Name>Peach.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Publishers\Publishers.csproj">
+      <Project>{533689e4-9b3d-430e-b672-f7bbbb55cc3c}</Project>
+      <Name>Publishers</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Dependencies\ConnectClientsNg\1.txt" />
+    <Content Include="Dependencies\ConnectClientsNg\Clients.txt" />
+    <Content Include="Dependencies\ConnectClientsNg\ConnectClientsNg.exe" />
+    <Content Include="Dependencies\ConnectClientsNg\ConnectClientsNg.pdb" />
+    <Content Include="Dependencies\ConnectClientsNg\temp.txt" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

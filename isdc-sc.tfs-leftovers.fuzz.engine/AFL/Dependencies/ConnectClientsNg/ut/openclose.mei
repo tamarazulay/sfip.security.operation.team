@@ -1,0 +1,9 @@
+# Get FW Update Script
+# 19-Nov-2012
+# Copyright(R) 2012 Intel Corp.
+
+# Open FullClient Client
+OPEN {c3928575-a78f-4ba1-aeab-5969614b5011}
+
+# Close Handle
+CLOSE

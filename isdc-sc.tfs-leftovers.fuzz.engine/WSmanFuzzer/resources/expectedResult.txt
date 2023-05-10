@@ -1,0 +1,1 @@
+<a:Body><g:AMT_8021XProfile><g:ActiveInS0>true</g:ActiveInS0><g:ElementName>Intel(r) AMT 802.1x Profile</g:ElementName><g:Enabled>false</g:Enabled><g:InstanceID>Intel(r) AMT 802.1x Profile 0</g:InstanceID><g:PxeTimeout>0</g:PxeTimeout></g:AMT_8021XProfile></a:Body>

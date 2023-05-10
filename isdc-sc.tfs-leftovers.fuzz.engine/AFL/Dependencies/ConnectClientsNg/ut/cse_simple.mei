@@ -1,0 +1,15 @@
+# Get FW Update Script
+# 19-Nov-2012
+# Copyright(R) 2012 Intel Corp.
+
+# Open Simple Client
+OPEN {5b6e7900-c230-4dda-90b7-55327fecd358}
+
+# Write - Get Version Message
+WRITE 01 02 03 04 05 06 07 08
+
+# Read up to 0x2800 Bytes - 10KB
+READ 2800
+
+# Close Handle
+CLOSE
