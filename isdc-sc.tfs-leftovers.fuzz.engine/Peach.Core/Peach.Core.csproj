@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">win_debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
@@ -11,7 +11,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Peach.Core</RootNamespace>
     <AssemblyName>Peach.Core</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <TargetFrameworkProfile>
     </TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
@@ -37,6 +37,7 @@
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <DocumentationFile>..\.depproj\bin\x64\win_debug\Peach.Core.xml</DocumentationFile>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'win_debug|x86' ">
     <PlatformTarget>x86</PlatformTarget>
@@ -51,6 +52,7 @@
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <DocumentationFile>..\.depproj\bin\x86\win_debug\Peach.Core.xml</DocumentationFile>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'win_release|x64' ">
     <PlatformTarget>x64</PlatformTarget>
@@ -65,6 +67,7 @@
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <DocumentationFile>..\.depproj\bin\x64\win_release\Peach.Core.xml</DocumentationFile>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'win_release|x86' ">
     <PlatformTarget>x86</PlatformTarget>
@@ -79,6 +82,7 @@
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <DocumentationFile>..\.depproj\bin\x86\win_release\Peach.Core.xml</DocumentationFile>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Runtime.Remoting" />
