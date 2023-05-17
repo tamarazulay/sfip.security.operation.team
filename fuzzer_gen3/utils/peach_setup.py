@@ -1,4 +1,3 @@
-
 import socket
 from .log_wrapper import *
 #from .data_generator import *
@@ -6,6 +5,7 @@ from pypsexec.client import Client
 import time
 from enum import Enum
 from struct import *
+import config_parser
 
 class SmartFuzzerMsgStatus(Enum):
     START_MSG = 0
@@ -15,6 +15,7 @@ class SmartFuzzerCommand(Enum):
     SEND_XML = 0
     SEND_BIN = 1
     GET_TEST_CASE = 2
+    SET_STRATEGY = 3
 
 class PeachSmartFuzzer:
     
@@ -71,6 +72,18 @@ class PeachSmartFuzzer:
         s.sendall(crack)
         data = s.recv(1024)
         print('received after sending crack', repr(data))
+    
+    def send_smart_fuzzer_strategy(self, strategy_parm, s): 
+        print('=== in send_smart_fuzzer_strategy ===')
+        print('strategy is', strategy_parm)
+        if strategy_parm is None or strategy_parm not in [s.name for s in strategy]:
+            print('invalid strategy')
+            return
+        strategyBytes = strategy_parm.value.to_bytes(4, "little")
+        x = pack("<ii4s", int(SmartFuzzerCommand.SET_STRATEGY.value),int(12), strategyBytes)
+        s.sendall(x)
+        data = s.recv(1024)
+        print('received after sending strategy', repr(data))
 
     def run_exe(self, c, ip, data_model , seed = 0, iteration_number =0 ):
         print('in run_exe')

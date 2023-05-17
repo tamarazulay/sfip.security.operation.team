@@ -74,6 +74,7 @@ class IpComBboxTest(Test):
             if self.soc is not None and self.data_from_test.host_data.is_smart is True:
                 bin_data = self.smart_fuzzer_setup.send_smart_fuzzer_crack_bin_file(self.smart_fuzzer_setup.bin_path)
                 self.smart_fuzzer_setup.send_init_smart_fuzzer_crack(bin_data, self.soc)
+                self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.data_from_test.host_data.strategy, self.soc)
         except Exception as err:
             print(err)
 

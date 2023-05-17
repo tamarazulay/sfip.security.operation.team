@@ -23,15 +23,21 @@ namespace EseFuzzer
         private string xml_data;
         private string xml_file;
         private string crack_bin_file;
-        private bool RECEVEIED_XML_FLAG = false;
-        private bool RECEVEIED_BIN_FLAG = false;
+        private bool RECEIVED_XML_FLAG = false;
+        private bool RECEIVED_BIN_FLAG = false;
         private DataModel testCase;
         private DMTestController DM1_TestCaseControler = null;
         private Int64 number_of_generated_test_cases = 0;
         private byte[] sendOkMessage;
+        private byte[] failureMessage = BitConverter.GetBytes((uint)SmartFuzzerStatus.Failure);
         private int last_command_number;
         StateObject so2;
         int current_msg_size = -1;
+        DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
+        private int seed;
+        private int iter_num;
+        public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
+        private static object logLock = new object();
 
         public class StateObject
         {
@@ -40,12 +46,14 @@ namespace EseFuzzer
             public byte[] buffer = new byte[BUFFER_SIZE];
             public StringBuilder sb = new StringBuilder();
         }
-        public ServerHandler(string data_model_name, string ip)
+        public ServerHandler(string data_model_name, string ip, int seed = 0, int iteration_number = 0)
         {
-
-            sendOkMessage = BitConverter.GetBytes(200);
             this.data_model_name = data_model_name;
+            this.seed = seed;
+            this.iter_num = iteration_number;
 
+            LogLine("seed: " + this.seed);
+            sendOkMessage = BitConverter.GetBytes((uint)SmartFuzzerStatus.Success);
             StartServer(ip, 8080);
         }
 
@@ -53,73 +61,52 @@ namespace EseFuzzer
         {
             try
             {
-                Console.WriteLine(ip);
+                LogLine("[StartServer] IP: " + ip + ", Port: " + port);
 
                 IPAddress ipAddress = IPAddress.Parse(ip);
                 serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
                 serverSocket.Bind(new IPEndPoint(ipAddress, port));
                 serverSocket.Listen(10);
                 serverSocket.BeginAccept(AcceptCallback, null);
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                {
 
-                    outputFile.WriteLine("complete start server on:  " + ipAddress.ToString());
-                }
+                LogLine("[StartServer] Server started");
             }
             catch (SocketException ex)
             {
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(),  "log.txt"), true))
-                {
-
-                    outputFile.WriteLine("SocketException:\n" + ex);
-                }
+                LogLine("[StartServer] SocketException: " + ex, console: true); 
             }
             catch (ObjectDisposedException ex)
             {
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                {
-
-                    outputFile.WriteLine("ObjectDisposedException:\n" + ex);
-                }
+                LogLine("[StartServer] ObjectDisposedException: " + ex, console: true);
             }
             catch (Exception ex)
             {
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                {
-
-                    outputFile.WriteLine("Exception:\n" + ex);
-                }
+                LogLine("[StartServer] Exception: " + ex, console: true);
             }
         }
         private void AcceptCallback(IAsyncResult AR)
         {
             try
             {
+                LogLine("[AcceptCallback] Started");
+
                 clientSocket = serverSocket.EndAccept(AR);
-                //buffer = new byte[clientSocket.ReceiveBufferSize];
-                buffer = new byte[0x1000];//[0x40000];
+                buffer = new byte[0x1000];
                 System.Array.Clear(buffer, 0, buffer.Length);
                 so2 = new StateObject();
                 so2.workSocket = clientSocket;
-                //var sendData = Encoding.ASCII.GetBytes("Hello");
-    //clientSocket.BeginSend(sendOkMessage, 0, sendOkMessage.Length, SocketFlags.None, SendCallback, null);
                 clientSocket.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, ReceiveCallback, null);
-                //clientSocket.BeginReceive(so2.buffer, 0, so2.buffer.Length, SocketFlags.None, new AsyncCallback(ReceiveCallback), null);
                 serverSocket.BeginAccept(AcceptCallback, null);
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                {
 
-                    outputFile.WriteLine("AcceptCallback");
-                }
-
+                LogLine("[AcceptCallback] Completed");
             }
             catch (SocketException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[AcceptCallback] SocketException: " + ex, console: true);
             }
             catch (ObjectDisposedException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[AcceptCallback] ObjectDisposedException: " + ex, console: true);
             }
         }
 
@@ -132,11 +119,11 @@ namespace EseFuzzer
             }
             catch (SocketException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[SendCallback] SocketException" + ex, console: true);
             }
             catch (ObjectDisposedException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[SendCallback] ObjectDisposedException" + ex, console: true);
             }
         }
 
@@ -145,14 +132,11 @@ namespace EseFuzzer
             try
             {
                 Socket current = (Socket)AR.AsyncState;
-                //byte[] tmp_buff = null;
-                //Socket s = so.workSocket;
-
                 int received_number_of_bytes = clientSocket.EndReceive(AR);
 
                 if (received_number_of_bytes > 0) //we recevied a packet
                 {
-                    Console.WriteLine(@"received_number_of_bytes " + received_number_of_bytes);
+                    LogLine("[ReceiveCallback] received_number_of_bytes " + received_number_of_bytes, file: false, console: true);
                     //todo: check if the size is like the received_number_of_bytes
                     if (buffer_result == null) //if its the first packet take the message size and enable buffer_result
                     {
@@ -166,138 +150,153 @@ namespace EseFuzzer
                         System.Array.Clear(buffer, 0, buffer.Length);
                     }
                 }
-                Console.WriteLine(@"buffer_result.Length == current_msg_size:" + buffer_result.Length +","+ current_msg_size);
-
+                LogLine("[ReceiveCallback] buffer_result.Length, current_msg_size: " + buffer_result.Length + ", " + current_msg_size, file: false, console: true);
                 if (buffer_result.Length == current_msg_size)
                 {
                     int command_number = getCommandIdFromBuffer();
-                    Console.WriteLine("int: {0}", command_number);
+                    LogLine("[ReceiveCallback] Command ID: " + command_number, file: false, console: true);
 
-                    // getDataFromBuffer((SmartFuzzerCommand)command_number, received_number_of_bytes, to_aggregate: false);
-                    getDataFromBuffer(buffer_result, (SmartFuzzerCommand)command_number, buffer_result.Length, to_aggregate: false);
+                    handleCommand(buffer_result, (SmartFuzzerCommand)command_number, buffer_result.Length, to_aggregate: false);
                     buffer_result = null; //init buffer_result to prepare for next message
                 }
-               
                 clientSocket.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, ReceiveCallback, null);
-
             }
             catch (SocketException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[ReceiveCallback] SocketException: " + ex, console: true);
             }
             catch (ObjectDisposedException ex)
             {
-                Console.WriteLine(ex.Message);
+                LogLine("[ReceiveCallback] ObjectDisposedException: " + ex, console: true);
+            }
+            catch (Exception ex)
+            {
+                LogLine("[ReceiveCallback] Exception: " + ex, console: true);
             }
         }
 
-        private void getDataFromBuffer(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
+        private void handleCommand(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
         {
             try
             {
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
+                LogLine("[handleCommand] handling command: " + command, file: true, console: true); 
+
+                switch (command)
                 {
-
-                    outputFile.WriteLine("get test case," + command );
-                }
-                if (command == SmartFuzzerCommand.GET_TEST_CASE)
-                {
-                    Console.WriteLine("get test case");
-                   
-                    if (RECEVEIED_BIN_FLAG && RECEVEIED_XML_FLAG)
-                    {
-                        if (DM1_TestCaseControler == null) //init DM1_TestCaseControler
+                    case SmartFuzzerCommand.GET_TEST_CASE:
                         {
-                            Thread.Sleep(1000);
-                            DM1_TestCaseControler = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Strategy: DMTestController.TestStrategy.Shuffle); // DMTestController(xml_file, data_model_name, DMTestController.TestStrategy.Random);
-                            number_of_generated_test_cases = (long)DM1_TestCaseControler.TotalTestCount;
-                            
+                            if (!RECEIVED_BIN_FLAG || !RECEIVED_XML_FLAG)
+                            {
+                                // todo: send an error
+                                LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_FLAG + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
+                                break;
+                            }
+                            if (DM1_TestCaseControler == null) //init DM1_TestCaseControler
+                            {
+                                Thread.Sleep(1000);
+                                DM1_TestCaseControler = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy); 
+                                number_of_generated_test_cases = (long)DM1_TestCaseControler.TotalTestCount;
+                                LogLine("[handleCommand] Generating data model\n the random seed is:" + DM1_TestCaseControler.RandomSeed + "\n total test cases:" + DM1_TestCaseControler.TotalTestCount);
+                                LogLine("[handleCommand] iter_number is " + this.iter_num + ", strategy is " + fuzzStrategy);
+                                while (this.iter_num-- > 0) { DM1_TestCaseControler.popTestCase(); }    // jump to right iteration / pop through all previous iterations
+                            }
+                            if (DM1_TestCaseControler != null)    //pop test case 
+                            {
+                                testCase = DM1_TestCaseControler.popTestCase();
+
+                                if (testCase == null)
+                                    return; //no more test cases left. exit the "do-while" and continue the application.
+
+                                //you can hold the byte[] value of the serialized data
+                                byte[] serialized_DM_Value1 = DM1_TestCaseControler.GetSerializedData(testCase);
+
+                                clientSocket.BeginSend(BitConverter.GetBytes(serialized_DM_Value1.Length), 0, 4, SocketFlags.None, SendCallback, null);
+                                clientSocket.BeginSend(serialized_DM_Value1, 0, serialized_DM_Value1.Length, SocketFlags.None, SendCallback, null);
+                            }
+                            break;
+                        }
+                    case SmartFuzzerCommand.SEND_XML:
+                        try
+                        {
+                            var data = Encoding.UTF8.GetString(buff_msg, 8, size - 8);
+                            xml_data = data.ToString().Trim();
+                            xml_file = "xml_file.xml";
+                            File.WriteAllText(this.xml_file, this.xml_data);
+                            RECEIVED_XML_FLAG = true;
+                            clientSocket.BeginSend(sendOkMessage, 0, sendOkMessage.Length, SocketFlags.None, SendCallback, null);
+                        }
+                        catch (Exception e)
+                        {
+                            LogLine("[handleCommand] Exception: " + e, console: true);
+                            RECEIVED_XML_FLAG = false;
+                        }
+                        break;
+                    case SmartFuzzerCommand.SEND_BIN:
+                        try
+                        {
+                            crack_bin_file = "crack_bin_file.bin";
+
+                            var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
+
+                            File.WriteAllBytes(crack_bin_file, bin_data);
+
+                            RECEIVED_BIN_FLAG = true;
+                            clientSocket.BeginSend(sendOkMessage, 0, sendOkMessage.Length, SocketFlags.None, SendCallback, null);
 
                         }
-                        if (DM1_TestCaseControler != null)    //pop test case 
+                        catch (Exception e)
                         {
-                            testCase = DM1_TestCaseControler.popTestCase();
-
-                            if (testCase == null)
-                                return; //no more test cases left. exit the "do-while" and continue the application.
-
-                            //you can hold the byte[] value of the serialized data
-                            byte[] serialized_DM_Value1 = DM1_TestCaseControler.GetSerializedData(testCase);
-             
-                            clientSocket.BeginSend(BitConverter.GetBytes(serialized_DM_Value1.Length), 0, 4, SocketFlags.None, SendCallback, null);
-                            clientSocket.BeginSend(serialized_DM_Value1, 0, serialized_DM_Value1.Length, SocketFlags.None, SendCallback, null);
+                            LogLine("[handleCommand] Exception: " + e, console: true);
+                            RECEIVED_BIN_FLAG = false;
                         }
-
-                    }
-                }
-                if (command == SmartFuzzerCommand.SEND_XML)
-                {
-                    try
-                    {
-                        using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
+                        break;
+                    case SmartFuzzerCommand.SET_STRATEGY:
+                        try
                         {
-
-                            outputFile.WriteLine("in SEND_XML");
+                            var status = SmartFuzzerStatus.Failure; 
+                            var strategy = BuffToUInt32(buff_msg.Skip(8).ToArray());
+                            if (Enum.IsDefined(typeof(DMTestController.TestStrategy), (DMTestController.TestStrategy)strategy))
+                            {
+                                fuzzStrategy = (DMTestController.TestStrategy)strategy;
+                                status = SmartFuzzerStatus.Success;
+                                LogLine("[handleCommand] new STRATEGY is " + fuzzStrategy);
+                            }
+                            ackStatus(status);
                         }
-                        var data = Encoding.UTF8.GetString(buff_msg, 8, size - 8);
-                        xml_data = data.ToString().Trim();
-                        xml_file = "xml_file.xml";
-                        File.WriteAllText(this.xml_file, this.xml_data);
-                        RECEVEIED_XML_FLAG = true;
-                        clientSocket.BeginSend(sendOkMessage, 0, sendOkMessage.Length, SocketFlags.None, SendCallback, null);
-                    }
-                    catch (Exception e)
-                    {
-                        Console.WriteLine(e.Message);
-                        RECEVEIED_XML_FLAG = false;
-                    }
-                }
-                if (command == SmartFuzzerCommand.SEND_BIN)
-                {
-                    try
-                    {
-                        using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                        {
-
-                            outputFile.WriteLine("in SEND_BIN");
+                        catch (Exception ex) 
+                        { 
+                            LogLine("[handleCommand] Exception: " + ex, console: true); 
                         }
-                        crack_bin_file = "crack_bin_file.bin";
-
-                        var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
-
-                        File.WriteAllBytes(crack_bin_file, bin_data);
-
-                        RECEVEIED_BIN_FLAG = true;
-                        clientSocket.BeginSend(sendOkMessage, 0, sendOkMessage.Length, SocketFlags.None, SendCallback, null);
-
-                    }
-                    catch (Exception e)
-                    {
-                        Console.WriteLine(e.Message);
-                        using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"),true))
-                        {
-
-                            outputFile.WriteLine(e.Message);
-                        }
-                        RECEVEIED_BIN_FLAG = false;
-                    }
+                        break;
+                    default: break;
                 }
             }
             catch (Exception e)
             {
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(Directory.GetCurrentDirectory(), "log.txt"), true))
-                {
-
-                    outputFile.WriteLine(e.Message);
-                }
+                LogLine("[handleCommand] Exception: " + e, console: true);
             }
         }
 
-        enum SmartFuzzerCommand
+        enum SmartFuzzerCommand : uint
         {
             SEND_XML = 0,
             SEND_BIN = 1,
-            GET_TEST_CASE = 2
+            GET_TEST_CASE = 2,
+            SET_STRATEGY = 3,
+        }
+
+        enum SmartFuzzerStatus : uint
+        {
+            Success = 200,
+            Failure = 0xFFFFFFFF,
+        }
+
+        private UInt32 BuffToUInt32(byte[] x)
+        {
+            if (x == null || x.Length < 4)
+                throw new ArgumentException(@"BuffToUInt32 needs a 4 byte input", @"x");
+
+            return (UInt32)x[0] + (UInt32)(x[1] << 8) + (UInt32)(x[2] << 16) + (UInt32)(x[3] << 24);
         }
 
         private int getCommandIdFromBuffer()
@@ -376,6 +375,47 @@ namespace EseFuzzer
                 result.Append(line);
             }
             return result.ToString();
+        }
+
+        public static void LogLine(string message, bool file = true, bool console = false)
+        {
+            if (string.IsNullOrWhiteSpace(message)) return;
+            if (file)
+            {
+                try
+                {
+                    lock (logLock)
+                    {
+                        using (StreamWriter outputFile = new StreamWriter(LogPath, true))
+                        {
+                            outputFile.WriteLine("{0}", message);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (console)
+            {
+                try
+                {
+                    Console.WriteLine("{0}", message);
+                }
+                catch { }
+            }
+        }
+
+        private void ackStatus(SmartFuzzerStatus status)
+        {
+            var statusInBytes = BitConverter.GetBytes((uint)status);
+            try 
+            { 
+                clientSocket.BeginSend(statusInBytes, 0, statusInBytes.Length, SocketFlags.None, SendCallback, null); 
+            }
+            catch (Exception ex)
+            {
+                LogLine("[ackStatus] Exception: " + ex);
+            }
         }
 
     }

@@ -61,6 +61,10 @@ class inject_method:
     def __repr__(self): 
         return f"[internal_parms: {self.internal_parms}, external_parms: {self.external_parms}]"
 
+class strategy(Enum): 
+    sequincial=0
+    shuffle=1
+    random=2
 class host_data: 
     is_smart = None
     ip=None
@@ -71,10 +75,17 @@ class host_data:
     crack_path=None
     seed = None
     iter_number = None
+    strategy=None
     def __str__(self): 
-        return f"[is_smart:{self.is_smart}, ip: {self.ip}, host_name: {self.host_name}, host_password: {self.host_password}, data_model: {self.data_model}, xml_path: {self.xml_path}, crack_path: {self.crack_path}, seed: {self.seed}, iter_number: {self.iter_number} ]"
+        return f"[is_smart:{self.is_smart}, ip: {self.ip}, host_name: {self.host_name}, \
+            host_password: {self.host_password}, data_model: {self.data_model}, \
+            xml_path: {self.xml_path}, crack_path: {self.crack_path}, seed: {self.seed}, \
+            iter_number: {self.iter_number}, strategy: {self.strategy} ]"
     def __repr__(self): 
-        return f"[is_smart:{self.is_smart}, ip: {self.ip}, host_name: {self.host_name}, host_password: {self.host_password}, data_model: {self.data_model}, xml_path: {self.xml_path}, crack_path: {self.crack_path}, seed: {self.seed}, iter_number: {self.iter_number}]"
+        return f"[is_smart:{self.is_smart}, ip: {self.ip}, host_name: {self.host_name}, \
+            host_password: {self.host_password}, data_model: {self.data_model}, \
+            xml_path: {self.xml_path}, crack_path: {self.crack_path}, seed: {self.seed}, \
+            iter_number: {self.iter_number}, strategy: {self.strategy} ]"
     
 class internal_parms: 
     ult_test_name=None
@@ -103,7 +114,7 @@ class internal_parms:
 
     def __repr__(self): 
         return  f"[ult_test_name: {self.ult_test_name}, function_name: {self.function_name}, "\
-                f"dynamic_data: {self.dynamic_data}, fuzz_parameters: {self.fuzz_parameters}, fuzz_pfuzz_varriablearameters: {self.fuzz_varriable}]"
+                f"dynamic_data: {self.dynamic_data}, fuzz_parameters: {self.fuzz_parameters}, fuzz_varriable: {self.fuzz_varriable}]"
 
 class external_parms(Enum): 
     file=1
@@ -221,6 +232,10 @@ def parse_config(config_file_path: str):
         config.host_data.crack_path = data.get('crack_path')
         config.host_data.seed = data.get('seed')
         config.host_data.iter_number = data.get('iter_number')
+        temp_strategy = data.get('strategy')
+        if temp_strategy is not None and temp_strategy not in [s.name for s in strategy]:
+            log_add_exception_and_exit(f"could not translate strategy {temp_strategy} from YAML")
+        config.host_data.strategy = temp_strategy
 
 
     log.add_debug_message(f"YAML Config = {config}")
