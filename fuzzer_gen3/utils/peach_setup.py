@@ -79,7 +79,7 @@ class PeachSmartFuzzer:
         if strategy_parm is None or strategy_parm not in [s.name for s in strategy]:
             print('invalid strategy')
             return
-        strategyBytes = strategy_parm.value.to_bytes(4, "little")
+        strategyBytes = strategy[strategy_parm].value.to_bytes(4, "little")
         x = pack("<ii4s", int(SmartFuzzerCommand.SET_STRATEGY.value),int(12), strategyBytes)
         s.sendall(x)
         data = s.recv(1024)

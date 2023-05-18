@@ -150,8 +150,8 @@ namespace EseFuzzer
                         System.Array.Clear(buffer, 0, buffer.Length);
                     }
                 }
-                LogLine("[ReceiveCallback] buffer_result.Length, current_msg_size: " + buffer_result.Length + ", " + current_msg_size, file: false, console: true);
-                if (buffer_result.Length == current_msg_size)
+                LogLine("[ReceiveCallback] buffer_result.Length, current_msg_size: " + buffer_result?.Length + ", " + current_msg_size, file: false, console: true);
+                if (buffer_result?.Length == current_msg_size)
                 {
                     int command_number = getCommandIdFromBuffer();
                     LogLine("[ReceiveCallback] Command ID: " + command_number, file: false, console: true);
