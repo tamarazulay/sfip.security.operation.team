@@ -5,7 +5,7 @@ from pypsexec.client import Client
 import time
 from enum import Enum
 from struct import *
-import config_parser
+from .config_parser import strategy
 
 class SmartFuzzerMsgStatus(Enum):
     START_MSG = 0
