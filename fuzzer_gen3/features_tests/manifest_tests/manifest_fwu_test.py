@@ -41,7 +41,7 @@ class ManifestFwuTest(Test):
             print(f'run test of {__file__}')
             i=0
             ese_size = self.black_box_utils.get_ese_image(socket = self.soc)
-            while(i<1):
+            while(True):
                 i+=1
 
                 self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size, delay = 1,socket = self.soc) 
