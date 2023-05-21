@@ -4,7 +4,7 @@ import os
 import inspect
 import sys
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-fuzzer_dir =  os.path.join(curr_dir, "..","..","fuzzer_gen2")
+fuzzer_dir =  os.path.join(curr_dir, "..","..","fuzzer_gen3")
 sys.path.append(fuzzer_dir)
 simics_logs_path = os.path.join(curr_dir, "..","..","..",  "simics_logs")
 from utils.data_generator import *
