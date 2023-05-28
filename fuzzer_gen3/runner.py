@@ -35,8 +35,7 @@ def parse_args():
         config_path = args.config_path
 
 def main():
-    print(f'*****************Idan Tamar************')
-    print('ssssssssssssssssssssss')
+    print('[main]')
     config_to_test_case = {
     "feature.manifest_flow.full_flow":features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest,
     "feature.manifest_flow.black_box":  features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
@@ -47,16 +46,11 @@ def main():
     } 
 
     import utils.config_parser as pars
-    print(config_path)
+    print('[main] config_path:', config_path)
     config = pars.parse_config(config_path)
-    print (config)
-   
-
-
-
-    
+    print('[main] config:', config)
     test_case = "{}_{}".format(config.feature , config.flow)
-    print(test_case)
+    print("[main] test_case:", test_case)
     config_to_test_case[f'{test_case}'](config).run_test()
    
 
@@ -86,7 +80,7 @@ if __name__ == '__main__':
     # reconsider: load gdb scope already here? or wait for main and load only if needed for test? 
     try:
         import gdb
-        print('***************** main! *******************')
+        print('[__main__]')
         import_all_test()
         main()
     except ImportError:
