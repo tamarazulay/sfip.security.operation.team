@@ -62,9 +62,12 @@ class Test(ABC):
                 self.smart_fuzzer_setup.xml_sent = True
                 self.smart_fuzzer_setup.bin_path = crack_bin
                 time.sleep(1)
-                
+
+                if self.data_from_test.host_data.strategy is not None:
+                    self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.data_from_test.host_data.strategy, self.soc)
+               
             except Exception as e:
-                print(e)
+                print("[pre_test] Exception:", e)
                 exit(1)
             
         else:
