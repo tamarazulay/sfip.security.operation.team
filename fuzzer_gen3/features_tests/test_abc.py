@@ -46,7 +46,7 @@ class Test(ABC):
                 iter_number = self.data.host_data.iter_number  
 
                 print("!@111111111111111",username1,password1)
-                self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip , username= username1, password= password1, data_model=data_model)
+                self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip , username=username1, password=password1, data_model=data_model, seed=seed, iter=iter_number)
                 if self.cli is None: 
                     print('error connecting')
                     exit(1)

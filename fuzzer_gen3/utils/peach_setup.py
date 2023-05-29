@@ -85,7 +85,7 @@ class PeachSmartFuzzer:
         data = s.recv(1024)
         print('received after sending strategy', repr(data))
 
-    def run_exe(self, c, ip, data_model , seed = 0, iteration_number =0 ):
+    def run_exe(self, c, ip, data_model , seed = None, iteration_number =None ):
         print('in run_exe')
         #C:\Users\sys_secop\Desktop\peach_sln_with_xml\isdc-sc.tfs-leftovers.fuzz.engine\EseFuzzer\bin\Debug
         # stdout, stderr, rc = c.run_executable("C://Users//sys_secop//Desktop//peach_sln_with_xml//isdc-sc.tfs-leftovers.fuzz.engine//EseFuzzer//bin//Debug//EseFuzzer.exe",
@@ -93,14 +93,17 @@ class PeachSmartFuzzer:
         #                                    working_dir = "C://Users//sys_secop//Desktop//peach_sln_with_xml//isdc-sc.tfs-leftovers.fuzz.engine//EseFuzzer//bin//Debug",
         #                                    arguments=f"{data_model} {ip}")                                     
         #  
+        args = f"{data_model} {ip} "
+        if seed is not None and iteration_number is not None: 
+            args += f"{seed} {iteration_number}"
         stdout, stderr, rc = c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
                                            asynchronous = True,
                                            working_dir = "C://Peach_ESE_fuzzer",
-                                           arguments=f"{data_model} {ip} {seed} {iteration_number}")                                     
+                                           arguments = args)                                     
         
         return stdout,stderr,rc
 
-    def connect_and_run_service(self, ip, username, password, data_model):
+    def connect_and_run_service(self, ip, username, password, data_model, seed=None, iter=None):
         try:
             print('in connect_and_run_service')
 
@@ -110,7 +113,7 @@ class PeachSmartFuzzer:
             cli.create_service()
             # after creating the service, you can run multiple exe's without
             # reconnecting
-            stdout, stderr, rc = self.run_exe(cli, ip, data_model)
+            stdout, stderr, rc = self.run_exe(cli, ip, data_model, seed, iter)
             print(stderr)
             return cli#,stdout,stderr,rc
         except Exception as e:
