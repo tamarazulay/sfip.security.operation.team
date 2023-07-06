@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+import yaml
 
 import GetLatestCode as glc
 import EmailReader as er
@@ -68,7 +69,7 @@ if __name__ == '__main__':
         elif not pv_bit:
             log.info('PV BIT iS OFF')
 
-            title = 'No Need To Review!'
+            title = 'No Need To Sign!'
             more_info += "<br>PV Bit: OFF"
             error = False
 

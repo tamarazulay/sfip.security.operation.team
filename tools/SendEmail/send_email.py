@@ -9,13 +9,10 @@ def SendErrorEmail(projname, testname):
     # Create a secure SSL context
     # context = ssl.create_default_context()
     fromaddr = "sys_secore@intel.com"
-    # toaddr = ['idan.mashriki@intel.com', 'Idan.Levy@intel.com', 'izhak.haddad@intel.com', 'cse.fw.fox.vc.extended@intel.com'] # TODO restore changes
-    toaddr = ['idan.mashriki@intel.com']
-    # buildid = os.getenv('UNIQUE_BUILD_ID') # TODO restore changes
-    buildid = 'xxxxx'
-    qb_link = "https://sfip-qb.intel.com/build/" + buildid
-    # build_version = os.getenv('MAJOR_NUMBER') + "." + os.getenv('MINOR_NUMBER') + "." + os.getenv('HOT_FIX_NUMBER') + "." + os.getenv('VER_BUILD') # TODO restore changes
-    build_version = 'xxxxx'
+    # toaddr = ['idan.mashriki@intel.com', 'Idan.Levy@intel.com', 'izhak.haddad@intel.com', 'cse.fw.fox.vc.extended@intel.com']
+    toaddr = ['idan.mashriki@intel.com', 'Idan.Levy@intel.com', 'izhak.haddad@intel.com']
+    qb_link = os.getenv('BUILD_URL')
+    build_version = os.getenv('MAJOR_NUMBER') + "." + os.getenv('MINOR_NUMBER') + "." + os.getenv('HOT_FIX_NUMBER') + "." + os.getenv('VER_BUILD')
     msg = EmailMessage()
     msg['From'] = fromaddr
     msg['To'] = ', '.join(toaddr)

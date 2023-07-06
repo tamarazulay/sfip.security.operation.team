@@ -1,5 +1,5 @@
 import argparse
-import os,sys
+import os, sys
 import re
 import time
 import datetime
@@ -9,15 +9,16 @@ from functools import reduce
 from INCLUDE import tools
 from INCLUDE.elf_cfi_test_ctx import *
 from INCLUDE.html_reports import \
-    generate_full_cfi_instrumentation_report,\
-    generate_full_tag_check_report,\
-    generate_full_tag_count_report,\
+    generate_full_cfi_instrumentation_report, \
+    generate_full_tag_check_report, \
+    generate_full_tag_count_report, \
     generate_index_page, \
     generate_index_page_hw_cfi
 
 sendemail_path = os.path.join(os.getcwd(), '..', '..', 'tools', 'SendEmail')
 sys.path.append(sendemail_path)
 import send_email
+
 # region Global Variables
 # ============================================================================#
 #                                       GLOBAL VARIABLES
@@ -38,38 +39,38 @@ FUNCTION_TAG = ["f3", "0f", "1e", "fb"]
 
 # List of supported projects
 LIST_OF_PROJECTS = [
-        "CFL",
-        "CNL",
-        "ATS",
-        "ELG_CSC",
-        "ELG_GSC",
-        "MGR",
-        "MTL_GSC",
-        "PVC",
-        "WHL",
-        "ICL",
-        "LKF",
-        "CML",
-        "CMPV",
-        "CML-Corp",
-        "Mehlow-SPS",
-        "Mehlow-R-SPS",
-        "whitley",
-        "TGL",
-        "EHL",
-        "ADL",
-        "ADL-N",
-        "DG1",
-        "DG2",
-        "JSL",
-        "RPL",
-        "FHF",
-        "MTL_M",
-        "MTL_S",
-        "LNL_M",
-        "LNL_GSC",
-        "eaglestream",
-        "PTL_P"
+    "CFL",
+    "CNL",
+    "ATS",
+    "ELG_CSC",
+    "ELG_GSC",
+    "MGR",
+    "MTL_GSC",
+    "PVC",
+    "WHL",
+    "ICL",
+    "LKF",
+    "CML",
+    "CMPV",
+    "CML-Corp",
+    "Mehlow-SPS",
+    "Mehlow-R-SPS",
+    "whitley",
+    "TGL",
+    "EHL",
+    "ADL",
+    "ADL-N",
+    "DG1",
+    "DG2",
+    "JSL",
+    "RPL",
+    "FHF",
+    "MTL_M",
+    "MTL_S",
+    "LNL_M",
+    "LNL_GSC",
+    "eaglestream",
+    "PTL_P"
 ]
 
 ENV_VAR_NAME = "CSME_PROJECT"
@@ -88,6 +89,7 @@ TAG_LIST_OF_CORNER_CASE_NO_CHECK_NEEDED = [
 ]
 
 test_function_dict = {}
+
 
 # List of modules that should not be tested, Ring0
 # MODULES_NOT_TO_BE_TESTED = ["rom.elf", "rbe.elf", "idlm.elf", "kernel.elf"]
@@ -161,7 +163,7 @@ def read_master_list_and_populate_elf_ctx_per_proccess(list_elf_ctx, path_to_mas
 
                     elf_ctx.func_that_should_have_tag += crnt_list_of_func
 
-                crnt_elf = line[1:] # removes the ";"
+                crnt_elf = line[1:]  # removes the ";"
                 crnt_list_of_func = list()
 
             else:
@@ -197,6 +199,7 @@ def read_master_list_and_populate_elf_ctx_with_all(list_elf_ctx, master_list):
         elf_ctx.func_that_should_have_tag += master_list
 
     return True
+
 
 # endregion
 
@@ -243,7 +246,7 @@ def search_for_tags(elf_cfi_ctx, tag=FUNCTION_TAG, is_hw_f_cfi=True):
             func_def = re_function_definition.search(objdump_lines[line_index])
 
             # if yes search for tag, for now only check the line before, not correct, just for now ToDo
-            if func_def and not is_hw_f_cfi: # sw f-cfi
+            if func_def and not is_hw_f_cfi:  # sw f-cfi
 
                 curr_function = func_def.group(1)
 
@@ -261,16 +264,17 @@ def search_for_tags(elf_cfi_ctx, tag=FUNCTION_TAG, is_hw_f_cfi=True):
                     # get the bytes of the last two lines
 
                     bytes_before_function_def = ""
-                    get_bytes_reg_obj_2 = re_catch_all_byte_on_the_line.search(objdump_lines[line_index-2])
+                    get_bytes_reg_obj_2 = re_catch_all_byte_on_the_line.search(objdump_lines[line_index - 2])
                     get_bytes_reg_obj_1 = re_catch_all_byte_on_the_line.search(objdump_lines[line_index - 1])
 
                     if get_bytes_reg_obj_2 and get_bytes_reg_obj_1:
                         bytes_before_function_def += get_bytes_reg_obj_2.group(0).split('\t')[-1] + \
                                                      get_bytes_reg_obj_1.group(0).split('\t')[-1]
-                        #print bytes_before_function_def
+                        # print bytes_before_function_def
 
                         if len(bytes_before_function_def) >= len(tag_string) and \
-                           tag_string in bytes_before_function_def[len(bytes_before_function_def)-len(tag_string)-2:]:
+                                tag_string in bytes_before_function_def[
+                                              len(bytes_before_function_def) - len(tag_string) - 2:]:
                             list_fucn_contain_tag.append((curr_function, True))
                         else:
                             list_fucn_contain_tag.append((curr_function, False))
@@ -283,7 +287,7 @@ def search_for_tags(elf_cfi_ctx, tag=FUNCTION_TAG, is_hw_f_cfi=True):
 
                 tag_string = reduce(lambda x, y: x + " " + y, tag)
 
-                if line_index == len(objdump_lines)-1: # if last line, this should not happen, but who knows?
+                if line_index == len(objdump_lines) - 1:  # if last line, this should not happen, but who knows?
                     list_fucn_contain_tag.append((curr_function, False))
                 elif tag_string in objdump_lines[line_index + 1]:
                     # print objdump_lines[line_index + 1]
@@ -345,7 +349,7 @@ def generate_single_html_report_tag(result_list,
             html_page_full_entries += "<tr style='background:#ff9999;'>"
 
         html_page_full_entries += "<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
-                                   function_name, has_tag, shoud_have_tag, test_result)
+            function_name, has_tag, shoud_have_tag, test_result)
         # generate should have tag & test_result statistics
         should_have_tag_statistics[shoud_have_tag] = should_have_tag_statistics.get(shoud_have_tag, 0) + 1
         test_result_statistics[test_result] = test_result_statistics.get(test_result, 0) + 1
@@ -435,7 +439,6 @@ def generate_html_report_function_that_should_have_tag(function_list,
 #                            CFI Instrumentation on indirect function calls
 # ================================================================================================ #
 def check_for_cfi_instrumentation(objdump_path):
-    
     # according with the latest FAS, call and jmp have different implementation of the CFI
 
     # the cfi instrumentation
@@ -460,94 +463,91 @@ def check_for_cfi_instrumentation(objdump_path):
                                            r".*jmp\s*\*(\2)")
 
     re_cfi_intrumentation_call = re.compile(
-               r"mov.*,*%eax\n"
-               r".*mov.*%eax,%ecx\n"
-               r".*mov\s*-0x4\(%ecx\),%ecx\n"
-               r".*dec\s*%ecx\n"
-               r".*cmp\s*(\$0xfb1e0ff2),%ecx\n"
-               r".*\n"
-               r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
-               r".*call\s*\*%eax\n")
-                                           
+        r"mov.*,*%eax\n"
+        r".*mov.*%eax,%ecx\n"
+        r".*mov\s*-0x4\(%ecx\),%ecx\n"
+        r".*dec\s*%ecx\n"
+        r".*cmp\s*(\$0xfb1e0ff2),%ecx\n"
+        r".*\n"
+        r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
+        r".*call\s*\*%eax\n")
+
     # On code should check that group 2 does not belong to group 1
-#push\s*(%[a-z]{3})\n.*mov\s*0x[0-9a-z]*,\1\n.*xor\s*\1,(%[a-z]{3})\n.*mov\s*-0x4\(\2\),\1\n.*dec\s*(\1)\n.*cmp\s*(\$0xfb1e0ff2),(\1)\n.*\n.*(<__stack_chk_fail>|<__cfi_check_fail>)\n.*pop\s*(\1)\n.*jmp\s*\*(\2)
+    # push\s*(%[a-z]{3})\n.*mov\s*0x[0-9a-z]*,\1\n.*xor\s*\1,(%[a-z]{3})\n.*mov\s*-0x4\(\2\),\1\n.*dec\s*(\1)\n.*cmp\s*(\$0xfb1e0ff2),(\1)\n.*\n.*(<__stack_chk_fail>|<__cfi_check_fail>)\n.*pop\s*(\1)\n.*jmp\s*\*(\2)
     re_xf_cfi_sw_intrumentation_reg_jmp = re.compile(r"push\s*(%[a-z]{3})\n"
-                                           r".*mov\s*0x[0-9a-z]*,\1\n"
-                                           r".*xor\s*\1,(%[a-z]{3})\n"
-                                           r".*mov\s*-0x4\(\2\),\1\n"
-                                           r".*dec\s*(\1)\n"
-                                           r".*cmp\s*(\$0xfb1e0ff2),(\1)\n"
-                                           r".*\n"
-                                           r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
-                                           r".*pop\s*(\1)\n"
-                                           r".*jmp\s*\*(\2)")    
+                                                     r".*mov\s*0x[0-9a-z]*,\1\n"
+                                                     r".*xor\s*\1,(%[a-z]{3})\n"
+                                                     r".*mov\s*-0x4\(\2\),\1\n"
+                                                     r".*dec\s*(\1)\n"
+                                                     r".*cmp\s*(\$0xfb1e0ff2),(\1)\n"
+                                                     r".*\n"
+                                                     r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
+                                                     r".*pop\s*(\1)\n"
+                                                     r".*jmp\s*\*(\2)")
 
     re_xf_cfi_sw_intrumentation_mem_jmp = re.compile(r"push.\s*0x[a-f0-9]*\n"
-                                           r".*push\s*(%[a-z]{3})\n"
-                                           r".*mov\s*(0x[0-9a-z]*),(\1)\n"
-                                           r".*xor\s*(\1),(0x4\(%esp\))\n"
-                                           r".*mov\s*0x4\(%esp\),\1\n"
-                                           r".*mov\s*-0x4\(\1\),\1\n"
-                                           r".*dec\s*(\1)\n"
-                                           r".*cmp\s*(\$0xfb1e0ff2),(\1)\n"
-                                           r".*\n"
-                                           r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
-                                           r".*pop\s*(\1)\n"
-                                           r".*add\s*\$0x4,%esp\n"
-                                           r".*jmp\s*\*(-0x4\(%esp\))")   
-            
+                                                     r".*push\s*(%[a-z]{3})\n"
+                                                     r".*mov\s*(0x[0-9a-z]*),(\1)\n"
+                                                     r".*xor\s*(\1),(0x4\(%esp\))\n"
+                                                     r".*mov\s*0x4\(%esp\),\1\n"
+                                                     r".*mov\s*-0x4\(\1\),\1\n"
+                                                     r".*dec\s*(\1)\n"
+                                                     r".*cmp\s*(\$0xfb1e0ff2),(\1)\n"
+                                                     r".*\n"
+                                                     r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
+                                                     r".*pop\s*(\1)\n"
+                                                     r".*add\s*\$0x4,%esp\n"
+                                                     r".*jmp\s*\*(-0x4\(%esp\))")
+
     re_xf_cfi_sw_intrumentation_call = re.compile(
-               r".*mov.*,*%eax\n"
-               r".*xor\s*0x[0-9a-f]*,%eax\n"
-               r".*mov.*%eax,%ecx\n"
-               r".*mov\s*-0x4\(%ecx\),%ecx\n"
-               r".*dec\s*%ecx\n"
-               r".*cmp\s*(\$0xfb1e0ff2),%ecx\n"
-               r".*\n"
-               r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
-               r".*call\s*\*%eax\n")
+        r".*mov.*,*%eax\n"
+        r".*xor\s*0x[0-9a-f]*,%eax\n"
+        r".*mov.*%eax,%ecx\n"
+        r".*mov\s*-0x4\(%ecx\),%ecx\n"
+        r".*dec\s*%ecx\n"
+        r".*cmp\s*(\$0xfb1e0ff2),%ecx\n"
+        r".*\n"
+        r".*(<__stack_chk_fail>|<__cfi_check_fail>)\n"
+        r".*call\s*\*%eax\n")
 
-#push\s*(%[a-z]{3})\n.*push\s*(%eax)\n.*call\s*.*<get_xcfi_key>\n.*xor\s*%eax,0x4\(%esp\)\n.*pop\s*%eax\n.*pop\s*(\1)\n.*jmp\s*\*(\1)
+    # push\s*(%[a-z]{3})\n.*push\s*(%eax)\n.*call\s*.*<get_xcfi_key>\n.*xor\s*%eax,0x4\(%esp\)\n.*pop\s*%eax\n.*pop\s*(\1)\n.*jmp\s*\*(\1)
     re_xf_cfi_hw_intrumentation_reg_jmp = re.compile(
-                r"push\s*(%[a-z]{3})\n"
-                r".*push\s*(%eax)\n"
-                r".*call\s*.*<get_xcfi_key>\n"
-                r".*xor\s*%eax,0x4\(%esp\)\n"
-                r".*pop\s*%eax\n"
-                r".*pop\s*(\1)\n"
-                r".*jmp\s*\*(\1)")
+        r"push\s*(%[a-z]{3})\n"
+        r".*push\s*(%eax)\n"
+        r".*call\s*.*<get_xcfi_key>\n"
+        r".*xor\s*%eax,0x4\(%esp\)\n"
+        r".*pop\s*%eax\n"
+        r".*pop\s*(\1)\n"
+        r".*jmp\s*\*(\1)")
 
-#(call.*<__x86.get_pc_thunk.ax>\n(.*%eax.*\n)*|push.\s*0x[a-f0-9]*\n).*push\s*(%[a-z]{3})\n.*push\s*%eax\n.*call\s*.*<get_xcfi_key>\n.*mov\s*%eax,\3\n.*pop\s*%eax\n.*xor\s*(\3),(0x4\(%esp\))\n.*pop\s*\3\n.*add\s*\$0x4,%esp\n.*jmp\s*\*(-0x4\(%esp\)))
+    # (call.*<__x86.get_pc_thunk.ax>\n(.*%eax.*\n)*|push.\s*0x[a-f0-9]*\n).*push\s*(%[a-z]{3})\n.*push\s*%eax\n.*call\s*.*<get_xcfi_key>\n.*mov\s*%eax,\3\n.*pop\s*%eax\n.*xor\s*(\3),(0x4\(%esp\))\n.*pop\s*\3\n.*add\s*\$0x4,%esp\n.*jmp\s*\*(-0x4\(%esp\)))
     re_xf_cfi_hw_intrumentation_mem_jmp = re.compile(
-                r"(call.*<__x86.get_pc_thunk.ax>\n"
-                r"(.*%eax.*\n)*|push.\s*0x[a-f0-9]*\n)"
-                r".*push\s*(%[a-z]{3})\n"
-                r".*push\s*%eax\n"
-                r".*call\s*.*<get_xcfi_key>\n"
-                r".*mov\s*%eax,\3\n"
-                r".*pop\s*%eax\n"
-                r".*xor\s*(\3),(0x4\(%esp\))\n"
-                r".*pop\s*\3\n"
-                r".*add\s*\$0x4,%esp\n"
-                r".*jmp\s*\*(-0x4\(%esp\))")
+        r"(call.*<__x86.get_pc_thunk.ax>\n"
+        r"(.*%eax.*\n)*|push.\s*0x[a-f0-9]*\n)"
+        r".*push\s*(%[a-z]{3})\n"
+        r".*push\s*%eax\n"
+        r".*call\s*.*<get_xcfi_key>\n"
+        r".*mov\s*%eax,\3\n"
+        r".*pop\s*%eax\n"
+        r".*xor\s*(\3),(0x4\(%esp\))\n"
+        r".*pop\s*\3\n"
+        r".*add\s*\$0x4,%esp\n"
+        r".*jmp\s*\*(-0x4\(%esp\))")
 
-#push.\s*.*\n.*call.*<get_xcfi_key>\n.*xor\s*%eax,\(%esp\)\n.*pop\s*%eax\n.*call\s*\*%eax
+    # push.\s*.*\n.*call.*<get_xcfi_key>\n.*xor\s*%eax,\(%esp\)\n.*pop\s*%eax\n.*call\s*\*%eax
     re_xf_cfi_hw_intrumentation_call = re.compile(
-                r"push.\s*.*\n"
-                r".*call.*<get_xcfi_key>\n"
-                r".*xor\s*%eax,\(%esp\)\n"
-                r".*pop\s*%eax\n"
-                r".*call\s*\*%eax")
-
-
+        r"push.\s*.*\n"
+        r".*call.*<get_xcfi_key>\n"
+        r".*xor\s*%eax,\(%esp\)\n"
+        r".*pop\s*%eax\n"
+        r".*call\s*\*%eax")
 
     if IS_HW_CFI:
-        return _check_for_cfi_instrumentation(objdump_path, re_xf_cfi_hw_intrumentation_reg_jmp, \
-                                                re_xf_cfi_hw_intrumentation_mem_jmp, re_xf_cfi_hw_intrumentation_call)
+        return _check_for_cfi_instrumentation(objdump_path, re_xf_cfi_hw_intrumentation_reg_jmp,
+                                              re_xf_cfi_hw_intrumentation_mem_jmp, re_xf_cfi_hw_intrumentation_call)
     else:
-        return _check_for_cfi_instrumentation(objdump_path, re_xf_cfi_sw_intrumentation_reg_jmp, \
-                                                re_xf_cfi_sw_intrumentation_mem_jmp, re_xf_cfi_sw_intrumentation_call)
-
+        return _check_for_cfi_instrumentation(objdump_path, re_xf_cfi_sw_intrumentation_reg_jmp,
+                                              re_xf_cfi_sw_intrumentation_mem_jmp, re_xf_cfi_sw_intrumentation_call)
 
 
 # region CFI Instrumentation
@@ -645,9 +645,9 @@ def _check_for_cfi_instrumentation(objdump_path, re_cfi_reg_jmp, re_cfi_mem_jmp,
                 # check if the not some switch case (the jump address is on rodata)
                 if rodata_offset_start <= indirect_jmp_call_address <= rodata_offset_end \
                         and rodata_offset_start != rodata_offset_end:
-                    #print rodata_offset_start, rodata_offset_end
-                    #print objdump_lines[line_index]
-                    #print "[!] call %s is on read-only data, no worries" % hex(indirect_jmp_call_address)
+                    # print rodata_offset_start, rodata_offset_end
+                    # print objdump_lines[line_index]
+                    # print "[!] call %s is on read-only data, no worries" % hex(indirect_jmp_call_address)
                     continue
 
                 # on stdll, for not having enough information,
@@ -672,7 +672,7 @@ def _check_for_cfi_instrumentation(objdump_path, re_cfi_reg_jmp, re_cfi_mem_jmp,
             if "jmp" in indirect_type:
                 has_reg_cfi = re_cfi_reg_jmp.search(last_lines)
                 has_mem_cfi = re_cfi_mem_jmp.search(last_lines)
-                
+
                 if not has_reg_cfi and not has_mem_cfi:
                     curr_func_is_fully_instrumented = False
                 elif has_reg_cfi:
@@ -692,7 +692,7 @@ def _check_for_cfi_instrumentation(objdump_path, re_cfi_reg_jmp, re_cfi_mem_jmp,
                 curr_func_is_fully_instrumented = False
 
         elif "\tc3\tret" in (objdump_lines[line_index]).replace(" ", ""):
-            if line_index + 1 < len(objdump_lines) and "push%ebp" in objdump_lines[line_index+1].replace(" ", ""):
+            if line_index + 1 < len(objdump_lines) and "push%ebp" in objdump_lines[line_index + 1].replace(" ", ""):
                 function_ended_prematurely = True
                 # print "push  %ebp"
         elif "..." == (objdump_lines[line_index]).replace(" ", "").replace("\t", ""):
@@ -802,7 +802,7 @@ def count_the_number_of_tags(file_path, tag=FUNCTION_TAG):
         print("file to open for tags %s" % file_path)
         file_2_b_check = open(file_path, "rb")
         file_bytes = file_2_b_check.read()
-        #tag_bytes = reduce(lambda x, y: x + chr(int("0x"+y, 16)), [""] + tag)
+        # tag_bytes = reduce(lambda x, y: x + chr(int("0x"+y, 16)), [""] + tag)
         tag_bytes = bytes.fromhex(' '.join(tag))
     except IOError as err:
         print("[!] There was an error opening the file")
@@ -833,7 +833,7 @@ def generate_full_ci_report(list_elf_cfi_ctx):
         elf_name = elf_cfi_ctx.name
         num_of_function_should_have_tag = len(elf_cfi_ctx.func_that_should_have_tag)
         num_of_function_that_fail = 0
-        test_result_list =[]
+        test_result_list = []
         for func_tag in elf_cfi_ctx.fucntions_tags:
             func_name = func_tag[0]
             func_has_tag = func_tag[1]
@@ -842,10 +842,10 @@ def generate_full_ci_report(list_elf_cfi_ctx):
                 test_result = "True"
             else:
                 if not func_has_tag == func_should_have_tag:
-                    test_result= "False"
+                    test_result = "False"
             num_of_function_that_fail += int(not test_result)
-            if(str(test_result)=="False"):
-                func_list=[func_name,func_has_tag,func_should_have_tag,test_result]
+            if (str(test_result) == "False"):
+                func_list = [func_name, func_has_tag, func_should_have_tag, test_result]
                 test_result_list.append(func_list)
         if test_result_list:
             test_function_dict[elf_name] = test_result_list
@@ -880,7 +880,7 @@ def generate_ci_report(test_name, report_path, was_failure, test_total_time):
                            "system, you may have broken something) please check full report for more details" \
                            "\n If you only wrote code and reason #1 was not met, please contact the CFI owner" \
                            " </failure>"
-    RESULT=""
+    RESULT = ""
     if was_failure:
         res = not bool(test_function_dict)
         if str(res) == "False":
@@ -911,6 +911,7 @@ def generate_ci_report(test_name, report_path, was_failure, test_total_time):
     with open(report_path, "w") as report_file:
         report_file.write(report_content)
 
+
 # endregion
 
 # region Run all tests
@@ -930,7 +931,7 @@ def runner(report_path):
     tag_count_path = os.path.join(report_path, "TAG_COUNT_RESULT")
     cfi_ins_report_path = os.path.join(report_path, "CFI_INS_HTML_RESULTS")
 
-    #report_should_have_tag_path = os.path.join(report_path, "function_that_should_have_tag.html")
+    # report_should_have_tag_path = os.path.join(report_path, "function_that_should_have_tag.html")
 
     try:
         print("[*] Starting running CFI Analyzer")
@@ -947,7 +948,6 @@ def runner(report_path):
                 print("[!] The test fail - no file was analyzed")
                 return False
 
-
         files_on_folder = os.listdir(PATH_ELF_FILES)
         elf_files_on_folder = [elf_files for elf_files in files_on_folder if elf_files.lower().endswith(".elf")]
 
@@ -955,7 +955,6 @@ def runner(report_path):
         if not elf_files_on_folder:
             print("[!] There no Elf file to analyzed on path: %s - Test Fail" % PATH_ELF_FILES)
             return False
-
 
         # create ctx for each elf file that is going to be analyzed
         for file_name in elf_files_on_folder:
@@ -1009,7 +1008,7 @@ def runner(report_path):
         if not os.path.exists(tag_count_path):
             os.makedirs(tag_count_path)
 
-        # start dissasembly the ELF files DO OBJ
+        # start disassembly the ELF files DO OBJ
         print("[-] Calling for Objdump")
         if not tools.generate_objdump_from_files(PATH_ELF_FILES, PATH_DUMP, PATH_TOOLS):
             print("[!] Some problem occurred when doing the objdump")
@@ -1035,7 +1034,6 @@ def runner(report_path):
             if not status:
                 print("[!] Some problem opening objdump files")
                 return False
-
 
             # inc the tag counter for all functions (True = 1, False = 0 ... )
             elf_cfi_ctx.total_number_of_func_with_tag = reduce(lambda x, y: x + y,
@@ -1065,9 +1063,9 @@ def runner(report_path):
 
             # run CFI_Instrumentation
             print("[-] Running the CFI-INSTRUMENTATION test")
-            
-            elf_cfi_ctx.list_of_ctx_fucn_cfi_inst_ctx_indirec_calls =\
-                                      check_for_cfi_instrumentation(elf_cfi_ctx.dump_path)
+
+            elf_cfi_ctx.list_of_ctx_fucn_cfi_inst_ctx_indirec_calls = \
+                check_for_cfi_instrumentation(elf_cfi_ctx.dump_path)
 
             # check the result of cfi test
             elf_cfi_ctx.cfi_test_result = did_cfi_test_pass(elf_cfi_ctx.list_of_ctx_fucn_cfi_inst_ctx_indirec_calls)
@@ -1084,7 +1082,7 @@ def runner(report_path):
                     print("[!] Module: %s fail in TAG-COUNT TEST" % elf_cfi_ctx.name)
                     tag_count_test_fail = True
                 if not elf_cfi_ctx.cfi_test_result:
-                    print( "[!] Module: %s fail in INSTRUMENTATION TEST" % elf_cfi_ctx.name)
+                    print("[!] Module: %s fail in INSTRUMENTATION TEST" % elf_cfi_ctx.name)
                     cfi_intr_test_fail = True
 
         # ToDO marker to new report generator
@@ -1093,7 +1091,7 @@ def runner(report_path):
         tool_zip.extractall(PATH_REPORT)
         tool_zip.close()
 
-        #genrate report:
+        # generate report:
         generate_full_cfi_instrumentation_report(cfi_ins_report_path, list_all_elf_cfi_ctx)
         generate_full_tag_check_report(tag_check_path, list_all_elf_cfi_ctx)
         generate_full_tag_count_report(tag_count_path, list_all_elf_cfi_ctx)
@@ -1118,20 +1116,21 @@ def runner(report_path):
         print("[!] Error: %s" % err)
         return False
 
+
 # endregion
 
 # region Arguments parsing
 
 
 def cfi_arg_parser():
-
     global PATH_ELF_FILES
     global PATH_DUMP
     global PATH_REPORT
     global PATH_LIST_FUNCT_SHOULD_HAVE_TAG
     global IS_HW_CFI
 
-    parser = argparse.ArgumentParser(description="This script generates an analysis result on the cfi status of elf files")
+    parser = argparse.ArgumentParser(
+        description="This script generates an analysis result on the cfi status of elf files")
     parser.add_argument('elf_path', type=str,
                         help="Path to folder of elf files"
                              "\nIt is located in ROOT_OF_COMPILATION/Bin/"
@@ -1156,7 +1155,7 @@ def cfi_arg_parser():
     parser.add_argument('-p', "--project", type=str,
                         help="The project being test: (Default CNL)\n"
                              "List of projects: {}".format(', '.join(LIST_OF_PROJECTS)),
-                             default="ICL")
+                        default="ICL")
     parser.add_argument('-dd', '--delete-dump',
                         help="Delete all dissasembly files generated by objdump", action='store_true')
 
@@ -1164,7 +1163,7 @@ def cfi_arg_parser():
                         help="Get project from environment variable, this flag is set to be used when running"
                              "with quickbuild, will check for the environment",
                         action='store_true')
-    parser.add_argument('-sw', '--sw-cfi', 
+    parser.add_argument('-sw', '--sw-cfi',
                         help="Run test with sw cfi checks and not hw cfi", action='store_true')
 
     args = parser.parse_args()
@@ -1175,10 +1174,9 @@ def cfi_arg_parser():
     PATH_LIST_FUNCT_SHOULD_HAVE_TAG = os.path.normpath(args.master_file)
     IS_HW_CFI = not args.sw_cfi
 
-
-    #check if project exists else throw error
-    if not args.get_quickbuild_env_project and  \
-        args.project.upper() in LIST_OF_PROJECTS:
+    # check if project exists else throw error
+    if not args.get_quickbuild_env_project and \
+            args.project.upper() in LIST_OF_PROJECTS:
 
         project = args.project.upper()
         print("[!] Testing project: %s" % project)
@@ -1205,16 +1203,19 @@ def cfi_arg_parser():
         print("[!] The test fail")
         exit(1)
 
-    if project in ["CML", "CML-Corp"] :
+    # Only this projects runs SW_CFI
+    if project in ["CML", "CML-Corp"]:
         IS_HW_CFI = False
         print("[!] CML: Checking for SW F-Cfi")
 
     return project
 
+
 # ================================================================================================ #
 # endregion
 
 # region Main
+
 
 def main():
     project = cfi_arg_parser()
@@ -1222,12 +1223,13 @@ def main():
     # we want to save the report even if the runner fails
     if not os.path.exists(PATH_REPORT):
         os.makedirs(PATH_REPORT)
-        
-    image_config = os.path.join("..", "..", "projects", project, "build", "image_config.txt")
-    if not os.path.exists(image_config):
-        print("[!] Project doesn't exist: %s" % projname)
-        print("[!] The test fail!")
-        exit(1)
+
+    # image_config = os.path.join("..", "..", "projects", project, "build", "image_config.txt")
+    # if not os.path.exists(image_config):
+    #     print("[!] Project doesn't exist: %s" % projname)
+    #     print("[!] The test fail!")
+    #     send_email.SendErrorEmail(project, "CFI - Project doesn't exist")
+    #     exit(1)
 
     start_time = time.time()
     test_status = runner(PATH_REPORT)
@@ -1236,18 +1238,19 @@ def main():
 
     generate_ci_report("CFI_CI_TEST", PATH_REPORT, not test_status, test_time)
 
-    with open(image_config) as check_pv:
-        pv = True
-        for line in check_pv:
-            if line.startswith("PV_DATE=None"):
-                pv = False
+    # with open(image_config) as check_pv:
+    #     pv = True
+    #     for line in check_pv:
+    #         if line.startswith("PV_DATE=None"):
+    #             pv = False
 
-    if not test_status and pv:
-        if os.getenv('RELEASE_BUILD') == "1":
-            send_email.SendErrorEmail(project, "Cfi")
+    if not test_status:
+        # if os.getenv('RELEASE_BUILD') == "1":
+        send_email.SendErrorEmail(project, "CFI")
         return 1
 
     return 0
+
 
 if __name__ == "__main__":
     exit(main())

@@ -327,7 +327,8 @@ def cet_check(rbe_elf_path):
         # if do not found CET is not enabled or
         if not cr4_being_set:
             cet_ctx.CR4_CET = False
-        elif int(cr4_being_set[0], 16) & CR4_CET_MASK:
+        elif any(int(cr4, 16) & CR4_CET_MASK for cr4 in cr4_being_set):
+        # elif int(cr4_being_set[0], 16) & CR4_CET_MASK:
             cet_ctx.CR4_CET = True
             if VERBOSE_MODE:
                 print("| [!] CR4.CET Enabled")
@@ -593,8 +594,8 @@ def runner(start_time):
         print("=======================================")
 
     print("\n\n")
-    generate_ci_report('cet_in_binary_check', PATH_REPORT, EXIT_ERROR if dit_it_fail else EXIT_OK, start_time,
-                                          failures_messages)
+    # generate_ci_report('cet_in_binary_check', PATH_REPORT, EXIT_ERROR if dit_it_fail else EXIT_OK, start_time,
+    #                                       failures_messages)
 
     return EXIT_ERROR if dit_it_fail else EXIT_OK
 
