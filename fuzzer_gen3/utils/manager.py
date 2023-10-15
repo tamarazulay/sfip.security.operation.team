@@ -6,7 +6,7 @@ from .simics_handler import SimicsHandler
 
 
 class Manager(object):
-    def __init__(self, is_test_full_boot ,hostname = "localhost", port = "1235"):
+    def __init__(self, is_test_full_boot, hostname="localhost", port="1235"):
         self.gdb_handler = GdbHandler()
         self.simics_handler = SimicsHandler()
         self.is_test_full_boot = False
@@ -17,7 +17,6 @@ class Manager(object):
         self.port = port
         curr_dir = os.path.dirname(os.path.realpath(__file__))
         self.simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs") #todo:check if this is correct path
-        print(f'WOW !!!! self.simics_logs_path=  {self.simics_logs_path}')
 
 
     def create_gdb_fuzzer_env(self):
@@ -67,27 +66,4 @@ class Manager(object):
         
         except Exception as err:
             self.simics_handler.quit_simics()
-            add_exception_message(f'Exception!!! - Can not close_gdb_and_simics -- {err}')    
-
-            
-    # def recovery(self):
-    #     try:
-    #         time.sleep(5)
-    #         flowsToFuzz.clear()
-    #         ult_test_list.clear()
-    #         self.close_gdb_and_simics()
-    #         global ignore_signal
-    #         ignore_signal = True
-    #         self.simics_handler = SimicsHandler.SimicsHandler()
-    #         self.gdb_handler = GdbHandler()
-    #         self.monitor = Monitor.Monitor() 
-    #         self.create_fuzzer_env()
-    #         if (self.is_test_full_boot):
-    #             print('**************start_fuzzing_full_flow -> recovery')
-    #             self.start_fuzzing_full_flow()
-    #         else:
-    #             print('**************start_fuzzing -> recovery')
-    #             self.start_fuzzing()
-                    
-    #     except Exception as err:
-    #         add_exception_message(f'Exception!!! - Can not recovery the fuzzer')
+            add_exception_message(f'Exception!!! - Can not close_gdb_and_simics -- {err}')

@@ -1,12 +1,15 @@
 from abc import ABC, abstractmethod
-from utils.peach_setup import *
 import os
 import inspect
 import sys
+import datetime
+
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-fuzzer_dir =  os.path.join(curr_dir, "..","..","fuzzer_gen3")
+fuzzer_dir =  os.path.join(curr_dir, "..", "..", "fuzzer_gen3")
 sys.path.append(fuzzer_dir)
-simics_logs_path = os.path.join(curr_dir, "..","..","..",  "simics_logs")
+simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")
+
+from utils.peach_setup import *
 from utils.data_generator import *
 from utils.simics_handler import *
 from utils.black_box_utils import *
@@ -14,141 +17,164 @@ from utils.monitor import *
 from utils.utility import *
 from utils.simics_handler import SimicsHandler
 
-class Test(ABC):
+class AbstractTestClass(ABC):
     def __init__(self, data):
         self.non_excpeted_prints = ["bbb", "FW exception!!!"]
         self.data_from_test = data
-        self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
-        if (not os.path.exists(self.ese_log)):
-            self.ese_log = os.path.join(simics_logs_path ,"mtl.ese.qemu.log")  
         self.simics_handler = SimicsHandler()
-        self.delay =2
+        self.delay = 2
         self.smart_fuzzer_setup = None
         self.soc = None
         self.cli = None
         self.rc = None
-       
-    #preparation for the test
+
+        self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
+        if not os.path.exists(self.ese_log):
+            self.ese_log = os.path.join(simics_logs_path ,"mtl.ese.qemu.log")
+        
+        self.data_generator = DataGenerator()
+        self.black_box_utils = BlackBoxUtils(self.data_generator)
+
+
     @abstractmethod
     def pre_test(self):
-        print("tama is in******************------------------------------")
-        if (self.data_from_test.host_data.is_smart is True):
+        # preparation for the test
+        add_info_message('[TestABC] Starting pre test...')
+        if self.data_from_test.host_data.is_smart:
             try:
                 self.smart_fuzzer_setup = PeachSmartFuzzer()
-                ip = self.data.host_data.ip  # get Host ip 
-                xml_path = self.data.host_data.xml_path
-                data_model = self.data.host_data.data_model
-                crack_bin = self.data.host_data.crack_path
-                port = 8080               # the same port as used by the server
-                username1 = self.data.host_data.host_name 
-                password1 = self.data.host_data.host_password  
-                seed = self.data.host_data.seed  
-                iter_number = self.data.host_data.iter_number  
 
-                print("!@111111111111111",username1,password1)
-                self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip , username=username1, password=password1, data_model=data_model, seed=seed, iter=iter_number)
-                if self.cli is None: 
-                    print('error connecting')
-                    exit(1)
-                #self.smart_fuzzer_setup.run_exe(self.cli, data_model=data_model, ip=ip , seed= seed, iteration_number= iter_number)
+                ip = self.data.host_data.ip  # get Host ip
+                username = self.data.host_data.host_name
+                password = self.data.host_data.host_password
+                data_model = self.data.host_data.data_model
+                seed = self.data.host_data.seed
                 
+
+                iter_number = self.data.host_data.iter_number
+                print('!'* 50)
+                print(f'pre_test: {seed}')
+                print('!'* 50)
+                port = 8080     # the same port as used by the server
+
+                xml_path = self.data.host_data.xml_path
+                crack_bin = self.data.host_data.crack_path
+                
+                self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip,
+                                                                           username=username,
+                                                                           password=password,
+                                                                           data_model=data_model,
+                                                                           seed=seed,
+                                                                           iter=iter_number)
+
+                if self.cli is None:
+                    add_error_message('[TestABC] Error running service')
+                    raise_exit_code()
+
                 self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
-                print('connect_to_server done')
-                xml_data =  self.smart_fuzzer_setup.send_smart_fuzzer_xml_file(xml_path)
-             
-            
-                self.smart_fuzzer_setup.send_init_smart_fuzzer(xml_data,  self.soc)
+                
+                xml_data = self.smart_fuzzer_setup.create_msg_fuzzer_xml_file(xml_path)
+                self.smart_fuzzer_setup.send_to_server(self.soc, xml_data)
+
                 self.smart_fuzzer_setup.xml_path = xml_path
                 self.smart_fuzzer_setup.xml_sent = True
                 self.smart_fuzzer_setup.bin_path = crack_bin
                 time.sleep(1)
 
-                if self.data_from_test.host_data.strategy is not None:
-                    self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.data_from_test.host_data.strategy, self.soc)
-               
+                if self.data_from_test.host_data.strategy:
+                    self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
+
             except Exception as e:
-                print("[pre_test] Exception:", e)
-                exit(1)
-            
-        else:
-            print("isnot smart")
-        print (f'****{fuzzer_dir}****')
+                add_exception_message(f"[TestABC] Exception in pre_test\n{e}")
+                raise_exit_code()
+
         _path = os.path.join(simics_logs_path, "simics.log")
         if os.path.isfile(_path):
             os.remove(_path)
-        file = open(_path,'w')
-        file.write(f'simics_log')
-        file.close()
+
+        with open(_path, 'w') as file:
+            file.write('simics_log')
 
         self.simics_handler.open_simics("run_ideal_standalone.simics")
         time.sleep(2)
-        self.simics_handler.continue_simics()
-        self.simics_handler.write_message_to_simics("bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60")
-        time.sleep(2) # waiting to idle  
-        pass
 
-    #execute the primary test
+        self.simics_handler.continue_simics()
+
+        cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"
+        self.simics_handler.write_message_to_simics(cmd, delay=2)
+        add_info_message('[TestABC] Pre Test Completed\n')
+
     @abstractmethod
     def execute_test(self):
         pass
 
-    #gather data from logs and closure of the test
+    # gather data from logs and closure of the test
     @abstractmethod
     def post_test(self):
-        if(self.data_from_test.host_data.is_smart is True):
+        add_info_message('[TestABC] Starting post test...')
+
+        self.simics_handler.quit_simics()
+
+        if self.data_from_test.host_data.is_smart:
             self.smart_fuzzer_setup.clean_process(self.cli, self.rc)
             if self.soc:
                 self.soc.close()
-            print("is smart!")
-        pass
 
-    #fuzzer - while loop pre, post and execute function
+        add_info_message('[TestABC] Post Test Completed')
+
+    # fuzzer - while loop pre, post and execute function
     @abstractmethod
     def run_test(self):
         pass
 
     def save_flow(self):
-        fuzzer_log_dir =  os.path.join(fuzzer_dir, "fuzzer_logs")
-        fuzz_log = f'random seed {self.data_generator.seed} \n'
-        if(self.data_from_test["data"]!= ""):
-            args_and_values =""
-            prev_fuzzed = self.data_from_test.get("data")
-            if(prev_fuzzed !="" ):
-                for arg in prev_fuzzed[0].args:
-                    args_and_values += ', '.join([' ' + str(arg.name) +'='+ str(arg.value_data_list)])
-            fuzz_log += f'{args_and_values} +\n  '
-        if not os.path.exists(f"{fuzzer_log_dir}"):
-            os.mkdir(f"{fuzzer_log_dir}")
-        
-        now = datetime.now()
-        date_path = now.strftime("%d_%m_%Y_%H_%M_%S")
-        crash_folder_path = os.path.join(f"{fuzzer_log_dir}", date_path)
-        os.mkdir(crash_folder_path)
+        try:
+            fuzzer_log_dir =  os.path.join(fuzzer_dir, "fuzzer_logs")
 
-        dt_string = now.strftime("crash_%d_%m_%Y_%H_%M_%S.log")
-        crash_path = os.path.join(crash_folder_path, dt_string)
-        with open(crash_path, 'x') as crash_file:
-            crash_file.write(fuzz_log)
-            
-            with open(self.ese_log, "r") as ese_log:
-                crash_file.write(ese_log.read())
-        
-        fuzzer_log = os.path.join(crash_folder_path, "fuzzer.log")
-        with open(fuzzer_log, 'a'):
-            shutil.copyfile('fuzzer.log', fuzzer_log)
-        
-        if (self.data_from_test.get("feature") == "manifest"):
-            corrupted_path = os.path.join(crash_folder_path, f"corrupted.bin")
-            with open(corrupted_path, 'wb+'):
-                shutil.copy("corrupted.bin", corrupted_path)
-        return crash_folder_path
+            fuzz_log = f'random seed {self.data_generator.seed}\n'
+            prev_fuzzed = self.data_from_test.get("data", "")
+            if prev_fuzzed != "":
+                fuzz_log += '\n'.join([f'{str(arg.name)}={str(arg.value_data_list)}' for arg in prev_fuzzed[0].args])
+            fuzz_log += f"\n\n{'=' * 25}\n\n"
+
+            if not os.path.exists(fuzzer_log_dir):
+                os.mkdir(fuzzer_log_dir)
+
+            now = datetime.now()
+            date_path = now.strftime("%d_%m_%Y_%H_%M_%S")
+            crash_folder_path = os.path.join(fuzzer_log_dir, date_path)
+            os.mkdir(crash_folder_path)
+
+            dt_string = now.strftime("crash_%d_%m_%Y_%H_%M_%S.log")
+            crash_path = os.path.join(crash_folder_path, dt_string)
+            with open(crash_path, 'x') as crash_file:
+                crash_file.write(fuzz_log)
+
+                with open(self.ese_log, "r") as ese_log:
+                    crash_file.write(ese_log.read())
+
+            fuzzer_log = os.path.join(crash_folder_path, "fuzzer.log")
+            with open(fuzzer_log, 'a'):
+                shutil.copyfile('fuzzer.log', fuzzer_log)
+
+            if self.data_from_test.get("feature", "") == "manifest":
+                corrupted_path = os.path.join(crash_folder_path, "corrupted.bin")
+                with open(corrupted_path, 'wb+'):
+                    shutil.copy("corrupted.bin", corrupted_path)
+
+            return crash_folder_path
+
+        except Exception as exc:
+            add_exception_message(f'Exception in save_flow\n{exc}')
 
     def flow_in_crash(self, data_from_test):
-        add_info_message('flow in crash')
+        add_info_message('[TestABC] Starting Flow In Crash...')
+
         self.data_from_test = data_from_test
         crash_folder_path = self.save_flow()
-        send_mail_in_exception(self, crash_folder_path)
-        #self.run_test()
+        send_mail_in_exception(crash_folder_path)
+
+        add_info_message('[TestABC] Flow In Crash Completed')
+
     def rerun(self):
         self.run_test()
-

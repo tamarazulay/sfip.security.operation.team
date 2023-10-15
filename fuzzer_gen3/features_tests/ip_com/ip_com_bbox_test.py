@@ -13,7 +13,7 @@ from utils.simics_handler import *
 from utils.black_box_utils import *
 from ..test_abc import *
 
-class IpComBboxTest(Test):
+class IpComBboxTest(AbstractTestClass):
     # IP COM MESSAGE FORMAT [<SEC SESSION ID #1>, <#2>, <RESERVED>, <GROUP>, <CMD-ID/IS-RSP>, <STATUS>, <DATA LEN #1>, <DATA LEN #2> <DATA... optional>]
     # IP COM MESSAGE FORMAT [       <#0>,         <#1>,    <#2>,     <#3>,        <#4>,         <#5>,       <#6>,           <#7>]
     """
@@ -59,9 +59,7 @@ class IpComBboxTest(Test):
 
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.black_box_utils = Black_box_utils()
-        self.data_generator = Data_generator()
-        self.monitor = Monitor(ese_env="standalone", non_expected_prints = self.non_excpeted_prints)
+        self.monitor = Monitor(ese_env="standalone", non_expected_prints=self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
         self.data = data
 
@@ -71,42 +69,38 @@ class IpComBboxTest(Test):
     def pre_test(self):
         try:
             super().pre_test()
-            if self.soc is not None and self.data_from_test.host_data.is_smart is True:
-                bin_data = self.smart_fuzzer_setup.send_smart_fuzzer_crack_bin_file(self.smart_fuzzer_setup.bin_path)
-                self.smart_fuzzer_setup.send_init_smart_fuzzer_crack(bin_data, self.soc)
+
+            if self.soc and self.data_from_test.host_data.is_smart:
+                bin_data = self.smart_fuzzer_setup.create_msg_fuzzer_crack_bin_file(self.smart_fuzzer_setup.bin_path)
+                self.smart_fuzzer_setup.send_to_server(self.soc, bin_data)
         except Exception as err:
-            print(err)
+            add_exception_message(f'[ip_com_bbox_test] Exception in pre_test\n{err}')
 
     def execute_test(self):
-        try:
-            print(f'run test of {__file__}')
-            
-            while(True): 
+        add_info_message('[ip_com_bbox_test] Starting execute test...')
+        try:            
+            while True: 
                 # choose a random ip_com command from a set of commands and values
                 i = self.data_generator.rng.randint(0, len(self.ip_com_short_messages_to_fuzz)-1)
                 orig_msg_to_fuzz = list(self.ip_com_short_messages_to_fuzz.values())[i]
 
                 # fuzz the buffer
-                fuzzed_message = self.data_generator.get_next_test_data(bytes(orig_msg_to_fuzz), DataGenMethod.default, self.soc)
-                # fuzzed_message = self.data_generator.bit_flipping(bytes(orig_msg_to_fuzz))
+                fuzzed_message = self.data_generator.get_next_test_data(bytes(orig_msg_to_fuzz),
+                                                                        DataGenMethod.default, self.soc, self.smart_fuzzer_setup)
 
                 # send the buffer
                 self.black_box_utils.trigger_write_ipc_msg(fuzzed_message, delay=1)
 
                 # check for crash...
-                if(self.monitor.is_crashed()):
+                if self.monitor.is_crashed():
                     self.flow_in_crash(self.data_from_test)
-                    self.simics_handler.quit_simics()
-                    break
+                    add_info_message('[ip_com_bbox_test] Exiting execute test')
+                    return
 
         except Exception as err:
-            add_error_message(err)
-        
-        self.post_test()
+            add_exception_message(f'[ip_com_bbox_test] Exception in execute_test\n{err}')
         
     def run_test(self):
         self.pre_test()
         self.execute_test()
         self.post_test()
-        
-

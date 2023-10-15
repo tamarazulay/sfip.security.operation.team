@@ -20,7 +20,7 @@ import gdb
 FW_TESTER_HANDLER_FUNCTION = "tester_ev_hdlr_sys_init"
 
 
-class TestGdb(Test):
+class TestGdb(AbstractTestClass):
     def __init__(self, data, flow_to_fuzz, is_full_flow, current_flow_to_fuzz) -> None:
         self.is_the_first_boot = False
         self.is_full_flow = is_full_flow
@@ -28,7 +28,7 @@ class TestGdb(Test):
         self.prev_fuzzed = []
         self.current_feature = ""   #current feature to fuzz i.e. img_layout
         self.current_flow_to_fuzz = current_flow_to_fuzz
-        self.data_generator = Data_generator()
+        self.data_generator = DataGenerator()
         #self.simics_handler = SimicsHandler() decleare in abc
         self.gdb_handler = GdbHandler()
         self.non_excpeted_prints = ["bbb", "FW exception!!!"]
@@ -37,11 +37,8 @@ class TestGdb(Test):
         self.monitor = Monitor(ese_env="standalone", non_expected_prints = self.non_excpeted_prints)
         self.is_last_arg_hit = False
         self.backup_flowToFuzz_list = copy.deepcopy(flow_to_fuzz)
-        #verify flow to fuzz has values in case is_full_flow is false we are in ULT TESTS flows
-        #else we are in Full flow and we can fuzz from first boot
-        for x in flow_to_fuzz:
-            print(x.flow_name)
-        print(f'--------{self.is_full_flow }-------------------')
+        # verify flow to fuzz has values in case is_full_flow is false we are in ULT TESTS flows
+        # else we are in Full flow and we can fuzz from first boot
         if len(flow_to_fuzz):
             self.flowToFuzz_list = copy.deepcopy(flow_to_fuzz)
             self.current_feature = self.flowToFuzz_list[0].feature
@@ -57,10 +54,8 @@ class TestGdb(Test):
 
         #simics logs
         curr_dir = os.path.dirname(os.path.realpath(__file__))
-        self.simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs") #todo:check if this is correct path
+        self.simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs")
         self.elf_file_path = os.path.join(curr_dir, "..", "..", "build", "efw.elf")
-        print(f'WOW !!!! self.simics_logs_path=  {self.simics_logs_path}')
-
 
     def create_gdb_fuzzer_env(self):
         add_info_message(f'in create_gdb_fuzzer_env')
@@ -75,14 +70,14 @@ class TestGdb(Test):
         script = "run_mtl_m.simics" if self.is_full_flow else "run_ideal_standalone.simics"
         self.simics_handler.open_simics(script)
 
-        if(self.is_full_flow):
+        if self.is_full_flow:
             command = "\nnew-gdb-remote cpu =\"mtl.ese.processor0.core[0][0]\" port = 1235 architecture = x86 \n".encode()
             time.sleep(140)
-        else: 
+        else:
             time.sleep(1)
             print(f'SAPIR !@# ')
             command = "\nnew-gdb-remote cpu =\"esesbx.ese.processor0.core[0][0]\" port = 1235 architecture = x86 \n".encode()
-            
+
         os.write(self.simics_handler.pty, command)
         time.sleep(1)
     
@@ -90,7 +85,7 @@ class TestGdb(Test):
     
     def close_gdb_and_simics(self):
         try:
-            add_info_message(f'close gdb and simics - full flow: {self.is_full_flow}')
+            add_info_message('[TestGDB] Closing gdb and simics...')
             if not self.is_full_flow:
                 add_info_message("close gdb and simics")
                 time.sleep(4)
@@ -175,7 +170,7 @@ class TestGdb(Test):
                 
                 self.current_flow_to_fuzz = f"{self.flowToFuzz_list[0].flow_name}"
                 add_info_message(f'\n\n the current flow to fuzz is {self.current_flow_to_fuzz}')
-                self.gdb_handler.gdb_continue()
+                self.gdb_handler.gdb_execute('c') # gdb continue
                 add_info_message(f'\n\n after gdb continue')
                 if( self.is_interrupted ==True):
                     return
@@ -358,7 +353,7 @@ class TestGdb(Test):
                         
                     if (len(self.ult_test_list) == 0):        #if not ult test (so its full flow)
                         
-                        arg = Random.rng.choice(self.flowToFuzz_list[0].args)   #IDAN TRY !!!!!! self.rng.choice(self.flowToFuzz_list[0].args)
+                        arg = MyRandom.rng.choice(self.flowToFuzz_list[0].args)   #IDAN TRY !!!!!! self.rng.choice(self.flowToFuzz_list[0].args)
                         add_info_message(arg)
                         self.fuzz_argument_in_function(arg)
                         add_info_message("????????????DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD")
@@ -391,7 +386,7 @@ class TestGdb(Test):
         add_info_message(f'in fuzz_argument_in_function old value is {arg.old_value}')
 
         for idx in range(len(arg.value_data_list)):
-            if((bool(Random.rng.getrandbits(1)) == True )or len(arg.value_data_list)==1 ):
+            if((bool(MyRandom.rng.getrandbits(1)) == True )or len(arg.value_data_list)==1 ):
                 if( type(arg.value_data_list[idx]["value"]) is list):
                     val = arg.value_data_list[idx]["value"]
                 elif(arg.value_data_list[idx]["size"] == 4):
@@ -423,7 +418,7 @@ class TestGdb(Test):
         #copy the old fuzzed data for logging in case of exception
         self.prev_fuzzed.clear()
         function_data = FlowToFuzz(self.flowToFuzz_list[0].flow_name)
-        function_data.storeArgs(self.flowToFuzz_list[0].args)
+        function_data.store_args(self.flowToFuzz_list[0].args)
         self.prev_fuzzed.append(function_data)
         add_info_message('--------????----------')       
         add_info_message(f'{str(self.prev_fuzzed)}')             
