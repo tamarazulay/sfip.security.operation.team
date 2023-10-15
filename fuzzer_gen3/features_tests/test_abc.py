@@ -52,9 +52,6 @@ class AbstractTestClass(ABC):
                 
 
                 iter_number = self.data.host_data.iter_number
-                print('!'* 50)
-                print(f'pre_test: {seed}')
-                print('!'* 50)
                 port = 8080     # the same port as used by the server
 
                 xml_path = self.data.host_data.xml_path

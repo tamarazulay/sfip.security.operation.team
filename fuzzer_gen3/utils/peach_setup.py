@@ -73,7 +73,6 @@ class PeachSmartFuzzer:
         add_info_message('[run_exe] Running EseFuzzer.exe...')
 
         args = ' '.join([data_model, ip, seed, iteration_number])
-        print('aaa')
         stdout, stderr, rc = c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
                                            asynchronous=True,
                                            working_dir="C://Peach_ESE_fuzzer",
