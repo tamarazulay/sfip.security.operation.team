@@ -15,7 +15,6 @@ class DataGenerator(object):
         rnd = MyRandom()
         self.seed = rnd.seed
         self.rng = rnd.rng
-        add_info_message(f'[DataGenerator] the seed is {rnd.seed}')
 
     def bit_flipping(self, data):
         try:

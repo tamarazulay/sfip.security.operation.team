@@ -204,10 +204,12 @@ def parse_config(config_file_path: str):
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
         
-        host_data.seed = str(data.get('seed'))
+        host_data.seed = data.get('seed')
         if host_data.seed is None:
             log.add_info_message('[ConfigParser] Seed not provided, Seed will be randomly selected')
             host_data.seed = str(random.randint(0, (2**31)-1))
+        else:
+            host_data.seed = str(host_data.seed)
 
         host_data.iter_number = str(data.get('iter_number', 0))
 
