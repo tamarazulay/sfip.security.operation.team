@@ -4,8 +4,6 @@ import inspect
 import time
 import os
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-print(f'the cirr dir is {curr_dir}')
-#print("In module products sys.path[0], __package__ ==", sys.path[0], __package__)
 sys.path.insert(0, curr_dir)
 from utils.data_generator import *
 from utils.log_wrapper import *
