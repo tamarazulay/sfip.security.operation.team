@@ -9,19 +9,16 @@ from utils.simics_handler import *
 from utils.black_box_utils import *
 from ..test_abc import *
 
-class ManifestFwuFullFlowTest(Test):
+class ManifestFwuFullFlowTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.black_box_utils = Black_box_utils()
-        self.data_generator = Data_generator()
-        
-        print (f'in ManifestFwuFullFlowTest')
         self.expected_print =["failed to read/validate patch manifest.Aborting"]
-        self.monitor = Monitor(ese_env="mtl", non_expected_prints = self.non_excpeted_prints, expected_print=self.expected_print)
+        self.monitor = Monitor(ese_env="mtl",
+                               non_expected_prints=self.non_excpeted_prints,
+                               expected_print=self.expected_print)
         self.ese_log_path = self.monitor.ese_log
-    
+
     def post_test(self):
-        print (f'in post test - test.py'), 
         super().post_test()
 
     def pre_test(self):
@@ -36,20 +33,20 @@ class ManifestFwuFullFlowTest(Test):
             
         except Exception as err:
             print(err)
+    
+    # TODO what is this test?
     def execute_test(self):
+        add_info_message('[manifest_fwu_full_flow_test] Starting execute test...')
         try:
-            print(f'run test of {__file__}')
+            while True:
+                with open("../build/SPI_image_backup.bin", "wb+") as f:
+                    shutil.copy( "../build/SPI_image.bin", "../build/SPI_image_backup.bin",)
 
-            i=0
-            while(i!=5):
-                i+=1
-                f = open("../build/SPI_image_backup.bin", "wb+")
-                shutil.copy( "../build/SPI_image.bin", "../build/SPI_image_backup.bin",)
-                f.close()
                 time.sleep(2)
+                
                 # ese manifest - offset 549,196  size  2060
                 manifests = [{"name":"punit", "offset": 5255548, "data_size":1292}, {"name":"dmu", "offset":4600140, "data_size":1292}]
-                manifest = Random.rng.choice(manifests)
+                manifest = self.data_generator.rng.choice(manifests)
                 add_info_message(manifest)
                 add_info_message(manifest.get("data_size"))
                 add_info_message(manifest.get("offset"))
@@ -62,8 +59,7 @@ class ManifestFwuFullFlowTest(Test):
 
                 self.simics_handler.open_simics("run_mtl_m.simics")
                 time.sleep(80)
-                self.simics_handler.write_message_to_simics("c")
-                time.sleep(90)
+                self.simics_handler.write_message_to_simics("c", delay=90)
                 
                 shutil.copy( "../build/SPI_image_backup.bin", "../build/SPI_image.bin",)
                 time.sleep(2)
