@@ -1,66 +1,79 @@
 from .log_wrapper import *
-from .utility import Random
-import sys
+from .utility import MyRandom
 from utils.peach_setup import *
 
 #this file wil generate and send data to the fuzzer
 class DataGenMethod(Enum): 
-    """the method how new test data is being generated"""
+    """The method how new test data is being generated"""
     default=0
     bit_flipping=1
     peach=2
 
-class Data_generator(object):
+
+class DataGenerator(object):
     def __init__(self) -> None:
-        rnd = Random()
+        rnd = MyRandom()
         self.seed = rnd.seed
         self.rng = rnd.rng
-        print(f'the seed is ',rnd.seed)
+        add_info_message(f'[DataGenerator] the seed is {rnd.seed}')
 
     def bit_flipping(self, data):
         try:
-            add_info_message(f'before: bit_flipping data is : {data} -- {type(data)}')
-            l= len(data)
-            n= int(l*7/100) # 7% of the bytes to be modified
-            add_info_message(f' n changes - {n}')
-            if(l<10): n=1
-            for i in range(0,n): #
-                r= self.rng.randint(0,l-1)
-                value =(self.rng.randint(0,255)).to_bytes(1,'big')
-                add_info_message(f' the location is {r}, {value}')
-                data= data[0:r] + value + data[r+1:]
-                
+            add_info_message(f'[DataGenerator] before bit_flipping data is: {data} -- {type(data)}')
+            l = len(data)
+            
+            if l < 10:
+                n = 1
+            else:
+                n = int(l * 0.07) # 7% of the bytes to be modified
+
+            for _ in range(0,n):
+                r = self.rng.randint(0, l-1)
+                value = (self.rng.randint(0,255)).to_bytes(1,'big')
+                data = data[0:r] + value + data[r+1:]
             return data
+
         except Exception as err:
-            add_exception_message(f'Exception!!! -  bit fliping failed {err}')
+            add_exception_message(f'[DataGenerator] There has been an error in \
+                                    bit_flipping function\n{err}')
 
-    def send_receive_smart_data(self,soc, size =1024,lines=1):
-        smart_fuzzer_setup = PeachSmartFuzzer()    
-        get_test_case_data = smart_fuzzer_setup.send_smart_fuzzer_get_test_case()
-        print(get_test_case_data)
-        print("***going to send the get test case data! :)")
-        i =0
-        data = self.send_received_data(soc, get_test_case_data)
+    def send_receive_smart_data(self, soc, smart_fuzzer=None):
+        if not smart_fuzzer:
+            smart_fuzzer = PeachSmartFuzzer()
+
+        get_test_case_msg = smart_fuzzer.create_msg_fuzzer_get_test_case()
+
+        add_info_message("[DataGenerator] About to send get_test_case to server")
+        data = self.send_and_receive_from_server(soc, get_test_case_msg)
         time.sleep(1)
-        add_info_message("Complete to send get test to peach env")
+        
+        add_info_message("[DataGenerator] Received test case from server")
         return data
-    def send_received_data(self, soc, data):
-        soc.sendall(data)
-        rec_data2 = soc.recv(4)
-        print(f'THe data from c# is{rec_data2}\n the size is {int.from_bytes(rec_data2,"little")}')
-        data_to_read = int.from_bytes(rec_data2,"little")
-        time.sleep(1)
-        rec_data = soc.recv(data_to_read)
-        while(len(rec_data)!=data_to_read):
-            data =  soc.recv(data_to_read)
-            rec_data = rec_data + data
-            print(f'the new size is {len(rec_data)}')
 
-        print('received', repr(rec_data))
+    def send_and_receive_from_server(self, soc, data):
+        add_info_message('[DataGenerator] Sending to server...')
+        soc.sendall(data)
+
+        add_info_message('[DataGenerator] Receiving from server...')
+        data_to_read_size = soc.recv(4)
+
+        data_to_read_size = int.from_bytes(data_to_read_size,"little")
+        add_info_message(f'[DataGenerator] The data size to receive: {data_to_read_size}')
+
+        time.sleep(1)
+
+        rec_data = soc.recv(data_to_read_size)
+        rec_data_size = len(rec_data)
+        while rec_data_size != data_to_read_size:
+            data = soc.recv(data_to_read_size)
+            rec_data += data
+            rec_data_size += len(data)
+
+        add_info_message('[DataGenerator] Done receiving from server')
+        add_debug_message(f'[DataGenerator] Data received: {repr(rec_data)}')
         return rec_data
-    
-    
-    def get_next_test_data(self, orig_data, test_gen_method=DataGenMethod.default, soc=None):
+
+    def get_next_test_data(self, orig_data, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):
         """Get the next test input according to the data generation method.
 
         Args:
@@ -71,15 +84,9 @@ class Data_generator(object):
         Returns:
             the next test input
         """
-        
-        if test_gen_method == DataGenMethod.bit_flipping: 
-            return self.bit_flipping(orig_data) 
-        
-        if test_gen_method == DataGenMethod.peach or test_gen_method == DataGenMethod.default: 
-            # TODO: PEACH CONNECTION
-            return self.send_receive_smart_data(soc)
-        
-        pass 
-        
 
-     
+        if test_gen_method == DataGenMethod.bit_flipping:
+            return self.bit_flipping(orig_data)
+
+        if test_gen_method == DataGenMethod.peach or test_gen_method == DataGenMethod.default:
+            return self.send_receive_smart_data(soc, smart_fuzzer=smart_fuzzer)
