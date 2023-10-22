@@ -1,0 +1,7 @@
+feature: img_layout_tests
+inject_method:
+  internal:
+    function_name: img_layout_validate_bpdt
+    dynamic_data: descriptor_count
+    fuzz_parameters: true
+flow: full_flow
