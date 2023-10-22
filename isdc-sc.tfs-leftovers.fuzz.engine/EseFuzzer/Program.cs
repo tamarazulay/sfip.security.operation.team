@@ -43,17 +43,18 @@ namespace EseFuzzer
             {
                 try
                 {
-                    SmartHandler server;
+                    AFLHandler server;
+                    SmartHandler smartHandler;
                     var dataModel = args[0];
                     var ip = args[1];
 
                     if (args.Length >= 4 && int.TryParse(args[2], out var seed) && int.TryParse(args[3], out var iteration))
                     {
-                        server = new SmartHandler(dataModel, ip, seed: seed, iteration_number: iteration);
+                        server = new AFLHandler(dataModel, ip, seed: seed, iteration_number: iteration);
                     }
                     else
                     {
-                        server = new SmartHandler(dataModel, ip);
+                        server = new AFLHandler(dataModel, ip);
                     }
                     while (true)
                     {
