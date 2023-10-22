@@ -11,6 +11,7 @@ using Peach.Core.Dom;
 using System.Threading;
 using System.Linq;
 using System.Text;
+using AFL;
 
 public class SmartHandler
 {
@@ -141,6 +142,8 @@ public class SmartHandler
                         {
                             Thread.Sleep(1000);
                             DM1_TestCaseControler = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
+                            //DM1_TestCaseControler = new AFLTestContoller 
+
                             number_of_generated_test_cases = (long)DM1_TestCaseControler.TotalTestCount;
                             LogLine("[handleCommand] Generating data model\n the random seed is:" + DM1_TestCaseControler.RandomSeed + "\n total test cases:" + DM1_TestCaseControler.TotalTestCount);
                             LogLine("[handleCommand] iter_number is " + this.iter_num + ", strategy is " + fuzzStrategy);
@@ -156,6 +159,8 @@ public class SmartHandler
                             //you can hold the byte[] value of the serialized data,
                             // the data is ese_id || test cases
                             byte[] serialized_DM_Value1 = DM1_TestCaseControler.GetSerializedData(testCase);
+                            
+
                             byte[] id = new byte[4];
                             System.Array.Copy(buff_msg,8 ,id, 0, 4);
 
@@ -163,6 +168,11 @@ public class SmartHandler
                             System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                             System.Array.Copy(serialized_DM_Value1,0, serialized_DM_Value_and_id, id.Length, serialized_DM_Value1.Length);
                             LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+                            var crack_bin_file2 = System.Text.Encoding.Default.GetString(id) + "_" + DM1_TestCaseControler.TestIndex+".bin";
+
+                            
+
+                            File.WriteAllBytes(crack_bin_file2, serialized_DM_Value_and_id);
 
                             LogLine("sending data to "+ Encoding.UTF8.GetString(id) +" test index:" + DM1_TestCaseControler.TestIndex);
                             

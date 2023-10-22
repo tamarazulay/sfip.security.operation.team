@@ -18,6 +18,7 @@ using System.Drawing;
 using System.Xml;
 using System.Windows.Forms;
 using System.Net;
+using System.Runtime.InteropServices.ComTypes;
 
 namespace AFL
 {
@@ -488,6 +489,8 @@ namespace AFL
         private List<TestData> _queue = new List<TestData>();
         private TestData _testObj = null;
         private DataModel _currentTestDataModel = null;
+  
+
         public TestData CurrentObj
         {
             get
@@ -516,6 +519,22 @@ namespace AFL
                 return _newPathCount;
             }
         }
+        public ulong LastNewPathIndex
+        {
+            get
+            {
+                return _last_new_path_index;
+            }
+        }
+        public ulong LastHitIndex
+        {
+            get
+            {
+                return _last_hit_index;
+            }
+        }
+        private ulong _last_hit_index = 0;
+        private ulong _last_new_path_index = 0;
         private DMTestController.TestStrategy _strategy;
         private TestData _root;
         public static StreamWriter _sw;
@@ -772,12 +791,14 @@ namespace AFL
                 {
                     if (cmp == 1)
                     {
+                        _last_hit_index = testIndex;
                         _newHitCount++;
                         //Console.WriteLine(string.Format("Find New HitCount", _queue.Count));
                         writeToLog(string.Format("Find New HitCount", _queue.Count));
                     }
                     else if (cmp == 2)
                     {
+                        _last_new_path_index = testIndex;
                         _newPathCount++;
                         //Console.WriteLine(string.Format("Find New Path", _queue.Count));
                         writeToLog(string.Format("Find New Path", _queue.Count));
