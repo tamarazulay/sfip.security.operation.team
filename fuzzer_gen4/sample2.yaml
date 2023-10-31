@@ -6,9 +6,9 @@ host_data:
   is_smart: true
   is_feedback: true
   is_master: true
-  ip: 10.12.248.100
-  host_name: sys_secop
-  password: Securityoperation111!
+  ip: 10.12.229.60
+  host_name: imashrik
+  password: Boten2023!
   data_model: ESE_MANIFEST_DM
   xml_path: data/bpdt.xml
   crack_path: ese_image.bin

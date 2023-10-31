@@ -15,7 +15,7 @@ class BlackBoxUtils:
     def __init__(self, data_generator) -> None:
         self.simics_handler = SimicsHandler()
         self.data_manager = data_generator
-        self.ese_bin_path= os.path.join(self.simics_handler.build_path,"..","fuzzer_gen3", "ese_image.bin")
+        self.ese_bin_path= os.path.join(self.simics_handler.build_path,"..","fuzzer_gen4", "ese_image.bin")
 
     def trigger_set_svn(self, sender, fuse_id,fuse_new_value, delay = 3):
         add_info_message("[BlackBoxUtils] Going to trigger set svn flow using black box...")
@@ -64,14 +64,14 @@ class BlackBoxUtils:
             self.simics_handler.write_message_to_simics(cmd, delay=delay)
             cmd = "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_mem_stolen(0,0)"
             self.simics_handler.write_message_to_simics(cmd, delay=delay)
-            cmd = f"esesbx.ese.uma_dram_image.load-file filename = ../core/fuzzer_gen3/corrupted.bin offset = {IMR_FWU_ADDRESS_LO}"
+            cmd = f"esesbx.ese.uma_dram_image.load-file filename = ../core/fuzzer_gen4/corrupted.bin offset = {IMR_FWU_ADDRESS_LO}"
             self.simics_handler.write_message_to_simics(cmd, delay=delay)
             cmd = f"@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.send_fw_update_verification(0, {ese_size})"
             self.simics_handler.write_message_to_simics(cmd, delay=delay)
             add_info_message("[BlackBoxUtils] FW update flow completed")
 
         except Exception as err:
-            add_exception_message(f'There has been exception in trigger_corrupted_fw_update_flow function\n{err}')
+            add_exception_message(f'[BlackBoxUtils] There has been exception in trigger_corrupted_fw_update_flow function\n{err}')
 
     def corrupt_manifest(self, bin_file, offset, data_size, full_size=1024, soc=None, smart_fuzzer=None):
         try:
