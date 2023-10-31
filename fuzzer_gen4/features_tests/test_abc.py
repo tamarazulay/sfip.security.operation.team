@@ -63,14 +63,14 @@ class AbstractTestClass(ABC):
                                                                            password=password,
                                                                            data_model=data_model,
                                                                            seed=seed,
-                                                                           iter=iter_number)
+                                                                           iter=iter_number,
+                                                                           fuzzer=self.data_from_test.fuzzer)
 
                 if self.cli is None:
                     add_error_message('[TestABC] Error running service')
                     raise_exit_code()
 
                 self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
-                add_info_message('connect_to_server done')
                 
                 if(self.is_master):
                     xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
@@ -79,7 +79,7 @@ class AbstractTestClass(ABC):
                     self.smart_fuzzer_setup.xml_sent = True
                     self.smart_fuzzer_setup.bin_path = crack_bin
                     time.sleep(1)
-                    
+
                 if self.data_from_test.host_data.strategy:
                     self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
 
@@ -168,7 +168,7 @@ class AbstractTestClass(ABC):
             return crash_folder_path
 
         except Exception as exc:
-            add_exception_message(f'Exception in save_flow\n{exc}')
+            add_exception_message(f'[TestABC] Exception in save_flow\n{exc}')
 
     def flow_in_crash(self, data_from_test):
         add_info_message('[TestABC] Starting Flow In Crash...')

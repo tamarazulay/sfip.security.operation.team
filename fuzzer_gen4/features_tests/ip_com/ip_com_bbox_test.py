@@ -71,7 +71,7 @@ class IpComBboxTest(AbstractTestClass):
             super().pre_test()
 
             if self.soc and self.data_from_test.host_data.is_smart:
-                bin_data = self.smart_fuzzer_setup.create_msg_fuzzer_crack_bin_file(self.smart_fuzzer_setup.bin_path)
+                bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(self.smart_fuzzer_setup.bin_path)
                 self.smart_fuzzer_setup.send_to_server(self.soc, bin_data)
         except Exception as err:
             add_exception_message(f'[ip_com_bbox_test] Exception in pre_test\n{err}')
