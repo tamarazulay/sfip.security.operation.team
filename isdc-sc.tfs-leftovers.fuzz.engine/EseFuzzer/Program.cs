@@ -99,10 +99,8 @@ namespace EseFuzzer
         protected int iter_num;
         protected const int BufferSize = 1024;
         protected string data_model_name;
-
         public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
         protected static object logLock = new object();
-
         protected byte[] buffer_result = null;
         protected string xml_data;
         protected string xml_file;
