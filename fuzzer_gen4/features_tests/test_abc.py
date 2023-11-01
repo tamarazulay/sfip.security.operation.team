@@ -72,7 +72,7 @@ class AbstractTestClass(ABC):
 
                 self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
                 
-                if(self.is_master):
+                if self.is_master:
                     xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
                     self.smart_fuzzer_setup.send_to_server(self.soc, xml_data)
                     self.smart_fuzzer_setup.xml_path = xml_path

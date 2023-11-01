@@ -106,19 +106,14 @@ class BlackBoxUtils:
             spi_img.seek(0x48)
             cse_start = spi_img.read(2)
             cse_start = int.from_bytes(cse_start, byteorder='little')
-            print(f'cse start {cse_start}')
             spi_img.seek((cse_start * 0x1000) + 0x20)
-            print(f'(cse_start * 0x1000) + 0x20 {(cse_start * 0x1000) + 0x20}')
             
             bpdt1_offset = spi_img.read(4)
             bpdt1_size = spi_img.read(4)
             bpdt1_offset = int.from_bytes(bpdt1_offset, byteorder='little')
             bpdt1_size = int.from_bytes(bpdt1_size, byteorder='little')
             
-            print(f'bpdt1_offset start {bpdt1_offset}')
-            print(f'bpdt1_size start {bpdt1_size}')
             ese_bpdt_address_in_file = (cse_start * 0x1000) + bpdt1_offset
-            print(f'ese_bpdt_address_in_file {ese_bpdt_address_in_file}')
 
             spi_img.seek(ese_bpdt_address_in_file)
             with open('ese_image.bin', 'wb') as ese_img:

@@ -71,7 +71,7 @@ class PeachSmartFuzzer:
         x = pack(f"<ii{id_length}s", int(SmartFuzzerCommand.GET_TEST_CASE.value),int(12), my_str_as_bytes)
         return x
     
-    def send_to_server(self, s, msg ):
+    def send_to_server(self, s, msg):
         add_info_message('[SendToServer] Sending Message to server...')
         s.sendall(msg)
         received_data = s.recv(1024)
