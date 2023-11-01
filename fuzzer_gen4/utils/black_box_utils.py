@@ -45,7 +45,7 @@ class BlackBoxUtils:
         ese_image_size = self.get_ese_image_from_spi_image(os.path.join(self.simics_handler.build_path, "SPI_image.bin")) # bin file
         if(socket is not None and is_master is True):
             smart_fuzzer_setup = PeachSmartFuzzer(instance_id = self.simics_handler.root_dir)
-            data_crack = smart_fuzzer_setup.prepare_send_crack_bin_file_message(self.ese_bin_path) 
+            data_crack = smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path=self.ese_bin_path) 
             smart_fuzzer_setup.send_to_server(socket, data_crack)
         time.sleep(2)
         

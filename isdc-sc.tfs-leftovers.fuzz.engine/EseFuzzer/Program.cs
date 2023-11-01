@@ -62,17 +62,17 @@ namespace EseFuzzer
                         switch(fuzzer)
                         {
                             case Fuzzer.AFL:
-                                BaseHandler.LogLine("Creating AFL instance");
+                                BaseHandler.LogLine("[Program] Creating AFL instance");
                                 server = new AFLHandler(dataModel, ip, seed: seed, iteration_number: iteration);
                                 break;
 
                             case Fuzzer.Smart:
-                                BaseHandler.LogLine("Creating Smart instance");
+                                BaseHandler.LogLine("[Program] Creating Smart instance");
                                 server = new SmartHandler(dataModel, ip, seed: seed, iteration_number: iteration);
                                 break;
 
                             case Fuzzer.Semi:
-                                BaseHandler.LogLine("Creating Semi instance");
+                                BaseHandler.LogLine("[Program] Creating Semi instance");
                                 break;
 
                             default:
@@ -109,6 +109,8 @@ namespace EseFuzzer
         protected string crack_bin_file;
         protected bool RECEIVED_XML_FLAG = false;
         protected bool RECEIVED_BIN_FLAG = false;
+        private string crack_bin_base_name = "crack_bin_file_{0}.bin";
+        private int RECEIVED_BIN_COUNT = 0;
 
         public enum SmartFuzzerCommand : uint
         {

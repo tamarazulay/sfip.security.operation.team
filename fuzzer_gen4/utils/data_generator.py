@@ -75,7 +75,7 @@ class DataGenerator(object):
             add_info_message(f"[DataGenerator] TimeoutError none returned retrying to send the message \n {e}")
             return None
     
-    def get_next_test_data(self, orig_data, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):
+    def get_next_test_data(self, orig_data=None, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):
         """Get the next test input according to the data generation method.
 
         Args:

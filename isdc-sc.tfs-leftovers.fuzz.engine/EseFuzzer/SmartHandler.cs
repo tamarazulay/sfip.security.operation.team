@@ -10,17 +10,20 @@ using System.Threading;
 using System.Linq;
 using System.Text;
 using AFL;
+using System.Collections.Generic;
+using System.Xml.Linq;
 using System.Diagnostics.SymbolStore;
 using EseFuzzer;
+
 
 public class SmartHandler : BaseHandler
 {
     private DataModel testCase;
-    private DMTestController DM1_TestCaseControler = null;
     int current_msg_size = -1;
     DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
     private int id = 0;
-    private long number_of_generated_test_cases = 0;
+    private List<DMTestController> DM_TestController_list = new List<DMTestController>();
+    private int currentIndex = 0;   // Index to iterate the DMTestController list
 
     public SmartHandler(string data_model_name, string ip, int seed = 0, int iteration_number = 0)
     {
@@ -66,7 +69,6 @@ public class SmartHandler : BaseHandler
                 {
                     int command_number = getCommandIdFromBuffer();
                     LogLine("[ReceiveCallback] Command ID: " + command_number, file: false, console: true);
-                    LogLine("[ReceiveCallback] buffer_result: " + buffer_result, file: true, console: true);
                     byte[] data = handleCommand(buffer_result, (SmartFuzzerCommand)command_number, buffer_result.Length, to_aggregate: false);
                     string message = System.Text.Encoding.UTF8.GetString(buffer, 0, received);
                     Console.WriteLine("Received message: {0}", message);
@@ -100,34 +102,52 @@ public class SmartHandler : BaseHandler
             {
                 case SmartFuzzerCommand.GET_TEST_CASE:
                     {
-                        if (!RECEIVED_BIN_FLAG || !RECEIVED_XML_FLAG)
+                        if (RECEIVED_BIN_COUNT == 0 || !RECEIVED_XML_FLAG)
                         {
                             // todo: send an error
-                            LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_FLAG + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
+                            LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
                             break;
                         }
-                        if (DM1_TestCaseControler == null) //init DM1_TestCaseControler
+                        if (DM_TestController_list.Count != RECEIVED_BIN_COUNT) //init DM1_TestCaseControler
                         {
-                            Thread.Sleep(1000);
-                            DM1_TestCaseControler = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
-                            //DM1_TestCaseControler = new AFLTestContoller 
+                            DMTestController temp;
+                            DM_TestController_list.Clear(); // TODO not sure if necessary
 
-                            number_of_generated_test_cases = (long)DM1_TestCaseControler.TotalTestCount;
-                            LogLine("[handleCommand] Generating data model\n the random seed is:" + DM1_TestCaseControler.RandomSeed + "\n total test cases:" + DM1_TestCaseControler.TotalTestCount);
-                            LogLine("[handleCommand] iter_number is " + this.iter_num + ", strategy is " + fuzzStrategy);
-                            while (this.iter_num-- > 0) { DM1_TestCaseControler.popTestCase(); }    // jump to right iteration / pop through all previous iterations
+                            for (int i = 0; i < RECEIVED_BIN_COUNT; i++)
+                            {
+                                string crack_bin_file = string.Format(crack_bin_base_name, i);
+                                temp = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
+
+                                LogLine("[handleCommand] Generating data model");
+                                LogLine("[handleCommand] Total test cases: " + temp.TotalTestCount + "\n");
+
+                                int temp_iter_num = this.iter_num;
+                                while (temp_iter_num-- > 0) { temp.popTestCase(); }    // jump to right iteration / pop through all previous iterations
+                                
+                                DM_TestController_list.Add(temp);
+                            }
+                            
+                            LogLine("[handleCommand] The random seed is: " + this.seed);
+                            LogLine("[handleCommand] Iter_number is " + this.iter_num);
+                            LogLine("[handleCommand] Strategy is " + fuzzStrategy + "\n");
+
                         }
-                        if (DM1_TestCaseControler != null)    //pop test case 
+                        if (DM_TestController_list.Count == RECEIVED_BIN_COUNT)    //pop test case 
                         {
+                            int currentIndexBeforeIncrement = currentIndex;
+                            DMTestController current_DM_TestController = GetNextDMTestController();
 
-                            testCase = DM1_TestCaseControler.popTestCase();
+                            if (current_DM_TestController == null)
+                                return null;    // no bin files received yet
+
+                            testCase = current_DM_TestController.popTestCase();
 
                             if (testCase == null)
                                 return null; //no more test cases left. exit the "do-while" and continue the application.
 
-                            //you can hold the byte[] value of the serialized data,
+                            // you can hold the byte[] value of the serialized data,
                             // the data is ese_id || test cases
-                            byte[] serialized_DM_Value1 = DM1_TestCaseControler.GetSerializedData(testCase);
+                            byte[] serialized_DM_Value1 = current_DM_TestController.GetSerializedData(testCase);
                             
 
                             byte[] id = new byte[4];
@@ -136,14 +156,12 @@ public class SmartHandler : BaseHandler
                             byte[] serialized_DM_Value_and_id = new byte[id.Length + serialized_DM_Value1.Length];
                             System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                             System.Array.Copy(serialized_DM_Value1,0, serialized_DM_Value_and_id, id.Length, serialized_DM_Value1.Length);
-                            LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
-                            var crack_bin_file2 = System.Text.Encoding.Default.GetString(id) + "_" + DM1_TestCaseControler.TestIndex+".bin";
-
-                            
+                            LogLine("[GetTestCase] " + DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+                            var crack_bin_file2 = System.Text.Encoding.Default.GetString(id) + "_" + current_DM_TestController.TestIndex+".bin";
 
                             File.WriteAllBytes(crack_bin_file2, serialized_DM_Value_and_id);
 
-                            LogLine("sending data to "+ Encoding.UTF8.GetString(id) +" test index:" + DM1_TestCaseControler.TestIndex);
+                            LogLine("[GetTestCase] Sending data to " + Encoding.UTF8.GetString(id) +"\ttest index: " + current_DM_TestController.TestIndex + "\tBin file: " + string.Format(crack_bin_base_name, currentIndexBeforeIncrement));
                             
                             return serialized_DM_Value_and_id;
 
@@ -169,20 +187,19 @@ public class SmartHandler : BaseHandler
                 case SmartFuzzerCommand.SEND_BIN:
                     try
                     {
-                        crack_bin_file = "crack_bin_file.bin";
+                        string crack_bin_file = string.Format(crack_bin_base_name, RECEIVED_BIN_COUNT);
 
                         var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
 
                         File.WriteAllBytes(crack_bin_file, bin_data);
 
-                        RECEIVED_BIN_FLAG = true;
+                        RECEIVED_BIN_COUNT++;
                         return new byte[] { 0x80, 0x0, 0x0, 0x0 };
 
                     }
                     catch (Exception e)
                     {
                         LogLine("[handleCommand] Exception: " + e, console: true);
-                        RECEIVED_BIN_FLAG = false;
                     }
                     break;
                 case SmartFuzzerCommand.SET_STRATEGY:
