@@ -58,7 +58,7 @@ class DataGenerator(object):
             soc.sendall(data)
             add_info_message('[DataGenerator] Receiving from server...')
             data_to_read_size = soc.recv(4)
-            data_to_read_size = int.from_bytes(data_to_read_size,"little")
+            data_to_read_size = int.from_bytes(data_to_read_size, "little")
             add_info_message(f'[DataGenerator] The data size to receive: {data_to_read_size}')
             time.sleep(1)
             rec_data = soc.recv(data_to_read_size)
@@ -72,7 +72,7 @@ class DataGenerator(object):
             add_debug_message(f'[DataGenerator] Data received: {repr(rec_data)}')
             return rec_data
         except socket.timeout as e:
-            add_info_message(f"[DataGenerator] TimeoutError none returned retrying to send the message \n {e}")
+            add_info_message(f"[DataGenerator] TimeoutError none returned retrying to send the message\n{e}")
             return None
     
     def get_next_test_data(self, orig_data=None, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):
