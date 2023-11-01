@@ -149,7 +149,6 @@ public class SmartHandler : BaseHandler
                             // the data is ese_id || test cases
                             byte[] serialized_DM_Value1 = current_DM_TestController.GetSerializedData(testCase);
                             
-
                             byte[] id = new byte[4];
                             System.Array.Copy(buff_msg,8 ,id, 0, 4);
 
