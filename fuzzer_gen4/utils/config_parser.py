@@ -22,6 +22,7 @@ class config_options:
     host_data = None
     flow=None
     inject_method=None
+    fuzzer=None
 
     def __str__(self): 
         return pformat(vars(self), indent=4)
@@ -109,7 +110,7 @@ def yaml_get_mandatory_field_or_exit(data, field_name: str):
     """
     field = data.get(field_name, None)
     if field is None:
-        log_add_exception_and_exit(f"Could not find {field} in YAML")
+        log_add_exception_and_exit(f"[ConfigParser] Could not find {field} in YAML")
     return field
 
 def verify_config(): 
@@ -205,6 +206,13 @@ def parse_config(config_file_path: str):
         host_data.strategy = temp_strategy
 
         config.host_data = host_data
+        
+        if host_data.is_smart and host_data.is_feedback:
+            print('***AFL***')
+            config.fuzzer = 'AFL'
+        elif host_data.is_smart:
+            print('***Smart***')
+            config.fuzzer = 'Smart'
 
     log.add_info_message(f"[ConfigParser] YAML Config =\n{config}")
     log.add_info_message(f"[ConfigParser] Finished parsing YAML configuration file")

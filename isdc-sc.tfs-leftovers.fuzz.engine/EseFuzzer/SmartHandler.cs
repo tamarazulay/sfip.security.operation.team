@@ -2,8 +2,6 @@
 using System.Net;
 using System.Threading.Tasks;
 using System;
-
-
 using System.IO;
 using DataModelTestController;
 using static EseFuzzer.ServerHandler;
@@ -14,25 +12,13 @@ using System.Text;
 using AFL;
 using System.Collections.Generic;
 using System.Xml.Linq;
+using System.Diagnostics.SymbolStore;
+using EseFuzzer;
 
-public class SmartHandler
+
+public class SmartHandler : BaseHandler
 {
-    private int seed;
-    private int iter_num;
-    private const int BufferSize = 1024;
-    private string data_model_name;
-
-    public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
-    private static object logLock = new object();
-
-    private byte[] buffer_result = null;
-    private string xml_data;
-    private string xml_file;
-    private string crack_bin_base_name = "crack_bin_file_{0}.bin";
-    private bool RECEIVED_XML_FLAG = false;
-    private int RECEIVED_BIN_COUNT = 0;
     private DataModel testCase;
-    // private DMTestController DM1_TestCaseControler = null;
     int current_msg_size = -1;
     DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
     private int id = 0;
@@ -49,25 +35,7 @@ public class SmartHandler
         StartServerAsync(ip, 8080);
     }
 
-    public async Task StartServerAsync(string ip, int port)
-    {
-        IPAddress ipAddress = IPAddress.Parse(ip);
-        using (Socket serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
-        {
-            serverSocket.Bind(new IPEndPoint(ipAddress, port));
-            serverSocket.Listen(10);
-
-            LogLine("Server listening on {0}:{1}"+ipAddress+""+ port);
-
-            while (true)
-            {
-                Socket clientSocket = await serverSocket.AcceptAsync();
-                Task.Run(() => HandleClientAsync(clientSocket));
-            }
-        }
-    }
-
-    private async Task HandleClientAsync(Socket clientSocket)
+    public override async Task HandleClientAsync(Socket clientSocket)
     {
         byte[] buffer = new byte[BufferSize];
         try
@@ -124,7 +92,7 @@ public class SmartHandler
         }
     }
 
-    private byte[] handleCommand(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
+    public override byte[] handleCommand(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
     {
         try
         {
@@ -262,85 +230,5 @@ public class SmartHandler
             LogLine("[handleCommand] Exception: " + e, console: true);
         }
         return null;
-    }
-
-    enum SmartFuzzerCommand : uint
-    {
-        SEND_XML = 0,
-        SEND_BIN = 1,
-        GET_TEST_CASE = 2,
-        SET_STRATEGY = 3,
-    }
-
-    enum SmartFuzzerStatus : uint
-    {
-        Success = 200,
-        Failure = 0xFFFFFFFF,
-    }
-
-    public DMTestController GetNextDMTestController()
-    {
-        if (DM_TestController_list.Count == 0)
-        {
-            // Handle the case when the list is empty
-            return null;
-        }
-
-        DMTestController next = DM_TestController_list[currentIndex];
-        currentIndex = (currentIndex + 1) % DM_TestController_list.Count;
-
-        return next;
-    }
-
-    private UInt32 BuffToUInt32(byte[] x)
-    {
-        if (x == null || x.Length < 4)
-            throw new ArgumentException(@"BuffToUInt32 needs a 4 byte input", @"x");
-
-        return (UInt32)x[0] + (UInt32)(x[1] << 8) + (UInt32)(x[2] << 16) + (UInt32)(x[3] << 24);
-    }
-
-    private int getCommandIdFromBuffer()
-    {
-        var command = buffer_result.Take(4);
-        var temp_buff = command.ToArray();
-        int result = BitConverter.ToInt32(temp_buff, 0);
-        return result;
-    }
-    private int getMessageSize(byte[] buff)
-    {
-        var size = buff.Skip(4).Take(4);
-        var temp_buff = size.ToArray();
-        int result = BitConverter.ToInt32(temp_buff, 0);
-        return result;
-    }
-
-
-    public static void LogLine(string message, bool file = true, bool console = false)
-    {
-        if (string.IsNullOrWhiteSpace(message)) return;
-        if (file)
-        {
-            try
-            {
-                lock (logLock)
-                {
-                    using (StreamWriter outputFile = new StreamWriter(LogPath, true))
-                    {
-                        outputFile.WriteLine("{0}", message);
-                    }
-                }
-            }
-            catch { }
-        }
-
-        if (console)
-        {
-            try
-            {
-                Console.WriteLine("{0}", message);
-            }
-            catch { }
-        }
     }
 }

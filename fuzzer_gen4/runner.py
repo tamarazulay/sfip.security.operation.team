@@ -76,7 +76,7 @@ if __name__ == '__main__':
     parse_args()
     # reconsider: load gdb scope already here? or wait for main and load only if needed for test?
     try:
-        import gdb
+        #import gdb
         import_all_test()
         main()
     except ImportError:

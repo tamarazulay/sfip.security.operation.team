@@ -43,7 +43,7 @@ class DataGenerator(object):
         add_info_message("[DataGenerator] About to send get_test_case to server")
         data = self.send_received_data(soc, get_test_case_msg)
         while(data is None):
-            add_error_message("Data from peach is none, retrying to get test case data")
+            add_error_message("[DataGenerator] Data from peach is none, retrying to get test case data")
             data = self.send_received_data(soc, get_test_case_msg)
 
        
@@ -72,7 +72,7 @@ class DataGenerator(object):
             add_debug_message(f'[DataGenerator] Data received: {repr(rec_data)}')
             return rec_data
         except socket.timeout as e:
-            add_info_message(f"TimeoutError none returned retrying to send the message \n {e}")
+            add_info_message(f"[DataGenerator] TimeoutError none returned retrying to send the message \n {e}")
             return None
     
     def get_next_test_data(self, orig_data=None, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):

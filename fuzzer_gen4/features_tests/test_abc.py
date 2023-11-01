@@ -63,7 +63,8 @@ class AbstractTestClass(ABC):
                                                                            password=password,
                                                                            data_model=data_model,
                                                                            seed=seed,
-                                                                           iter=iter_number)
+                                                                           iter=iter_number,
+                                                                           fuzzer=self.data_from_test.fuzzer)
 
                 if self.cli is None:
                     add_error_message('[TestABC] Error running service')
@@ -177,7 +178,7 @@ class AbstractTestClass(ABC):
             return crash_folder_path
 
         except Exception as exc:
-            add_exception_message(f'Exception in save_flow\n{exc}')
+            add_exception_message(f'[TestABC] Exception in save_flow\n{exc}')
 
     def flow_in_crash(self, data_from_test):
         add_info_message('[TestABC] Starting Flow In Crash...')

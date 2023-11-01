@@ -11,22 +11,10 @@ using System.Text;
 using AFL;
 using System.Configuration;
 using System.Collections.Generic;
+using EseFuzzer;
 
-public class AFLHandler
+public class AFLHandler : BaseHandler
 {
-    private int seed;
-    private const int BufferSize = 1024;
-    private string data_model_name;
-
-    public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
-    private static object logLock = new object();
-
-    private byte[] buffer_result = null;
-    private string xml_data;
-    private string xml_file;
-    private string crack_bin_file;
-    private bool RECEIVED_XML_FLAG = false;
-    private bool RECEIVED_BIN_FLAG = false;
     private byte[] testCase;
     const int FEEDBACK_SIZE = 65536;
     IDictionary<string, byte[]> tests = new Dictionary< string, byte[]>();
@@ -47,25 +35,7 @@ public class AFLHandler
         StartServerAsync(ip, 8080);
     }
 
-    public async Task StartServerAsync(string ip, int port)
-    {
-        IPAddress ipAddress = IPAddress.Parse(ip);
-        using (serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
-        {
-            serverSocket.Bind(new IPEndPoint(ipAddress, port));
-            serverSocket.Listen(10);
-
-            LogLine("Server listening on {0}:{1}"+ipAddress+""+ port);
-
-            while (true)
-            {
-                Socket clientSocket = await serverSocket.AcceptAsync();
-                Task.Run(() => HandleClientAsync(clientSocket));
-            }
-        }
-    }
-
-    private async Task HandleClientAsync(Socket clientSocket)
+    public override async Task HandleClientAsync(Socket clientSocket)
     {
         byte[] buffer = new byte[BufferSize];
         try
@@ -130,7 +100,7 @@ public class AFLHandler
         }
     }
 
-    private byte[] handleCommand(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
+    public override byte[] handleCommand(byte[] buff_msg, SmartFuzzerCommand command, int size, bool to_aggregate = false)
     {
         try
         {
@@ -170,7 +140,7 @@ public class AFLHandler
                         }
                         if (afltc != null)    //pop test case 
                         {
-                            testCase = afltc.popTestCase(original:true);
+                            testCase = afltc.popTestCase();
 
                             if (testCase == null)
                                 return null; //no more test cases left. exit the "do-while" and continue the application.
@@ -229,6 +199,7 @@ public class AFLHandler
                         RECEIVED_BIN_FLAG = false;
                     }
                     break;
+                
                 case SmartFuzzerCommand.SET_STRATEGY:
                     try
                     {
@@ -279,85 +250,4 @@ public class AFLHandler
         }
         return null;
     }
-
-    enum SmartFuzzerCommand : uint
-    {
-        SEND_XML = 0,
-        SEND_BIN = 1,
-        GET_TEST_CASE = 2,
-        SET_STRATEGY = 3,
-        SET_BITMAP = 4
-    }
-
-    enum SmartFuzzerStatus : uint
-    {
-        Success = 200,
-        Failure = 0xFFFFFFFF,
-    }
-
-    private UInt32 BuffToUInt32(byte[] x)
-    {
-        if (x == null || x.Length < 4)
-            throw new ArgumentException(@"BuffToUInt32 needs a 4 byte input", @"x");
-
-        return (UInt32)x[0] + (UInt32)(x[1] << 8) + (UInt32)(x[2] << 16) + (UInt32)(x[3] << 24);
-    }
-
-    private int getCommandIdFromBuffer()
-    {
-        var command = buffer_result.Take(4);
-        var temp_buff = command.ToArray();
-        int result = BitConverter.ToInt32(temp_buff, 0);
-        return result;
-    }
-    
-    private int getMessageSize(byte[] buff)
-    {
-        var size = buff.Skip(4).Take(4);
-        var temp_buff = size.ToArray();
-        int result = BitConverter.ToInt32(temp_buff, 0);
-        return result;
-    }
-    
-    public static void LogLine(string message, bool file = true, bool console = false)
-    {
-        if (string.IsNullOrWhiteSpace(message)) return;
-        if (file)
-        {
-            try
-            {
-                lock (logLock)
-                {
-                    using (StreamWriter outputFile = new StreamWriter(LogPath, true))
-                    {
-                        outputFile.WriteLine("{0}", message);
-                    }
-                }
-            }
-            catch { }
-        }
-
-        if (console)
-        {
-            try
-            {
-                Console.WriteLine("{0}", message);
-            }
-            catch { }
-        }
-    }
-
-    
-
-}
-public class TestCase
-{
-    public string id;
-    public byte[] data;
-    public TestCase(string id, byte[] data)
-    {
-        this.id = id;
-        this.data = data;
-    }
-
 }

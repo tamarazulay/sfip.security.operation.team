@@ -89,37 +89,41 @@ class PeachSmartFuzzer:
         msg = pack("<ii4s", int(SmartFuzzerCommand.SET_STRATEGY.value),int(12), strategyBytes)
         self.send_to_server(soc, msg)
 
-    def run_exe(self, c, ip, data_model, seed, iteration_number):
+    def run_exe(self, c, ip, data_model, seed, iteration_number, fuzzer):
         add_info_message('[run_exe] Running EseFuzzer.exe...')
-        args = ' '.join([data_model, ip, seed, iteration_number])
-        stdout, stderr, rc = c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
-                                           asynchronous = True,
-                                           working_dir = "C://Peach_ESE_fuzzer",
-                                           arguments=args)
+
+        # below commands check if ese fuzzer peach server is alreay running
+        is_peach_running = False
+        r = c.run_executable('tasklist.exe')
+        new = r[0].splitlines()
+        for ran in new:
+            if "EseFuzzer.exe" in str(ran):
+                is_peach_running = True
+        
+        if not is_peach_running:
+            args = ' '.join([data_model, ip, seed, iteration_number, fuzzer])
+            c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
+                                            asynchronous = True,
+                                            working_dir = "C://Peach_ESE_fuzzer",
+                                            arguments=args)
         
         add_info_message('[run_exe] EseFuzzer.exe is up')
-        return stdout,stderr,rc
 
-    def connect_and_run_service(self, ip, username, password, data_model, seed=None, iter=None):
+    def connect_and_run_service(self, ip, username, password, data_model, fuzzer, seed=None, iter=None):
         try:
             add_info_message('[connect_and_run_service] Running service...')
             add_info_message(f'[connect_and_run_service] IP: {ip}')
-            is_peach_running = False
+            
             cli = Client(ip, username, password)
             cli.connect()
             cli.create_service()
+            
             add_info_message('[connect_and_run_service] Service created')
 
-            # below commands check if ese fuzzer peach server is alreay running 
-            r = cli.run_executable('tasklist.exe')
-            new = r[0].splitlines()
-            for ran in new:
-                if("EseFuzzer.exe" in str(ran)):
-                    is_peach_running = True
             # after creating the service, you can run multiple exe's without
             # reconnecting
-            if(is_peach_running is False):
-                stdout, stderr, rc = self.run_exe(cli, ip, data_model, seed, iter)
+            self.run_exe(cli, ip, data_model, seed, iter, fuzzer)
+
             return cli
         except Exception as e:
             add_exception_message(f'[peach_setup] Exception in connect and run service function:\n{e}')

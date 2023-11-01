@@ -71,7 +71,7 @@ class BlackBoxUtils:
             add_info_message("[BlackBoxUtils] FW update flow completed")
 
         except Exception as err:
-            add_exception_message(f'There has been exception in trigger_corrupted_fw_update_flow function\n{err}')
+            add_exception_message(f'[BlackBoxUtils] There has been exception in trigger_corrupted_fw_update_flow function\n{err}')
 
     def corrupt_manifest(self, bin_file, offset, data_size, full_size=1024, soc=None, smart_fuzzer=None):
         try:
