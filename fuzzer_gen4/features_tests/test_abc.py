@@ -70,16 +70,25 @@ class AbstractTestClass(ABC):
                     raise_exit_code()
 
                 self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
-                add_info_message('connect_to_server done')
                 
                 if(self.is_master):
                     xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
                     self.smart_fuzzer_setup.send_to_server(self.soc, xml_data)
                     self.smart_fuzzer_setup.xml_path = xml_path
                     self.smart_fuzzer_setup.xml_sent = True
-                    self.smart_fuzzer_setup.bin_path = crack_bin
                     time.sleep(1)
+                
+                self.smart_fuzzer_setup.bin_list = crack_bin
+                
+                add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
+                for bin_path in self.smart_fuzzer_setup.bin_list:
+                    if not os.path.exists(bin_path):
+                        continue
                     
+                    bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
+                    self.smart_fuzzer_setup.send_to_server(self.soc, bin_data)
+                add_info_message('[TestABC] Done Sending Bin Files')
+
                 if self.data_from_test.host_data.strategy:
                     self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
 

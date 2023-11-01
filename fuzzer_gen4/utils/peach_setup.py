@@ -56,10 +56,12 @@ class PeachSmartFuzzer:
         
         add_info_message('[PeachSetup] Preparing Crack bin file to send to server')
         with open(bin_path, "rb") as crack_bin_file:
-            file_contents = crack_bin_file.read()
-        bin_length = len(file_contents)  
+            bin_content = crack_bin_file.read()
+        
+        bin_length = len(bin_content)
         x = pack(f"<ii{bin_length}s", int(SmartFuzzerCommand.SEND_BIN.value),
-                 bin_length+8, file_contents)
+                bin_length+8, bin_content)
+        
         return x
 
     def prepare_get_testcase_message(self):
