@@ -32,6 +32,8 @@ public class AFLHandler : BaseHandler
         LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
         this.data_model_name = data_model_name;
         this.seed = seed;
+        System.IO.Directory.CreateDirectory(indir);
+        System.IO.Directory.CreateDirectory(outdir);
         StartServerAsync(ip, 8080);
     }
 
@@ -226,8 +228,8 @@ public class AFLHandler : BaseHandler
                         System.Array.Copy(buff_msg, 8, id, 0, 4);
                         LogLine("set feedback for id: " + Encoding.UTF8.GetString(id), file: true, console: true);
                         byte[] test_data = tests[Encoding.UTF8.GetString(id)];
-                        tests.Remove(Encoding.UTF8.GetString(id));
                         afltc.setFeedback(test_data, buff_msg.Skip(12).ToArray());
+                        tests.Remove(Encoding.UTF8.GetString(id));
                         LogLine("Hit Count: " + afltc.NewHitCount, file:true,console:true);
                         LogLine("Unique Path Count: " + afltc.NewPathCount, file: true, console: true);
                         LogLine("Last hit index: " + afltc.LastHitIndex + ", last new path index: "+ afltc.LastNewPathIndex, file: true, console: true);
