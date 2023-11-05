@@ -135,7 +135,7 @@ public class SmartHandler : BaseHandler
                         if (DM_TestController_list.Count == RECEIVED_BIN_COUNT)    //pop test case 
                         {
                             int currentIndexBeforeIncrement = currentIndex;
-                            DMTestController current_DM_TestController = GetNextDMTestController();
+                            DMTestController current_DM_TestController = new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);//GetNextDMTestController();
 
                             if (current_DM_TestController == null)
                                 return null;    // no bin files received yet
