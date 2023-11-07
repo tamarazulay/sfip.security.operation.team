@@ -12,6 +12,6 @@
     <VerifyUploadedFiles>false</VerifyUploadedFiles>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
-    <StartArguments>ESE_MANIFEST_DM 10.12.248.100</StartArguments>
+    <StartArguments>BPDT_DM  10.12.245.34 Smart</StartArguments>
   </PropertyGroup>
 </Project>
