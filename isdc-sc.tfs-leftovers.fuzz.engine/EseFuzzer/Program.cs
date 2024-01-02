@@ -80,7 +80,7 @@ namespace EseFuzzer
                     }
                     while (true)
                     {
-                        Thread.Sleep(100);
+                      
                         continue;
                     }
                 }

@@ -10,6 +10,9 @@ using AFL;
 using DataModelTestController;
 using System.Reflection;
 using System.Threading;
+using System.Security.Cryptography;
+using static EseFuzzer.CommandDataStruct;
+using System.ComponentModel;
 
 namespace EseFuzzer
 {
@@ -17,9 +20,11 @@ namespace EseFuzzer
     {
         protected int seed;
         protected int current_msg_size = -1;
+        protected int currentIndex = 0;   // Index to iterate the List of the DM Test Controller list or AFL Test Controller list 
         protected int iter_num;
         protected const int BufferSize = 1024;
         protected string data_model_name;
+        protected string dateFormat = "dddd, dd MMMM yyyy HH: mm:ss";
         public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
         protected static object logLock = new object();
         protected byte[] buffer_result = null;
@@ -31,6 +36,7 @@ namespace EseFuzzer
         protected string crack_bin_base_name = "crack_bin_file_{0}.bin";
         protected int RECEIVED_BIN_COUNT = 0;
         DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
+        protected List<uint> IDList = new List<uint>();
 
         public enum FuzzerCommand : uint
         {
@@ -40,77 +46,87 @@ namespace EseFuzzer
             SET_STRATEGY = 3,
             SET_BITMAP = 4,
             GENERATE_MODEL = 5
+                
         }
 
         public enum FuzzerStatus : uint
         {
-            Success = 200,
-            Error = 400,
-            Failure = 0xFFFFFFFF,
+            Success = 0,
+            Error = 1
         }
 
         public async Task StartServerAsync(string ip, int port)
         {
             IPAddress ipAddress = IPAddress.Parse(ip);
-            using (Socket serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+            //using (Socket serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
             {
-                serverSocket.Bind(new IPEndPoint(ipAddress, port));
-                serverSocket.Listen(10);
+                TcpListener listener = new TcpListener(IPAddress.Any, port);
 
-                LogLine("Server listening on {0}:{1}" + ipAddress + "" + port);
+                // Start listening for incoming connections
+                listener.Start();
 
+                LogLine("[StartServer] Server listening on " + ipAddress + ":" + port);
+                int instance = 1;
                 while (true)
                 {
-                    Socket clientSocket = await serverSocket.AcceptAsync();
-                    Task.Run(() => HandleClientAsync(clientSocket));
+                    // Accept incoming connections asynchronously
+                    TcpClient client = await listener.AcceptTcpClientAsync();
+
+                    // Handle each client asynchronously
+                    _ = HandleClientAsync(client, instance );
+                    instance++;
                 }
             }
         }
 
-        protected async Task HandleClientAsync(Socket clientSocket)
+        protected async Task HandleClientAsync(TcpClient clientSocket, int instance)
         {
-            byte[] buffer = new byte[BufferSize];
+            //byte[] buffer = new byte[BufferSize];
             try
             {
+                NetworkStream stream = clientSocket.GetStream();
+
+                byte[] buffer = new byte[10000];
+                
+                byte[] buffer_result2 = null;
+                int total_message_size = -1;
                 while (true)
                 {
-                    int received = await clientSocket.ReceiveAsync(new ArraySegment<byte>(buffer), SocketFlags.None);
+                    LogLine("[ReceiveCallback] [instance #" + instance + "]" , file: true, console: true);
+                    System.Array.Clear(buffer, 0, buffer.Length);
+                    int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length);
 
-                    if (received == 0)
-                        break;  // Client disconnected
-
-
-                    if (received > 0) //we recevied a packet
+                    if (bytesRead == 0)
                     {
-                        LogLine("[ReceiveCallback] received_number_of_bytes " + received, file: false, console: true);
-                        //todo: check if the size is like the received_number_of_bytes
-                        if (buffer_result == null) //if its the first packet take the message size and enable buffer_result
-                        {
-                            buffer_result = new byte[received];
-                            Buffer.BlockCopy(buffer, 0, buffer_result, 0, received);
-                            current_msg_size = getMessageSize(buffer);
-                        }
-                        else //add packet to buffer result
-                        {
-                            buffer_result = buffer_result.Concat(buffer.Take(received)).ToArray();
-                            System.Array.Clear(buffer, 0, buffer.Length);
-                        }
+                        // The client disconnected
+                        LogLine("[ReceiveCallback] breaking [instance #" + instance + "]", file: true, console: true);
+                        break;
                     }
-                    LogLine("[ReceiveCallback] buffer_result.Length, current_msg_size: " + buffer_result?.Length + ", " + current_msg_size, file: false, console: true);
-                    if (buffer_result?.Length == current_msg_size)
+                    if (buffer_result2 == null)
                     {
-                        int command_number = getCommandIdFromBuffer();
+                        total_message_size = getMessageSize(buffer);
+                        buffer_result2 = new byte[bytesRead];
+                        Buffer.BlockCopy(buffer, 0, buffer_result2, 0, bytesRead);
+                    }
+                    else //add packet to buffer result
+                    {
+                        buffer_result2 = buffer_result2.Concat(buffer.Take(bytesRead)).ToArray();
+                    }
+
+                    LogLine("[ReceiveCallback] [instance #" + instance + "] buffer_result.Length, total_size: " + buffer_result2?.Length + ", " + total_message_size, file: true, console: true);
+
+                    if (buffer_result2?.Length == total_message_size)
+                    {
+                        int command_number = getCommandIdFromBuffer(buffer_result2);
                         LogLine("[ReceiveCallback] Command ID: " + command_number, file: false, console: true);
-                        byte[] data = handleCommand(buffer_result, (FuzzerCommand)command_number, buffer_result.Length, to_aggregate: false);
-                        string message = System.Text.Encoding.UTF8.GetString(buffer, 0, received);
-                        Console.WriteLine("Received message: {0}", message);
-                        Console.WriteLine("Received message length:", message.Length);
+                        byte[] data = handleCommand(buffer_result2, (FuzzerCommand)command_number, buffer_result2.Length, to_aggregate: false);
+                        LogLine("[ReceiveCallback] return data - length: " + data?.Length + "\n\n", file: true, console: true);
 
                         // Echo the message back to the client
-                        await clientSocket.SendAsync(new ArraySegment<byte>((BitConverter.GetBytes(data.Length)), 0, 4), SocketFlags.None);
-                        if (data.Length > 4)
-                            await clientSocket.SendAsync(new ArraySegment<byte>(data, 0, data.Length), SocketFlags.None);
-                        buffer_result = null; //init buffer_result to prepare for next message
+                        //await clientSocket.SendAsync(new ArraySegment<byte>((BitConverter.GetBytes(data.Length)), 0, 4), SocketFlags.None);
+
+                        await stream.WriteAsync(data, 0, data.Length); //(new ArraySegment<byte>(data, 0, data.Length), SocketFlags.None);
+                        buffer_result2 = null; //init buffer_result to prepare for next message
                     }
                 }
             }
@@ -120,6 +136,8 @@ namespace EseFuzzer
             }
             finally
             {
+                LogLine("the client #"+ instance + " is closed :(  " , file: true, console: true);
+
                 clientSocket.Close();
             }
         }
@@ -163,13 +181,12 @@ namespace EseFuzzer
                 xml_file = "xml_file.xml";
                 File.WriteAllText(this.xml_file, this.xml_data);
                 RECEIVED_XML_FLAG = true;
-                //return new byte[] { 0x80, 0x0, 0x0, 0x0 };
-                return ReturnStatusToClient(FuzzerStatus.Success);
+                return GenerateResponseToClient(command: FuzzerCommand.SEND_XML, status: FuzzerStatus.Success, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
             catch (Exception e)
             {
                 LogLine("[handleCommand] Exception: " + e, console: true);
-                return ReturnStatusToClient(FuzzerStatus.Error);
+                return GenerateResponseToClient(command: FuzzerCommand.SEND_XML, status: FuzzerStatus.Error, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
         }
 
@@ -189,35 +206,54 @@ namespace EseFuzzer
         {
             try
             {
-                
-                crack_bin_file = string.Format(crack_bin_base_name, RECEIVED_BIN_COUNT);
                 var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
-                WriteBinDataToFile(bin_data, crack_bin_file);
-                RECEIVED_BIN_FLAG = true;
-                RECEIVED_BIN_COUNT++;
-                return ReturnStatusToClient(FuzzerStatus.Success);
+                using (SHA256 sha256 = SHA256.Create())
+                {
+                    // Compute hash from the byte array
+                    byte[] hash = sha256.ComputeHash(bin_data);
+
+                    byte[] uniqueId = new byte[4];
+                    Array.Copy(hash, uniqueId, 4);
+
+                    // Convert the bytes to an integer for display
+                    uint idValue = (uint)BitConverter.ToInt32(uniqueId, 0);
+
+                    //TODO: need to check if the folder/file is created before in case of restart 
+                    crack_bin_file = string.Format(crack_bin_base_name, idValue);
+                    LogLine($"the crack bin file is {crack_bin_file}");
+                    if (!IDList.Contains(idValue))
+                    {
+                        //do for on all the possible indirs and do hash and check its different from the calculated hash now
+                        // Store the hash in the list
+                        IDList.Add(idValue);
+                        //write bin to file if not exist from before
+                        WriteBinDataToFile(bin_data, crack_bin_file, idValue);
+                        RECEIVED_BIN_FLAG = true;
+                        RECEIVED_BIN_COUNT++;
+                    }
+                }
+                //return the id 
+                return GenerateResponseToClient(command: FuzzerCommand.SEND_BIN, status: FuzzerStatus.Success, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
             catch (Exception e)
             {
                 LogLine("[handleCommand] Exception: " + e, console: true);
                 RECEIVED_XML_FLAG = false;
-                return ReturnStatusToClient(FuzzerStatus.Error);
+                return GenerateResponseToClient(command: FuzzerCommand.SEND_XML, status: FuzzerStatus.Error, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
         }
         /// <summary>
         /// each class must override this function
         /// </summary>
         /// <param name="bin_data"></param>
-        protected virtual void WriteBinDataToFile(byte[] bin_data, string file_name = "")
-        {
-            //File.WriteAllBytes(file_name, bin_data);
-        }
+        protected abstract void WriteBinDataToFile(byte[] bin_data, string file_name = "", uint idValue = 0);
+        
         protected abstract byte[] HandleGetTestCase(byte[] bin_data, int size);
         protected virtual byte[] HandleSetStrategy(byte[] buff_msg)
         {
             try
             {
-                var status = FuzzerStatus.Failure;
+                var status = FuzzerStatus.Error;
                 var strategy = BuffToUInt32(buff_msg.Skip(8).ToArray());
                 if (Enum.IsDefined(typeof(DMTestController.TestStrategy), (DMTestController.TestStrategy)strategy))
                 {
@@ -225,18 +261,49 @@ namespace EseFuzzer
                     status = FuzzerStatus.Success;
                     LogLine("[handleCommand] new STRATEGY is " + fuzzStrategy);
                 }
-                return new byte[] { 0x80, 0x0, 0x0, 0x0 };
+                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Success, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
             catch (Exception ex)
             {
                 LogLine("[handleCommand] Exception: " + ex, console: true);
-                return null;
+                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Error, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
+        }
+        /// <summary>
+        /// return a test controller that now needs to pop test case
+        /// and increment the currentIndex 
+        /// </summary>
+        /// <param name="handlers"></param>
+        /// <param name="currentIndex"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        protected virtual T GetNextTestController<T>(List<T> inputList, ref int currentIndex)
+        {
+            if (inputList == null)
+            {
+                LogLine("[handleCommand] Exception:TestController_list is null", console: true);
+                throw new Exception("TestController_list is null");
+            }
+            LogLine($"[handleCommand] handlers list currentIndex = {currentIndex}", console: true);
+            var currController = inputList[currentIndex];
+            currentIndex = (currentIndex + 1) % RECEIVED_BIN_COUNT;
+
+            return currController;
         }
 
         protected abstract byte[] HandleSetBitMap(byte[] buff_msg);
 
         protected abstract byte[] HandleGenerateModel();
+
+        protected CommandStruct GenerateResponseToClient(FuzzerCommand command, FuzzerStatus status, byte[] data)
+        {
+            if (data == null)
+                data = new byte[0];
+            CommandDataHeader header = new CommandDataHeader(commandId: (int)command, status: (int)status, dataSize: data.Length);
+            CommandDataStruct cmdDataStruct = new CommandDataStruct(data: data);
+            CommandStruct cmdStruct = new CommandStruct(header, data: cmdDataStruct);
+            return cmdStruct;
+        }
 
         //public abstract byte[] handleCommand(byte[] buff_msg, FuzzerCommand command, int size, bool to_aggregate = false);
 
@@ -248,9 +315,9 @@ namespace EseFuzzer
             return (UInt32)x[0] + (UInt32)(x[1] << 8) + (UInt32)(x[2] << 16) + (UInt32)(x[3] << 24);
         }
 
-        public int getCommandIdFromBuffer()
+        public int getCommandIdFromBuffer(byte[] data)
         {
-            var command = buffer_result.Take(4);
+            var command = data.Take(4);
             var temp_buff = command.ToArray();
             int result = BitConverter.ToInt32(temp_buff, 0);
             return result;
@@ -264,7 +331,7 @@ namespace EseFuzzer
             return result;
         }
 
-        public static void LogLine(string message, bool file = true, bool console = false)
+        public static void LogLine(string message, bool file = true, bool console = true)
         {
             if (string.IsNullOrWhiteSpace(message)) return;
             if (file)

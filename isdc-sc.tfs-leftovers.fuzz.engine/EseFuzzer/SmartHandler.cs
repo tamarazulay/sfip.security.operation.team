@@ -24,31 +24,34 @@ public class SmartHandler : BaseHandler
     DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
     private int id = 0;
     private List<DMTestController> DM_TestController_list = new List<DMTestController>();
-    private int currentIndex = 0;   // Index to iterate the DMTestController list
+
 
     public SmartHandler(string data_model_name, string ip, int seed = 0, int iteration_number = 0)
     {
         LogLine("[StartServer] IP: " + ip + ", Port: ");
-        LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+        LogLine(DateTime.Now.ToString(dateFormat));
         this.data_model_name = data_model_name;
         this.seed = seed;
         this.iter_num = iteration_number;
-        StartServerAsync(ip, 8080);
+        _ = StartServerAsync(ip, 8080);
     }
 
-    protected override void WriteBinDataToFile(byte[] bin_data, string path="")
+    protected override void WriteBinDataToFile(byte[] bin_data, string path="", uint idValue = 0)
     {
-        File.WriteAllBytes(path, bin_data);
+        path = Path.Combine(path, idValue.ToString());
+        if (!File.Exists(path))
+            File.WriteAllBytes(path, bin_data);
     }
 
     protected override byte[] HandleGenerateModel()
     {
+        //in the generate we will get id in the buffer and check if need to create a new one or not
         try
         {
             if (DM_TestController_list.Count != RECEIVED_BIN_COUNT) //init DM1_TestCaseControler
             {
                 DMTestController temp;
-                DM_TestController_list.Clear(); // TODO not sure if necessary
+                DM_TestController_list.Clear();
 
                 for (int i = 0; i < RECEIVED_BIN_COUNT; i++)
                 {
@@ -62,23 +65,22 @@ public class SmartHandler : BaseHandler
                     while (temp_iter_num-- > 0) { temp.popTestCase(); }    // jump to right iteration / pop through all previous iterations
 
                     DM_TestController_list.Add(temp);
+                    LogLine("[handleCommand] The random seed is: " + temp.RandomSeed);
+                    LogLine("[handleCommand] Iter_number is " + this.iter_num);
+                    LogLine("[handleCommand] Strategy is " + fuzzStrategy + "\n");
                 }
-
-                LogLine("[handleCommand] The random seed is: " + this.seed);
-                LogLine("[handleCommand] Iter_number is " + this.iter_num);
-                LogLine("[handleCommand] Strategy is " + fuzzStrategy + "\n");
-
             }
-            return ReturnStatusToClient(FuzzerStatus.Success);
+            return GenerateResponseToClient(command: FuzzerCommand.GENERATE_MODEL, status: FuzzerStatus.Success, data: null).ToByteArray();
 
         }
         catch (Exception e)
         {
             LogLine("[handleCommand] Exception: " + e, console: true);
             RECEIVED_BIN_FLAG = false;
-            return ReturnStatusToClient(FuzzerStatus.Error);
+            return GenerateResponseToClient(command: FuzzerCommand.GENERATE_MODEL, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
     }
+
     protected override byte[] HandleGetTestCase(byte[] bin_data, int size)
     {
         try
@@ -92,7 +94,7 @@ public class SmartHandler : BaseHandler
             if (DM_TestController_list.Count == RECEIVED_BIN_COUNT)    //pop test case TODO: if DM is not init
             {
                 int currentIndexBeforeIncrement = currentIndex;
-                DMTestController current_DM_TestController = GetNextDMTestController();//new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
+                DMTestController current_DM_TestController = GetNextTestController(DM_TestController_list, ref currentIndex);//new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
                
                 if (current_DM_TestController == null)
                     return null;    // no bin files received yet
@@ -112,7 +114,7 @@ public class SmartHandler : BaseHandler
                 byte[] serialized_DM_Value_and_id = new byte[id.Length + serialized_DM_Value1.Length];
                 System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                 System.Array.Copy(serialized_DM_Value1, 0, serialized_DM_Value_and_id, id.Length, serialized_DM_Value1.Length);
-                LogLine("[GetTestCase] " + DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+                LogLine("[GetTestCase] " + DateTime.Now.ToString(dateFormat));
                 var crack_bin_file2 = System.Text.Encoding.Default.GetString(id) + "_" + current_DM_TestController.TestIndex + ".bin";
 
                 File.WriteAllBytes(crack_bin_file2, serialized_DM_Value_and_id);
@@ -126,27 +128,12 @@ public class SmartHandler : BaseHandler
         catch (Exception e)
         {
             LogLine("[handleCommand] Exception: " + e, console: true);
-            return ReturnStatusToClient(FuzzerStatus.Error);
+            return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();        
         }
-        return ReturnStatusToClient(FuzzerStatus.Error);
     }
+
     protected override byte[] HandleSetBitMap(byte[] buff_msg)
     {
         throw new Exception("Set Bit map is not suit for Smart Peach");
-    }
-
-    private DMTestController GetNextDMTestController()
-    {
-        if (DM_TestController_list == null)
-        {
-            LogLine("[handleCommand] Exception:DM_TestController_list is null", console: true);
-            throw new Exception("DM_TestController_list is null");
-        }
-        LogLine($"[handleCommand] DM currentIndex = {currentIndex}", console: true);
-        DMTestController currDMControoler = DM_TestController_list[currentIndex];
-        currentIndex = (currentIndex + 1) % RECEIVED_BIN_COUNT;
-        
-        return currDMControoler;
-
     }
 }
