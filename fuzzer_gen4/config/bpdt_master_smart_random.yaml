@@ -1,0 +1,15 @@
+feature: manifest
+inject_method:
+  external: bb
+flow: black_box
+host_data:
+  is_smart: true
+  is_master: true
+  is_feedback: false
+  ip: 10.12.245.38
+  host_name: sys_SecOP
+  password: Securityoperation111!
+  data_model: ESE_MANIFEST_DM
+  xml_path: data/bpdt/bpdt.xml
+  crack_path: data/ese_image.bin
+  strategy: random
