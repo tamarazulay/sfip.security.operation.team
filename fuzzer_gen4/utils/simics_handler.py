@@ -21,12 +21,14 @@ class SimicsHandler:
         self.print_thread = None
         self.simics_buf = ""
         self.build_path = os.path.join(curr_dir, "..","..","build")
+        self.build_path_no_instru = os.path.join(curr_dir, "..","..","build_no_instru")
         self.spi_image_path = os.path.join(curr_dir, "..","..","build", "SPI_image.bin")
         self.working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
         self.root_dir = str(os.path.basename(os.path.dirname(
                                         os.path.dirname(
                                             os.path.dirname(
                                                 os.path.abspath(curr_dir))))))
+
     def __new__(cls):
         if not hasattr(cls, 'instance'):
             cls.instance = super(SimicsHandler, cls).__new__(cls)
@@ -39,6 +41,7 @@ class SimicsHandler:
             cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}', "--port", "1235"]
             self.pty, tty = pty.openpty()
             self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
+
             if self.proc:
                 self.stop_printing = False
                 self.print_thread = threading.Thread(target=self.print_thread_f,
@@ -47,7 +50,7 @@ class SimicsHandler:
                 self.pid = self.proc.pid
 
             add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
-           
+
         except Exception as e:
             try:
                 if self.proc:
@@ -62,16 +65,22 @@ class SimicsHandler:
                 raise Exception(e)
 
     def stop_simics(self):
-        add_info_message('[SimicsHandler] Stoping the simics:')
+        add_info_message('[SimicsHandler] Stopping simics')
         os.write(self.pty, b"\x03") #control-c  
 
-    def write_message_to_simics(self, message, delay=1):
+    def write_message_to_simics(self, msg, delay=1):
         try:
             if self.pty:
                 add_info_message('[SimicsHandler] Writing the below message to simics console:')
-                add_info_message(f'[SimicsHandler] {message}')
-                os.write(self.pty, f"{message}\n".encode())
+                
+                if isinstance(msg, str):
+                    add_info_message(f'[SimicsHandler] before encode {msg}')
+                    msg = f'{msg}\n'.encode()
+                    add_info_message(f'[SimicsHandler] {msg}')
+                # msg = f'{msg}\n'
+                os.write(self.pty, msg)
         except Exception as err:
+            add_error_message(f'[SimicsHandler1] Exception in write_message_to_simics\n{err}')
             raise Exception(err)
         time.sleep(delay)
 
@@ -95,10 +104,10 @@ class SimicsHandler:
                     os.killpg(self.pid, signal.SIGTERM)
             except: pass
                 # kill simics subprocess
-            try:
-                self.proc.kill()
-                self.proc = None
-            except: pass
+
+            self.proc.kill()
+            self.proc = None
+
             add_info_message('[SimicsHandler] Quit simics is done')
 
     def continue_simics(self):
@@ -126,10 +135,17 @@ class SimicsHandler:
                 time.sleep(0.1)
 
     def simics_dump_memory(self,start, length,filename):
-        self.__remove_file("../../simics_logs/{}".format(filename))
-        dump_memory="esesbx.ese.processor0.mem[0][0].save-file start = {} length = {} filename = {}\n".format(hex(start),hex(length),filename).encode()
-        os.write(self.pty, dump_memory)
-        time.sleep(0.1)
+        filepath = f"../../simics_logs/{filename}"
+        self.__remove_file(filepath)
+
+        if not os.path.exists(filepath):
+            dump_memory = f"esesbx.ese.processor0.mem[0][0].save-file -overwrite start = {hex(start)} length = {hex(length)} filename = {filename}"
+            self.write_message_to_simics(dump_memory, delay=1)
+
+        if os.path.exists(filepath):
+            return filepath
+
+        raise FileNotFoundError('[SimicsHandler] Cant create dump memory using simics')
 
     def simics_load_memory(self,filename,offset):
         load_physical_memory="esesbx.ese.processor0.mem[0][0].load-file offset = {} filename = {}\n".format(offset,filename).encode()
@@ -138,6 +154,4 @@ class SimicsHandler:
 
     def __remove_file(self, filename):
         if os.path.exists(filename):
-            os.remove(filename)    
-        
-    
+            os.remove(filename)

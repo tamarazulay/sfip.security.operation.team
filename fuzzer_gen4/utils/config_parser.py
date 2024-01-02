@@ -206,7 +206,6 @@ def parse_config(config_file_path: str):
         host_data.strategy = temp_strategy
 
         config.host_data = host_data
-        
         if host_data.is_smart and host_data.is_feedback:
             print('***AFL***')
             config.fuzzer = 'AFL'

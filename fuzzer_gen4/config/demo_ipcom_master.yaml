@@ -1,0 +1,17 @@
+feature: ip_com
+inject_method:
+  external: bb
+flow: black_box
+host_data:
+  is_smart: true
+  is_master: true
+  is_feedback: true
+  ip:  10.12.245.34
+  host_name: sys_SecOP
+  password: Securityoperation111!
+  data_model: IPCOM_HDR_DM
+  xml_path: data/ipcom/ipcom.xml
+  strategy: random
+  crack_path:
+    - data/ipcom/ip_com_fwup_send_image_package_info_request.bin
+    - data/ipcom/ip_com_imr_send_enabled_features_notify.bin

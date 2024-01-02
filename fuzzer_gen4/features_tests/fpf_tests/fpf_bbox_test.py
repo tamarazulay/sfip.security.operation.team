@@ -50,6 +50,10 @@ class FpfBboxTest(AbstractTestClass):
             add_exception_message(f'[fpf_bbox_test] Exception in execute_test\n{err}')
 
     def run_test(self):
-        self.pre_test()
-        self.execute_test()
-        self.post_test()
+        try:
+            self.pre_test()
+            self.execute_test()
+        except Exception as e:
+            add_error_message(f'[run_test] {e}')
+        finally:
+            self.post_test()
