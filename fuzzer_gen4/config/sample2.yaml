@@ -6,11 +6,13 @@ host_data:
   is_smart: true
   is_feedback: true
   is_master: true
-  ip: 10.12.248.100
-  host_name: sys_secop
+  ip: 10.12.245.34
+  host_name: sys_secop 
   password: Securityoperation111!
-  data_model: ESE_MANIFEST_DM
-  xml_path: data/bpdt.xml
-  crack_path: ese_image.bin
+  data_model: BPDT_DM
+  xml_path: data/bpdt/bpdt.xml
+  crack_path: 
+    - data/bpdt/bpdt.bin
+#    - data/bpdt/bpdt.bin
   strategy: shuffle
   seed: 2105498237

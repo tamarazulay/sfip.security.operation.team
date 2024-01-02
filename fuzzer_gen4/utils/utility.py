@@ -1,14 +1,18 @@
 import random
-import shutil
 import smtplib
 import socket
 import sys
+import os
 from .log_wrapper import *
 from .data_generator import *
 #from pypsexec.client import Client
+image_path = os.path.join(os.getcwd() ,"..","build_no_instru", "SPI_image.bin")
+from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, byref
+
+offset_and_length = {}
+
 
 class MyRandom:
-
     def __new__(cls):
         if not hasattr(cls, 'instance'):
             cls.instance = super(MyRandom, cls).__new__(cls)
@@ -36,11 +40,12 @@ class FlowToFuzz:
         self.dynamic_data = str(dynamic_data)
         self.args = []
         self.feature = feature
-        
+
     def store_args(self, args):
         for arg in args:
             add_info_message(f'[store_args] {arg.name},{arg.type}, {arg.value_data_list}')
             self.args.append(Argument(arg.name,arg.type, arg.value_data_list))
+
 
 def get_ese_image_from_spi_image(image_path):
     # Parse SPI_image file to get the ese region and save this as region as ese_image.bin file
@@ -59,15 +64,177 @@ def get_ese_image_from_spi_image(image_path):
         with open('ese_image.bin', 'wb') as ese_img:
             ese_img.write(spi_img.read(bpdt1_size))
 
-    return bpdt1_size
+    split_features_into_bin_files()
+
+
+def split_features_into_bin_files():    
+    add_info_message("[split_features_into_bin_files] creating bin files from the ese_image")
+    class BpdtHeader(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('signature', c_uint32),
+            ('descriptor_count', c_uint16),
+            ('version', c_uint8),
+            ('bpdt_config', c_uint8),
+            ('crc32', c_uint32),
+            ('ifwi_version', c_uint32),
+            ('reserved', c_uint32 * 2)
+        ]
+
+    class BpdtEntry(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('type', c_uint32),
+            ('sub_partition_offset', c_uint32),
+            ('sub_partition_length', c_uint32)
+        ]
+    
+    class CpdHeader(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('header_marker', c_uint32),
+            ('num_of_entries', c_uint32),
+            ('header_version', c_uint8),
+            ('entry_version', c_uint8),
+            ('header_length', c_uint8),
+            ('rsvd', c_uint8),
+            ('partition_name', c_uint32),
+            ('crc32', c_uint32)
+        ]
+
+    class CpdEntry(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('name', c_uint8 * 12),
+            ('offset', c_uint32),
+            ('length', c_uint32),
+            ('reserved', c_uint32)
+        ]
+
+    class CpdExtHeader(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('version', c_uint32),
+            ('size', c_uint32),
+            ('num_of_extensions', c_uint32),
+            ('reserved', c_uint32),
+            ('reserved', c_uint8*8),
+            ('crc32', c_uint32)
+            
+        ]
+
+    class CpdExtInfo(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('ext_type', c_uint32),
+            ('ext_size', c_uint32),
+            ('ip_version', c_uint64),
+            ('ip_svn', c_uint32),
+            ('device_id', c_uint64 * 16),
+            ('reserved', c_uint8 * 16)
+        ]
+
+    class ManifestHdr(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('hdr_part1', c_uint8 * 24),
+            ('manifest_size', c_uint32),
+            ('hdr_part2', c_uint8 * 100),
+            ('rsa_pub_key', c_uint8 * 384),
+            ('exp', c_uint32),
+            ('sign', c_uint8 * 384)
+        ]
+    
+    class ManifestExt(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('extension_type', c_uint32),
+            ('extension_length', c_uint32),
+            ('package_name', c_uint32),
+            ('vcn', c_uint32),
+            ('svn', c_uint32),
+            ('partition_usage', c_uint8 ),
+            ('rsvd', c_uint8 ),
+            ('fw_type', c_uint8),
+            ('fw_sub_type', c_uint8),
+            ('num_of_modules', c_uint8),
+            ('reserved', c_uint8*15)
+        ]
+    
+    class ManifestExtModule(Structure):
+        '''structure'''
+        _pack_ = 1
+        _fields_ = [
+            ('name', c_uint8 * 12),
+            ('type', c_uint8),
+            ('hash_algo', c_uint8),
+            ('reserved', c_uint16),
+            ('metadata_size', c_uint32),
+            ('metadata_hash', c_uint8*48)
+        ]
+    with open('ese_image.bin', 'rb+') as ese_img:
+        bpdt_header = BpdtHeader()
+        bpdt_entries = []
+        ese_img.readinto(bpdt_header)
+        with open('data/bpdt/bpdt.bin', 'wb+') as f_img:
+            f_img.write(bpdt_header)
+            for x in range(bpdt_header.descriptor_count):
+                bpdt_entry = BpdtEntry()
+                ese_img.readinto(bpdt_entry)
+                bpdt_entries.append(bpdt_entry)
+                f_img.write(bpdt_entry)
+        
+        ese_img.seek(bpdt_entries[0].sub_partition_offset)
+        
+        offset_and_length["BPDT_DM"] = {"length": sizeof(BpdtHeader) + bpdt_header.descriptor_count * sizeof(BpdtEntry) , "offset": 0 }
+        cpd_header = CpdHeader()
+        cpd_entries = []
+        ese_img.readinto(cpd_header)
+        with open('data/cpd/cpd.bin', 'wb+') as f_img:
+            f_img.write(cpd_header)
+            for x in range(cpd_header.num_of_entries):
+                cpd_entry = CpdEntry()
+                ese_img.readinto(cpd_entry)
+                cpd_entries.append(cpd_entry)
+                f_img.write(cpd_entry)
+            cpd_ext_header = CpdExtHeader()
+            ese_img.readinto(cpd_ext_header)
+            f_img.write(cpd_ext_header)
+            cpd_header_info = CpdExtInfo()
+            ese_img.readinto(cpd_header_info)
+            f_img.write(cpd_header_info)
+        cpd_file_size = sizeof(CpdHeader) + cpd_header.num_of_entries * sizeof(CpdEntry) + sizeof(CpdExtHeader) + sizeof(CpdExtInfo)
+        offset_and_length["CPD_DM"] = {"length": cpd_file_size, "offset": bpdt_entries[0].sub_partition_offset }
+        manifest_offset = ese_img.tell()
+
+        manifest_header = ManifestHdr()
+        manifest_ext = ManifestExt()
+        ese_img.readinto(manifest_header)
+        ese_img.readinto(manifest_ext)
+        with open('data/mfst/manifest.bin', 'wb+') as f_img:
+            f_img.write(manifest_header)
+            f_img.write(manifest_ext)
+            for x in range(manifest_ext.num_of_modules):
+                manifest_ext_module = ManifestExtModule()
+                ese_img.readinto(manifest_ext_module)
+                f_img.write(manifest_ext_module)
+        offset_and_length["MANIFEST_DM"] = {"length": sizeof(ManifestHdr) + sizeof(ManifestExt) + sizeof(ManifestExtModule)*manifest_ext.num_of_modules, "offset": manifest_offset  }
+        add_info_message(f'[Utility] features in ese file:\n {offset_and_length}')
 
 
 def send_mail_in_exception(date):
-    smtpServer='smtp.intel.com'      
-    fromAddr='secop@intel.com'         
-    #toAddr=['tamar.azulay@intel.com' ,  'idan.levy@intel.com' , 'izhak.haddad@intel.com' , 'zecharye.galitzky@intel.com' ]
-    toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com' ]
-    subject = 'ESE Fuzzer found an issue!!! :)' 
+    smtpServer='smtp.intel.com'
+    fromAddr='secop@intel.com'
+    toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']
+    subject = 'ESE Fuzzer found an issue!!! :)'
     msg = f'Subject:{subject}\n\nHello! \nPlease take a look, the log exists under {date} folder.\
             \n\n Host name: {socket.gethostname()}'
     server = smtplib.SMTP(smtpServer,25)

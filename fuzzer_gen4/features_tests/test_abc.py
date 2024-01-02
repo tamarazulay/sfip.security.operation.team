@@ -21,7 +21,7 @@ from utils.simics_handler import SimicsHandler
 
 class AbstractTestClass(ABC):
     def __init__(self, data):
-        self.non_excpeted_prints = ["bbb", "FW exception!!!"] #looking for these prints in ese log
+        self.non_excpeted_prints = ["FW exception"] #looking for these prints in ese log
         self.data_from_test = data
         self.simics_handler = SimicsHandler()
         self.delay = 2
@@ -30,6 +30,7 @@ class AbstractTestClass(ABC):
         self.soc = None
         self.cli = None
         self.rc = None
+        self.ids = None
 
         self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
         if not os.path.exists(self.ese_log):
@@ -67,32 +68,36 @@ class AbstractTestClass(ABC):
                                                                            fuzzer=self.data_from_test.fuzzer)
 
                 if self.cli is None:
-                    add_error_message('[TestABC] Error running service')
-                    raise_exit_code()
+                    raise Exception('[TestABC] Error running service')
 
                 self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
                 
-                if self.is_master:
-                    xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
-                    self.smart_fuzzer_setup.send_to_server(self.soc, xml_data)
-                    self.smart_fuzzer_setup.xml_path = xml_path
-                    self.smart_fuzzer_setup.xml_sent = True
-                    time.sleep(1)
+                if self.soc is None:
+                    raise Exception('[TestABC] Error connecting to server')
                 
+                # TODO all the generation must go to each ese[i] 
+                #if self.is_master:
+                xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
+                self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
+                self.smart_fuzzer_setup.xml_path = xml_path
+                self.smart_fuzzer_setup.xml_sent = True
                 self.smart_fuzzer_setup.bin_list = crack_bin
                 
                 add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
                 for bin_path in self.smart_fuzzer_setup.bin_list:
+                    print()
                     if not os.path.exists(bin_path):
                         continue
                     
                     bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
-                    self.smart_fuzzer_setup.send_to_server(self.soc, bin_data)
+                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, bin_data)
+
                 add_info_message('[TestABC] Done Sending Bin Files')
+                print()
 
                 if self.data_from_test.host_data.strategy:
                     self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
-
+                self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
             except Exception as e:
                 add_exception_message(f"[TestABC] Exception in pre_test\n{e}")
                 raise_exit_code()
@@ -105,8 +110,6 @@ class AbstractTestClass(ABC):
             file.write('simics_log')
 
         self.simics_handler.open_simics("run_ideal_standalone.simics")
-        time.sleep(2)
-
         self.simics_handler.continue_simics()
 
         cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"

@@ -30,12 +30,11 @@ class ManifestFwuTest(AbstractTestClass):
         add_info_message('[manifest_fwu_test] Starting execute test...')
         try:
             i=0
-            ese_size = self.black_box_utils.get_ese_image(socket = self.soc, is_master = self.is_master, smart_fuzzer=self.smart_fuzzer_setup)
             while(True):
                 pass
                 i+=1
-                test_case_data = self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size, delay = 1,socket = self.soc, smart_fuzzer=self.smart_fuzzer_setup) 
-                time.sleep(2)
+                self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size=0, \
+                    delay = 1,socket = self.soc, smart_fuzzer=self.smart_fuzzer_setup, data_model = self.data_from_test.host_data.data_model ) 
                 if self.monitor.is_crashed():
                     data = {"feature":"manifest", "data":""}
                     self.flow_in_crash(data)
@@ -43,17 +42,17 @@ class ManifestFwuTest(AbstractTestClass):
                     return
                 if self.data.host_data.is_feedback:
                     bitmap = self.coverage.get_feedback()
-                    self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap, test_case_data)
-            
-            self.simics_handler.quit_simics()
-            add_info_message('Complete to run the test')
-        except Exception as err:
-            add_error_message(f"Exception in execute_test!!!\n {err}")
-            self.simics_handler.quit_simics()
-        
-    def run_test(self):
-        self.pre_test()
-        self.execute_test()
-        self.post_test()
-        
+                    add_info_message("now sending bitmap message")
+                    self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
 
+        except Exception as err:
+            add_exception_message(f"Exception in execute_test!!!\n {err}")
+
+    def run_test(self):
+        try:
+            self.pre_test()
+            self.execute_test()
+        except Exception as e:
+            add_error_message(f'[run_test] {e}')
+        finally:
+            self.post_test()

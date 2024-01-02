@@ -17,6 +17,48 @@ class SmartFuzzerCommand(Enum):
     GET_TEST_CASE = 2
     SET_STRATEGY = 3
     SET_FEEDBACK = 4
+    GENERATE_MODEL = 5
+    
+class FuzzerStatus(Enum):
+    SUCCESS = 0
+    FAILED = 1
+    
+
+class CommandDataStruct:
+    def __init__(self, data):
+        self.data = data
+
+    @classmethod
+    def from_byte_array(cls, byte_array):
+        return cls(byte_array)
+
+class CommandDataHeader:
+    def __init__(self, command_id, status, data_size):
+        self.command_id = command_id
+        self.status = status
+        self.data_size = data_size
+
+    @classmethod
+    def from_byte_array(cls, byte_array):
+        command_id, status, data_size = unpack('<iii', byte_array)
+        return cls(command_id, status, data_size)
+    
+class CommandStruct:
+    def __init__(self, header, data):
+        self.header = header
+        self.data = data
+
+    @classmethod
+    def from_byte_array(cls, byte_array):
+        header_size = calcsize('<iii')
+        header_bytes = byte_array[:header_size]
+        data_bytes = byte_array[header_size:]
+
+        header = CommandDataHeader.from_byte_array(header_bytes)
+        data = CommandDataStruct(data_bytes)
+
+        return cls(header, data)
+
 
 class PeachSmartFuzzer:
     
@@ -27,19 +69,10 @@ class PeachSmartFuzzer:
     
     def __init__(self, instance_id ) -> None:
         add_info_message(f"[PeachSetup] Instance id: {instance_id}")
-        self.id= instance_id
+        init_instance_id = 0
+        self.id= init_instance_id.to_bytes(4, 'big') 
+        self.test_case = None
         add_info_message("[PeachSetup] Peach Smart Fuzzer")
-		
-    def send_bitmap(self, soc, bitmap, testcase):
-        
-        # bbox command to get the bitmap data
-        add_info_message(f"[PeachSetup] Send_bitmap_data")
-        #data = testcase + bitmap
-        data_len = len(bitmap)
-        
-        send_bitmap_message = pack(f"<ii{data_len}s", int(SmartFuzzerCommand.SET_FEEDBACK.value),len(bitmap)+8, bitmap)
-        self.send_to_server(soc, send_bitmap_message)
-        add_info_message("[SendBitmap] Complete to send bit map to peach env")
         
     def prepare_send_xml_message(self, xml_file_path):
         add_info_message('[PeachSetup] Preparing XML file to send to server')
@@ -57,38 +90,139 @@ class PeachSmartFuzzer:
         add_info_message('[PeachSetup] Preparing Crack bin file to send to server')
         with open(bin_path, "rb") as crack_bin_file:
             bin_content = crack_bin_file.read()
-        
         bin_length = len(bin_content)
         x = pack(f"<ii{bin_length}s", int(SmartFuzzerCommand.SEND_BIN.value),
                 bin_length+8, bin_content)
-        
         return x
 
     def prepare_get_testcase_message(self):
         add_info_message('[PeachSetup] Preparing GetTestCase to send to server')
-        my_str_as_bytes = str.encode(self.id, encoding="utf-8")
+        my_str_as_bytes = self.id#str.encode(self.id, encoding="utf-8")
         id_length = len(my_str_as_bytes)
-        x = pack(f"<ii{id_length}s", int(SmartFuzzerCommand.GET_TEST_CASE.value),int(12), my_str_as_bytes)
+        x = pack(f"<ii{id_length}s", int(SmartFuzzerCommand.GET_TEST_CASE.value)
+                 ,int(12)
+                 ,my_str_as_bytes)
         return x
+
+    def handle_received_header(self, header):
+        parsed_header = CommandDataHeader.from_byte_array(header)
+        add_info_message(f'[handle_received_header] Header received: {parsed_header.__dict__}')
+
+        if parsed_header.status != FuzzerStatus.SUCCESS.value:
+            raise Exception('[send_and_receive_data] Received status error from peach')
+        
+        return parsed_header
+
+    def handle_received_data(self, data, command_id):
+        parsed_command = CommandDataStruct.from_byte_array(data)
+        
+        if command_id == SmartFuzzerCommand.GET_TEST_CASE.value:
+            data = self.parse_command_get_test_case(parsed_command)
+            add_info_message(f"[PeachSetup] TestCase: {data}")
+        
+        else:
+            self.parse_command_default(parsed_command)
+
+        return data
+        
+        # dont catch the exception, we want the script to exit
+        # except Exception as e:
+        #     add_exception_message(e)
+
+    def parse_command_default(self, parsed_command):
+        add_info_message(f'[parse_command_default] {parsed_command.__dict__}')
+        
+    def parse_command_get_test_case(self, parsed_command):
+        # add_info_message(f'[parse_command_get_test_case] {parsed_command.__dict__}')
+        self.id = parsed_command.data[:4]
+        add_info_message(f"[PeachSetup] Received testcase belong to id {int.from_bytes(self.id, byteorder='little')}")
+        print(f'id: {self.id}')
+        self.test_case = parsed_command.data[4:]
+        return self.test_case
+
+    def send_and_receive_data(self, soc, data):
+        #here we send the message request
+        add_info_message('[PeachSetup] Sending to server...')
+        soc.sendall(data)
+        
+        #here we get the response from server 
+        add_info_message('[PeachSetup] Receiving from server...')
+        message_from_server = soc.recv(1024)
+        print(message_from_server)
+        recv_header = message_from_server[:12]#TODO: find a way to get the size of a header struct
+        # TODO how to get in python the size of the struct
+        
+        header = self.handle_received_header(recv_header)
+        
+        recv_data = message_from_server[12:] #TODO: find a way to get the size of a header struct
+        expected_data_size_from_server = header.data_size
+        add_info_message(f'[PeachSetup] The data_size_from_server: {expected_data_size_from_server}')
+        
+        #data_to_read_size = int.from_bytes(data_to_read_size,"little")
+        rec_data_size = len(message_from_server) - 12 #TODO: find a way to get the size of a header struct
+        add_info_message(f'[PeachSetup] The data_size_from_server without header: {rec_data_size}')
+        
+        while rec_data_size != expected_data_size_from_server:
+            data = soc.recv(1024)
+            recv_data += data
+            rec_data_size += len(data)
+        
+        data = self.handle_received_data(recv_data, header.command_id)
+        
+        add_info_message('[PeachSetup] Done receiving from server')
+        add_debug_message(f'[PeachSetup] Data received: {repr(recv_data)}')
+        return data    # TODO what to return?
+        
+        # dont catch the exception, we want the script to exit
+        # except socket.timeout as e:
+        #     add_info_message(f"TimeoutError none returned retrying to send the message \n {e}")
+        #     return None
     
-    def send_to_server(self, s, msg):
-        add_info_message('[SendToServer] Sending Message to server...')
-        s.sendall(msg)
-        received_data = s.recv(1024)
-        while(received_data is None):
-            add_error_message("[SendToServer] Data from peach is none, retrying to receive data")
-            received_data = s.recv(4)
-        add_info_message(f'[SendToServer] Received after sending: {repr(received_data)}')
-   
+    def send_bitmap(self, soc, bitmap):
+        print()
+        add_info_message('[PeachSetup] Sending bitmap to server')
+        add_info_message(f"[PeachSetup] The id is {int.from_bytes(self.id, byteorder='little')}")
+        # id_as_bytes = self.id #str.encode(self.id, encoding="utf-8")
+        # id_len = len(id_as_bytes)
+        
+        data_len = len(bitmap)
+        test_len = len(self.test_case)
+        total_msg = data_len + len(self.id) + 12 + test_len
+        
+        add_info_message(f"[PeachSetup] Send_bitmap_data, size is {data_len}, test len: {test_len}, msg size: {total_msg} ")
+        send_bitmap_message = pack(f"<ii{len(self.id)}si{test_len}s{data_len}s", 
+                                   int(SmartFuzzerCommand.SET_FEEDBACK.value), 
+                                   total_msg,
+                                   self.id,
+                                   test_len,
+                                   self.test_case,
+                                   bitmap)
+        
+        self.send_and_receive_data(soc, send_bitmap_message)
+        add_info_message("[SendBitmap] Complete to send bitmap to server")
+        print()
+
     def send_smart_fuzzer_strategy(self, soc, strategy_to_set):
+        print()
         add_info_message('[PeachSetup] Sending Strategy to server')
         if strategy_to_set is None or strategy_to_set not in [s.name for s in strategy]:
             add_exception_message('[PeachSetup] Invalid Strategy')
             return
         strategyBytes = strategy[strategy_to_set].value.to_bytes(4, "little")
         msg = pack("<ii4s", int(SmartFuzzerCommand.SET_STRATEGY.value),int(12), strategyBytes)
-        self.send_to_server(soc, msg)
+        self.send_and_receive_data(soc, msg)
+        add_info_message('[PeachSetup] Done Sending Strategy to server')
+        print()
 
+    def send_smart_fuzzer_generate_model(self, soc):
+        print()
+        add_info_message('[PeachSetup] Sending generate model to server')
+        msg = pack("<ii", int(SmartFuzzerCommand.GENERATE_MODEL.value),int(8))
+        data = self.send_and_receive_data(soc, msg)
+        add_info_message('[PeachSetup] Done Sending generate model to server')
+        print()
+        return data
+    
     def run_exe(self, c, ip, data_model, seed, iteration_number, fuzzer):
         add_info_message('[run_exe] Running EseFuzzer.exe...')
 
@@ -99,31 +233,31 @@ class PeachSmartFuzzer:
         for ran in new:
             if "EseFuzzer.exe" in str(ran):
                 is_peach_running = True
-        
+                add_info_message('[run_exe] EseFuzzer.exe is already running')
+
         if not is_peach_running:
             args = ' '.join([data_model, ip, seed, iteration_number, fuzzer])
             c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
                                             asynchronous = True,
                                             working_dir = "C://Peach_ESE_fuzzer",
                                             arguments=args)
-        
+
         add_info_message('[run_exe] EseFuzzer.exe is up')
 
     def connect_and_run_service(self, ip, username, password, data_model, fuzzer, seed=None, iter=None):
         try:
             add_info_message('[connect_and_run_service] Running service...')
             add_info_message(f'[connect_and_run_service] IP: {ip}')
-            
+
             cli = Client(ip, username, password)
             cli.connect()
             cli.create_service()
-            
+
             add_info_message('[connect_and_run_service] Service created')
 
             # after creating the service, you can run multiple exe's without
             # reconnecting
             self.run_exe(cli, ip, data_model, seed, iter, fuzzer)
-
             return cli
         except Exception as e:
             add_exception_message(f'[peach_setup] Exception in connect and run service function:\n{e}')
@@ -142,6 +276,8 @@ class PeachSmartFuzzer:
 
         except Exception as e:
             add_exception_message(f'[peach_setup] Exception in connect to server function:\n{e}')
+            return None
+
         return soc
 
     def clean_process(self, cli, rc):
