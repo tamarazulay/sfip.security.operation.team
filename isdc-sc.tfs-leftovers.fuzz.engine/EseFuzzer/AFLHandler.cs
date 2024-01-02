@@ -12,137 +12,201 @@ using AFL;
 using System.Configuration;
 using System.Collections.Generic;
 using EseFuzzer;
+using Peach.Core.Mutators;
+using static EseFuzzer.CommandDataStruct;
+using Peach.Core.IO;
 
 public class AFLHandler : BaseHandler
 {
+    private const int FEEDBACK_SIZE = 65536;
     private byte[] testCase;
-    const int FEEDBACK_SIZE = 65536;
+    private string baseLogFile = @"C:\Users\lab\Desktop\AFL\log.txt";
+    string indir = @"C:\Users\lab\Desktop\AFL\Input_{0}";
+    string outdir = @"C:\Users\lab\Desktop\AFL\Output_{0}";
     IDictionary<string, byte[]> tests = new Dictionary<string, byte[]>();
-    string indir = @"C:\Users\lab\Desktop\AFL\Input";
-    string outdir = @"C:\Users\lab\Desktop\AFL\Output";
-
     Socket serverSocket;
-    private AFLTestController afltc = null;
-    int current_msg_size = -1;
-    //DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
+    private Dictionary<uint, AFLTestController> AFLTestControllerDict = new Dictionary<uint, AFLTestController>();
+
 
     public AFLHandler(string data_model_name, string ip, int seed = 0, int iteration_number = 0)
     {
-        LogLine("[StartServer] IP: " + ip + ", Port: ");
-        LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+        LogLine(DateTime.Now.ToString(dateFormat));
         this.data_model_name = data_model_name;
         this.seed = seed;
-        System.IO.Directory.CreateDirectory(indir);
-        System.IO.Directory.CreateDirectory(outdir);
         StartServerAsync(ip, 8080);
     }
 
-    
-    protected override void WriteBinDataToFile(byte[] bin_data, string path = "")
+    /// <summary>
+    /// check if file isnt exist before is not it will create a file 
+    /// in a directory according to the id of the bin
+    /// </summary>
+    /// <param name="bin_data"></param>
+    /// <param name="path"></param>
+    /// <param name="idValue"></param>
+    protected override void WriteBinDataToFile(byte[] bin_data, string path = "", uint idValue = 0)
     {
-        //no need to use path here
-        File.WriteAllBytes(Path.Combine(indir, crack_bin_file), bin_data);
-       // File.WriteAllBytes(Path.Combine(outdir, crack_bin_file), bin_data);
+        string folderPath = string.Format(indir, idValue);
+        LogLine($"[WriteBinDataToFile] the input folder is {folderPath}");
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+            LogLine($"Folder created successfully {folderPath}.");
+        }
+        string file = Path.Combine(folderPath, crack_bin_file);
+        LogLine($"[WriteBinDataToFile] the file path is {file}");
+        if (!File.Exists(file))
+        {
+            File.WriteAllBytes(Path.Combine(folderPath, crack_bin_file), bin_data);
+            LogLine("File created successfully.");
+        }
     }
     protected override byte[] HandleGenerateModel()
     {
+        //in the generate we will get id in the  buffer and check if need to create a new one or not
         try
         {
-            if (RECEIVED_BIN_FLAG && RECEIVED_XML_FLAG && afltc == null)
+            //string crack_bin_file = string.Format(crack_bin_base_name, i);
+            if (AFLTestControllerDict.Count < IDList.Count)
             {
-                Thread.Sleep(1000);
-                string xmlPath = xml_file;
-                string DM_Name = this.data_model_name;
+                AFLTestControllerDict.Clear();
+                AFLTestController temp;
 
-                string CalibretionfilePath = null;
-                string LogFileName = Path.Combine(@"C:\Users\lab\Desktop\AFL", DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".log");
-                LogLine("[handleCommand] Generating data model, should take some time, loading the output samples ");
-                /*this ctor will build from all the samples 
-                 * in the input directory a smart dmtc fuzzing object*/
-                afltc = new AFLTestController(indir,             // input samples directory
-                    outdir,                                                        // output samples directory
-                    xmlPath,                                                       // Data Model File
-                    DM_Name,                                                       // Data Model name
-                    LogFileName,                                                   // log File Path
-                    FEEDBACK_SIZE,                                                          // feedback size
-                    CalibretionfilePath,                                           // Calibration File Path can be null for no calibration 
-                    DataModelTestController.DMTestController.TestStrategy.Shuffle,  // DMTC object Strategy mode
-                    RESUME.YES);                                                   // resume from config file if file exist 
+                foreach (var id in IDList)
+                {
+                    string xmlPath = xml_file;
+                    string temp_indir = "";
+                    string temp_outdir = "";
+
+                    string DM_Name = this.data_model_name;
+                    string CalibretionfilePath = null;
+                    string tempBaseLog = string.Format(baseLogFile, id);
+                    string LogFileName = Path.Combine(tempBaseLog, DateTime.Now.ToString(dateFormat) + ".log");
+                    LogLine("[handleCommand] Generating data model, should take some time, loading the output samples ");
+                    /*this ctor will build from all the samples 
+                     * in the input directory a smart dmtc fuzzing object*/
+
+                    string outdir_with_id = string.Format(outdir, id);
+                    string indir_with_id = string.Format(indir, id);
+
+                    if (!Directory.Exists(outdir_with_id))
+                        Directory.CreateDirectory (string.Format(outdir, id));
+
+                    if (!Directory.Exists(indir_with_id))
+                        Directory.CreateDirectory(string.Format(indir, id));
+
+                    // LogLine($"[handleCommand] temp_indir = {string.Format(outdir, id)} ");
+
+                    temp = new AFLTestController(indir_with_id,                                                        // input samples directory
+                                                outdir_with_id,                                                        // output samples directory
+                                                xmlPath,                                                       // Data Model File
+                                                DM_Name,                                                       // Data Model name
+                                                baseLogFile,                                                   // log File Path
+                                                FEEDBACK_SIZE,                                                          // feedback size
+                                                CalibretionfilePath,                                           // Calibration File Path can be null for no calibration 
+                                                DataModelTestController.DMTestController.TestStrategy.Shuffle,  // DMTC object Strategy mode
+                                                RESUME.YES);                                                   // resume from config file if file exist 
+
+                    //int temp_iter_num = this.iter_num;
+                    //while (temp_iter_num-- > 0) { temp.popTestCase(); }    // jump to right iteration / pop through all previous iterations
+
+                    AFLTestControllerDict.Add(id, temp);
+                }
                 LogLine("[handleCommand] Generate data model completed ");
             }
-
-            return ReturnStatusToClient(FuzzerStatus.Success);
-
+            LogLine($"[handleCommand] IDs list is {string.Join(", ", IDList)} ");
+            return GenerateResponseToClient(FuzzerCommand.GENERATE_MODEL, FuzzerStatus.Success, IDList.SelectMany(BitConverter.GetBytes).ToArray()).ToByteArray();
         }
         catch (Exception e)
         {
             LogLine("[handleCommand] Exception: " + e, console: true);
             RECEIVED_BIN_FLAG = false;
-            return ReturnStatusToClient(FuzzerStatus.Error);
+            return GenerateResponseToClient(command: FuzzerCommand.GENERATE_MODEL, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
     }
     protected override byte[] HandleGetTestCase(byte[] bin_data, int size)
     {
         try
         {
-            if (!RECEIVED_BIN_FLAG || !RECEIVED_XML_FLAG)
+            if (RECEIVED_BIN_COUNT == 0 || !RECEIVED_XML_FLAG)
             {
                 // todo: send an error
-                LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_FLAG + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
-                return null;
+                LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
+                return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
             }
-            if (afltc != null)    //pop test case 
+            if (AFLTestControllerDict.Count == IDList.Count)    //pop test case 
             {
-                testCase = afltc.popTestCase();
+
+                int currentIndexBeforeIncrement = currentIndex;
+                List<AFLTestController> AFLTestControllersList = AFLTestControllerDict.Values.ToList();
+                AFLTestController current_AFL_TestController = GetNextTestController(AFLTestControllersList, ref currentIndex);
+                
+                if (current_AFL_TestController == null)
+                    return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
+
+
+                testCase = current_AFL_TestController.popTestCase();
+                uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;
 
                 if (testCase == null)
-                    return null; //no more test cases left. exit the "do-while" and continue the application.
+                    return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: null).ToByteArray(); //no more test cases left. exit the "do-while" and continue the application.
 
                 //you can hold the byte[] value of the serialized data,
                 // the data is ese_id || test case                            
 
-                byte[] id = new byte[4];
-                System.Array.Copy(bin_data, 8, id, 0, 4);
+                byte[] id = BitConverter.GetBytes(test_case_id);//new byte[4];
+                //System.Array.Copy(bin_data, 8, id, 0, 4); //TODO: Tamar do we need this??? you said we dont
 
                 byte[] serialized_DM_Value_and_id = new byte[id.Length + testCase.Length];
                 System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                 System.Array.Copy(testCase, 0, serialized_DM_Value_and_id, id.Length, testCase.Length);
-                LogLine(DateTime.Now.ToString("dddd, dd MMMM yyyy HH: mm:ss"));
+                LogLine(DateTime.Now.ToString(dateFormat));
 
-                LogLine("sending data to " + Encoding.UTF8.GetString(id) + " test index:" + afltc.TestIndex);
-                tests.Add(Encoding.UTF8.GetString(id), testCase.ToArray());
-                return serialized_DM_Value_and_id;
+                LogLine("[handleCommand] Sending test case to " + test_case_id + " test index: " + current_AFL_TestController.TestIndex);
+                if (!tests.ContainsKey(Encoding.UTF8.GetString(id)))    // TODO what is 'tests'?
+                    tests.Add (Encoding.UTF8.GetString(id), testCase.ToArray());
+                return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: serialized_DM_Value_and_id).ToByteArray();
             }
         }
         catch (Exception e)
         {
             LogLine("[handleCommand] Exception: " + e, console: true);
-            return ReturnStatusToClient(FuzzerStatus.Error);
+            return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
-        return ReturnStatusToClient(FuzzerStatus.Error);
+        return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
     }
     protected override byte[] HandleSetBitMap(byte[] buff_msg)
     {
+        // [ instance_id ,test_len, test, bitmap ]
+        // [ eseX , bitmap ]
         try
         {
-            // sending get feedback message
-            byte[] id = new byte[4];
-            System.Array.Copy(buff_msg, 8, id, 0, 4);
-            LogLine("set feedback for id: " + Encoding.UTF8.GetString(id), file: true, console: true);
-            byte[] test_data = tests[Encoding.UTF8.GetString(id)];
-            afltc.setFeedback(test_data, buff_msg.Skip(12).ToArray());
-            tests.Remove(Encoding.UTF8.GetString(id));
-            LogLine("Hit Count: " + afltc.NewHitCount, file: true, console: true);
-            LogLine("Unique Path Count: " + afltc.NewPathCount, file: true, console: true);
-            LogLine("Last hit index: " + afltc.LastHitIndex + ", last new path index: " + afltc.LastNewPathIndex, file: true, console: true);
+            uint Id = (uint)BitConverter.ToInt32(buff_msg.Skip(8).Take(4).ToArray(), 0);
+            // Copy the TestLength field from the byte array
+            var TestLength = BitConverter.ToInt32(buff_msg.Skip(12).Take(4).ToArray(),0);
 
-            LogLine(afltc.TreePrintPretty(), file: true, console: true);
-            return ReturnStatusToClient(FuzzerStatus.Success);
+            // Copy the Test field from the byte array
+            var Test = new byte[TestLength];
+            Buffer.BlockCopy(buff_msg, 16, Test, 0, TestLength);
+
+            // Copy the Bitmap field from the byte array
+            var Bitmap = new byte[buff_msg.Length - 16 - TestLength];
+            Buffer.BlockCopy(buff_msg, 16 + TestLength, Bitmap, 0, Bitmap.Length);
+
+            AFLTestControllerDict[Id].setFeedback(Test, Bitmap);
+
+            LogLine("Hit Count: " + AFLTestControllerDict[Id].NewHitCount, file: true, console: true);
+            LogLine("Unique Path Count: " + AFLTestControllerDict[Id].NewPathCount, file: true, console: true);
+            LogLine("Last hit index: " + AFLTestControllerDict[Id].LastHitIndex + ", last new path index: " + AFLTestControllerDict[Id].LastNewPathIndex, file: true, console: true);
+
+            LogLine(AFLTestControllerDict[Id].TreePrintPretty(), file: true, console: true);
+
+            //TODO: add data to AFL List
+            return GenerateResponseToClient(command: FuzzerCommand.SET_BITMAP, status: FuzzerStatus.Success, data: null).ToByteArray();
         }
         catch (Exception ex)
         {
             LogLine("[handleCommand] Exception: " + ex, console: true);
-            return ReturnStatusToClient(FuzzerStatus.Error);
+            return GenerateResponseToClient(command: FuzzerCommand.SET_BITMAP, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
     }
 }
