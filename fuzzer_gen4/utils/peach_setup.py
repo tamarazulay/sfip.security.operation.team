@@ -1,4 +1,6 @@
 import socket
+import select
+import errno
 import time
 #from .data_generator import *
 from pypsexec.client import Client
@@ -61,19 +63,17 @@ class CommandStruct:
 
 
 class PeachSmartFuzzer:
-    
     xml_sent = False
     bin_sent = False
     xml_path = None
     bin_path = None
     
-    def __init__(self, instance_id ) -> None:
+    def __init__(self, instance_id) -> None:
         add_info_message(f"[PeachSetup] Instance id: {instance_id}")
         init_instance_id = 0
-        self.id= init_instance_id.to_bytes(4, 'big') 
+        self.id = init_instance_id.to_bytes(4, 'big')
         self.test_case = None
-        add_info_message("[PeachSetup] Peach Smart Fuzzer")
-        
+
     def prepare_send_xml_message(self, xml_file_path):
         add_info_message('[PeachSetup] Preparing XML file to send to server')
         with open(xml_file_path, "r") as xml_file:
@@ -97,7 +97,7 @@ class PeachSmartFuzzer:
 
     def prepare_get_testcase_message(self):
         add_info_message('[PeachSetup] Preparing GetTestCase to send to server')
-        my_str_as_bytes = self.id#str.encode(self.id, encoding="utf-8")
+        my_str_as_bytes = self.id
         id_length = len(my_str_as_bytes)
         x = pack(f"<ii{id_length}s", int(SmartFuzzerCommand.GET_TEST_CASE.value)
                  ,int(12)
@@ -118,7 +118,7 @@ class PeachSmartFuzzer:
         
         if command_id == SmartFuzzerCommand.GET_TEST_CASE.value:
             data = self.parse_command_get_test_case(parsed_command)
-            add_info_message(f"[PeachSetup] TestCase: {data}")
+            add_info_message(f"[PeachSetup] TestCase: {data[:200]}{'...' if len(data) > 200 else ''}")
         
         else:
             self.parse_command_default(parsed_command)
@@ -136,48 +136,68 @@ class PeachSmartFuzzer:
         # add_info_message(f'[parse_command_get_test_case] {parsed_command.__dict__}')
         self.id = parsed_command.data[:4]
         add_info_message(f"[PeachSetup] Received testcase belong to id {int.from_bytes(self.id, byteorder='little')}")
-        print(f'id: {self.id}')
         self.test_case = parsed_command.data[4:]
         return self.test_case
 
-    def send_and_receive_data(self, soc, data):
-        #here we send the message request
+    def send_and_receive_data(self, soc, data, non_blocking=False):
+        # here we send the message request
         add_info_message('[PeachSetup] Sending to server...')
         soc.sendall(data)
         
-        #here we get the response from server 
+        # here we get the response from server 
         add_info_message('[PeachSetup] Receiving from server...')
-        message_from_server = soc.recv(1024)
-        print(message_from_server)
+        
+        # In case the server will take time to answer, avoid socket disconnection
+        if non_blocking:
+            message_from_server = None
+            soc.setblocking(False)
+        
+            while message_from_server is None:
+                try:
+                    message_from_server = soc.recv(1024)
+                except socket.error as e:
+                    # Handle the case where no data is available yet
+                    if e.errno == errno.EWOULDBLOCK:
+                        add_info_message("[PeachSetup] No data available yet.")
+                        time.sleep(2)
+                    else:
+                        # Handle other socket errors
+                        add_info_message(f"[PeachSetup] Socket error:{e}")
+                except Exception as err:
+                    add_info_message(f"[PeachSetup] exception:\n{err}")
+            
+            soc.setblocking(True)
+        else:
+            message_from_server = soc.recv(1024)
+
         recv_header = message_from_server[:12]#TODO: find a way to get the size of a header struct
         # TODO how to get in python the size of the struct
-        
+
         header = self.handle_received_header(recv_header)
-        
+
         recv_data = message_from_server[12:] #TODO: find a way to get the size of a header struct
         expected_data_size_from_server = header.data_size
         add_info_message(f'[PeachSetup] The data_size_from_server: {expected_data_size_from_server}')
-        
+
         #data_to_read_size = int.from_bytes(data_to_read_size,"little")
         rec_data_size = len(message_from_server) - 12 #TODO: find a way to get the size of a header struct
         add_info_message(f'[PeachSetup] The data_size_from_server without header: {rec_data_size}')
-        
+
+        i = 0
         while rec_data_size != expected_data_size_from_server:
+            print(f"[PeachSetup] Progress: {i}/{(expected_data_size_from_server // 1024) - 1}", end='\r')
+            i += 1
             data = soc.recv(1024)
             recv_data += data
             rec_data_size += len(data)
-        
+        print()
+
         data = self.handle_received_data(recv_data, header.command_id)
-        
+
         add_info_message('[PeachSetup] Done receiving from server')
-        add_debug_message(f'[PeachSetup] Data received: {repr(recv_data)}')
+        add_debug_message(f"[PeachSetup] Data received: {repr(recv_data)[:200]}{'...' if rec_data_size > 200 else ''}")
         return data    # TODO what to return?
-        
-        # dont catch the exception, we want the script to exit
-        # except socket.timeout as e:
-        #     add_info_message(f"TimeoutError none returned retrying to send the message \n {e}")
-        #     return None
-    
+
     def send_bitmap(self, soc, bitmap):
         print()
         add_info_message('[PeachSetup] Sending bitmap to server')
@@ -218,11 +238,11 @@ class PeachSmartFuzzer:
         print()
         add_info_message('[PeachSetup] Sending generate model to server')
         msg = pack("<ii", int(SmartFuzzerCommand.GENERATE_MODEL.value),int(8))
-        data = self.send_and_receive_data(soc, msg)
-        add_info_message('[PeachSetup] Done Sending generate model to server')
+        data = self.send_and_receive_data(soc, msg, non_blocking=True)
+        add_info_message('[PeachSetup] Done Sending generate model')
         print()
         return data
-    
+
     def run_exe(self, c, ip, data_model, seed, iteration_number, fuzzer):
         add_info_message('[run_exe] Running EseFuzzer.exe...')
 
@@ -271,6 +291,7 @@ class PeachSmartFuzzer:
         try:
             time.sleep(3)
             soc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            soc.settimeout(None)
             soc.connect((ip, port))
             add_info_message('[connect_to_server] Server Connected')
 

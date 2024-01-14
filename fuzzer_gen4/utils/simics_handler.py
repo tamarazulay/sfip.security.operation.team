@@ -34,13 +34,13 @@ class SimicsHandler:
             cls.instance = super(SimicsHandler, cls).__new__(cls)
         return cls.instance
 
-    def open_simics(self,script = "run_ideal_standalone.simics"):
+    def open_simics(self, script="run_ideal_standalone.simics"):
         try:
             add_info_message("[SimicsHandler] Going to open simics...")
             working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
             cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}', "--port", "1235"]
             self.pty, tty = pty.openpty()
-            self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
+            self.proc = subprocess.Popen(cmd, cwd=working_dir, stdout=tty, stdin=tty, stderr=tty)
 
             if self.proc:
                 self.stop_printing = False
@@ -68,19 +68,20 @@ class SimicsHandler:
         add_info_message('[SimicsHandler] Stopping simics')
         os.write(self.pty, b"\x03") #control-c  
 
-    def write_message_to_simics(self, msg, delay=1):
+    def write_message_to_simics(self, msg, delay=1, encoded=False):
         try:
             if self.pty:
                 add_info_message('[SimicsHandler] Writing the below message to simics console:')
                 
-                if isinstance(msg, str):
-                    add_info_message(f'[SimicsHandler] before encode {msg}')
-                    msg = f'{msg}\n'.encode()
-                    add_info_message(f'[SimicsHandler] {msg}')
-                # msg = f'{msg}\n'
+                if not encoded:
+                    msg = f'{msg}\n'
+                    msg = bytes(msg.encode())
+
+                add_info_message(f'[SimicsHandler] {msg}')
                 os.write(self.pty, msg)
+                
         except Exception as err:
-            add_error_message(f'[SimicsHandler1] Exception in write_message_to_simics\n{err}')
+            add_error_message(f'[SimicsHandler] Exception in write_message_to_simics\n{err}')
             raise Exception(err)
         time.sleep(delay)
 
@@ -134,7 +135,7 @@ class SimicsHandler:
             except: 
                 time.sleep(0.1)
 
-    def simics_dump_memory(self,start, length,filename):
+    def simics_dump_memory(self, start, length, filename):
         filepath = f"../../simics_logs/{filename}"
         self.__remove_file(filepath)
 
@@ -145,12 +146,16 @@ class SimicsHandler:
         if os.path.exists(filepath):
             return filepath
 
-        raise FileNotFoundError('[SimicsHandler] Cant create dump memory using simics')
+        time.sleep(5)
+        
+        if os.path.exists(filepath):
+            return filepath
+        
+        raise ConnectionError('[SimicsHandler] Cant create dump memory using simics')
 
     def simics_load_memory(self,filename,offset):
-        load_physical_memory="esesbx.ese.processor0.mem[0][0].load-file offset = {} filename = {}\n".format(offset,filename).encode()
-        os.write(self.pty, load_physical_memory)
-        time.sleep(0.1)    
+        load_physical_memory = f"esesbx.ese.processor0.mem[0][0].load-file offset = {offset} filename = {filename}"
+        self.write_message_to_simics(load_physical_memory, delay=0.1)
 
     def __remove_file(self, filename):
         if os.path.exists(filename):

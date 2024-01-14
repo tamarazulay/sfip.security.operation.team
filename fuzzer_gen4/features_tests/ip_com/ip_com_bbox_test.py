@@ -20,32 +20,29 @@ class IpComBboxTest(AbstractTestClass):
         self.ese_log_path = self.monitor.ese_log
         self.data = data
 
-    def post_test(self):
-        super().post_test()
-
-    def pre_test(self):
-        try:
-            super().pre_test()
-
-        except Exception as err:
-            add_exception_message(f'[ip_com_bbox_test] Exception in pre_test\n{err}')
-
     def execute_test(self):
         add_info_message('[ip_com_bbox_test] Starting execute test...')
         try:
+            i =0
             while True:
                 add_info_message(f"{'='*30}New Test Case{'='*30}")
-                
-                # fuzz the buffer
+
                 test_case = self.data_generator.get_next_test_data(test_gen_method=DataGenMethod.peach,
                                                                         soc=self.soc,
                                                                         smart_fuzzer=self.smart_fuzzer_setup)
+                
+                if len(test_case) > 1000:
+                    continue
+
+                formatted_data = ''.join([f'\\x{byte:02x}' for byte in test_case])
+                test_case = bytes(formatted_data, 'utf-8')
 
                 if len(test_case) == 0:
-                    add_info_message('[ip_com_bbox_test] No more testcases')
-                    add_info_message('[ip_com_bbox_test] Exiting execute test')
-                    return
-                add_info_message(f'---- the len of test is {len(test_case)}-------')
+                    # add_info_message('[ip_com_bbox_test] No more testcases')
+                    # add_info_message('[ip_com_bbox_test] Exiting execute test')
+                    # return
+                    continue
+
                 # send the buffer
                 self.black_box_utils.trigger_write_ipc_msg(test_case, delay=1)
 
@@ -61,12 +58,3 @@ class IpComBboxTest(AbstractTestClass):
 
         except Exception as err:
             add_exception_message(f'[ip_com_bbox_test] Exception in execute_test\n{err}')
-
-    def run_test(self):
-        try:
-            self.pre_test()
-            self.execute_test()
-        except Exception as e:
-            add_error_message(f'[run_test] {e}')
-        finally:
-            self.post_test()

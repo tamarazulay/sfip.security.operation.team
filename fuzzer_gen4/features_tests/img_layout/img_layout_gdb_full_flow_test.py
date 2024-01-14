@@ -27,10 +27,7 @@ class ImageLayoutFullFlowTest (TestGdb):
         self.is_full_flow = True
         print (f'in ImageLayoutFullFlowTest')
         self.monitor = Monitor(ese_env="mtl", non_expected_prints = self.non_excpeted_prints)
-        
-    def post_test(self):
-        return super().post_test()
-    
+
     def pre_test(self):
         self.create_gdb_fuzzer_env()
         time.sleep(2)
@@ -41,12 +38,3 @@ class ImageLayoutFullFlowTest (TestGdb):
 
     def execute_test(self):
         return super().execute_test()
-
-    def run_test(self):
-        print(f'run test of {__file__}')
-        self.pre_test()
-        super().run_test()
-        
-
-        
-        

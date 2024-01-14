@@ -18,9 +18,6 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
                                non_expected_prints=self.non_excpeted_prints,
                                expected_print=self.expected_print)
         self.ese_log_path = self.monitor.ese_log
-    
-    def post_test(self):
-        super().post_test()
 
     def pre_test(self):
         try:
@@ -75,9 +72,3 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
         except Exception as err:
             print(err)
             self.post_test()
-        
-    def run_test(self):
-        self.pre_test()
-        self.execute_test()
-        
-

@@ -15,15 +15,6 @@ class FpfBboxTest(AbstractTestClass):
         self.monitor = Monitor(ese_env="standalone", non_expected_prints=self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
 
-    def post_test(self):
-        super().post_test()
-
-    def pre_test(self):
-        try:
-            super().pre_test()
-        except Exception as err:
-            add_exception_message(f'[fpf_bbox_test] Exception in pre_test\n{err}')
-
     def execute_test(self):
         add_info_message('[fpf_bbox_test] Starting execute test...')
         try:
@@ -48,12 +39,3 @@ class FpfBboxTest(AbstractTestClass):
 
         except Exception as err:
             add_exception_message(f'[fpf_bbox_test] Exception in execute_test\n{err}')
-
-    def run_test(self):
-        try:
-            self.pre_test()
-            self.execute_test()
-        except Exception as e:
-            add_error_message(f'[run_test] {e}')
-        finally:
-            self.post_test()
