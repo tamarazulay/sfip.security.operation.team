@@ -29,10 +29,7 @@ class ImageLayoutGdbTest (TestGdb):
         #self.flowsToFuzz.append(FlowToFuzz("img_layout_validate_cpd", "num_of_entries", "img_layout_ult_validate_cpd_pos", True, "","img_layout_tests"))
 
         super().__init__(data, self.flowsToFuzz, False, "img_layout_validate_bpdt" )
-        
-    def post_test(self):
-        return super().post_test()
-    
+
     def pre_test(self):
         print (f'in ImageLayoutGdbTest.pre_test')
         self.create_gdb_fuzzer_env()
@@ -50,14 +47,3 @@ class ImageLayoutGdbTest (TestGdb):
 
     def execute_test(self):
         return super().execute_test()
-
-    def run_test(self):
-        add_info_message('in run_test of test gdb leaf')
-
-        print(f'run test of {__file__}')
-        self.pre_test()
-        super().run_test()
-
-        #self.simics_handler.quit_simics()
-        
-        

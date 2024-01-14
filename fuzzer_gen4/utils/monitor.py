@@ -17,7 +17,6 @@ class Monitor:
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
         self.current_line = 0
-        self.coverage = Coverage_feedback_utils()
 
     def is_crashed(self):
         add_info_message('[Monitor:isCrashed] Checking for crash...')
@@ -46,7 +45,3 @@ class Monitor:
                         return True
                 self.current_line +=1
         return False
-    
-    def get_coverage(self):
-        bitmap=self.coverage.get_feedback()
-        return bitmap

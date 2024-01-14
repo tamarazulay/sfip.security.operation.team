@@ -133,7 +133,15 @@ def parse_config(config_file_path: str):
 
             if yaml_data is None:
                 log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file')
+        
+        credentials_file_path = 'config/credentials.yaml'
+        with open(credentials_file_path, "r") as stream:
+            global credentials_data    # TODO why global?
+            credentials_data = yaml.safe_load(stream)
 
+            if credentials_data is None:
+                log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file')
+        
     except Exception as err:
         log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file\n{err}')
 
@@ -184,9 +192,6 @@ def parse_config(config_file_path: str):
     if data:
         host_data = HostData()
         host_data.is_smart = data.get('is_smart')
-        host_data.ip = data.get('ip')
-        host_data.host_name = data.get('host_name')
-        host_data.host_password = data.get('password')
         host_data.data_model = data.get('data_model')
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
@@ -204,6 +209,10 @@ def parse_config(config_file_path: str):
         if temp_strategy and temp_strategy not in [s.name for s in strategy]:
             log_add_exception_and_exit(f"[ConfigParser] Could not translate strategy {temp_strategy} from YAML")
         host_data.strategy = temp_strategy
+
+        host_data.ip = yaml_get_mandatory_field_or_exit(credentials_data, 'ip')
+        host_data.host_name = yaml_get_mandatory_field_or_exit(credentials_data, 'host_name')
+        host_data.host_password = yaml_get_mandatory_field_or_exit(credentials_data, 'password')
 
         config.host_data = host_data
         if host_data.is_smart and host_data.is_feedback:

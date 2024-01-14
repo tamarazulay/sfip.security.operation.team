@@ -40,8 +40,10 @@ class AbstractTestClass(ABC):
         self.black_box_utils = BlackBoxUtils(self.data_generator)
         self.coverage = Coverage_feedback_utils()
 
-
     @abstractmethod
+    def execute_test(self):
+        pass
+
     def pre_test(self):
         # preparation for the test
         add_info_message('[TestABC] Starting pre test...')
@@ -75,29 +77,30 @@ class AbstractTestClass(ABC):
                 if self.soc is None:
                     raise Exception('[TestABC] Error connecting to server')
                 
-                # TODO all the generation must go to each ese[i] 
-                #if self.is_master:
-                xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
-                self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
-                self.smart_fuzzer_setup.xml_path = xml_path
-                self.smart_fuzzer_setup.xml_sent = True
-                self.smart_fuzzer_setup.bin_list = crack_bin
-                
-                add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
-                for bin_path in self.smart_fuzzer_setup.bin_list:
-                    print()
-                    if not os.path.exists(bin_path):
-                        continue
-                    
-                    bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
-                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, bin_data)
-
-                add_info_message('[TestABC] Done Sending Bin Files')
                 print()
+                
+                # TODO all the generation must go to each ese[i] 
+                if self.is_master:
+                    xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
+                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
+                    self.smart_fuzzer_setup.xml_path = xml_path
+                    self.smart_fuzzer_setup.xml_sent = True
+                    self.smart_fuzzer_setup.bin_list = crack_bin
+                
+                    add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
+                    for bin_path in self.smart_fuzzer_setup.bin_list:
+                        print()
+                        if not os.path.exists(bin_path):
+                            continue
+                        
+                        bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
+                        self.smart_fuzzer_setup.send_and_receive_data(self.soc, bin_data)
 
-                if self.data_from_test.host_data.strategy:
-                    self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
-                self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
+                    add_info_message('[TestABC] Done Sending Bin Files')
+
+                    if self.data_from_test.host_data.strategy:
+                        self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
+                    self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
             except Exception as e:
                 add_exception_message(f"[TestABC] Exception in pre_test\n{e}")
                 raise_exit_code()
@@ -113,20 +116,15 @@ class AbstractTestClass(ABC):
         self.simics_handler.continue_simics()
 
         cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"
-        self.simics_handler.write_message_to_simics(cmd, delay=2)
+        self.simics_handler.write_message_to_simics(cmd, delay=5)
 
         if self.data_from_test.host_data.is_feedback:
             self.coverage.get_feedback()
 
         add_info_message('[TestABC] Pre Test Completed\n')
 
-    @abstractmethod
-    def execute_test(self):
-        pass
-
-    # gather data from logs and closure of the test
-    @abstractmethod
     def post_test(self):
+        # gather data from logs and closure of the test
         add_info_message('[TestABC] Starting post test...')
 
         self.simics_handler.quit_simics()
@@ -138,14 +136,18 @@ class AbstractTestClass(ABC):
 
         add_info_message('[TestABC] Post Test Completed')
 
-    # fuzzer - while loop pre, post and execute function
-    @abstractmethod
     def run_test(self):
-        pass
+        try:
+            self.pre_test()
+            self.execute_test()
+        except Exception as e:
+            add_error_message(f'[run_test] {e}')
+        finally:
+            self.post_test()
 
     def save_flow(self):
         try:
-            fuzzer_log_dir =  os.path.join(fuzzer_dir, "fuzzer_logs")
+            fuzzer_log_dir = os.path.join(fuzzer_dir, "fuzzer_logs")
 
             fuzz_log = f'random seed {self.data_generator.seed}\n'
             prev_fuzzed = self.data_from_test.get("data", "")

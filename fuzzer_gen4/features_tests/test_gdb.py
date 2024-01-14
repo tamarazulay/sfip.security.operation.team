@@ -131,15 +131,9 @@ class TestGdb(AbstractTestClass):
                     
         except Exception as err:
             add_exception_message(f'Exception!!! - Can not recovery the fuzzer --- {err}')
-    
-    
-    def post_test(self):
-        return super().post_test()
-
 
     def pre_test(self):
         return super().pre_test()
-    
 
     def execute_test(self):
         return super().execute_test()
