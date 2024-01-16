@@ -52,6 +52,8 @@ namespace EseFuzzer
             {
                 try
                 {
+                    string HostName = Dns.GetHostName();
+                    Console.WriteLine("Machine's name: " + HostName);
                     BaseHandler server;
                     var dataModel = args[0];
                     var ip = args[1];
