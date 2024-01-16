@@ -20,11 +20,10 @@ public class AFLHandler : BaseHandler
 {
     private const int FEEDBACK_SIZE = 65536;
     private byte[] testCase;
-    private string baseLogFile = @"C:\Users\lab\Desktop\AFL\log.txt";
-    string indir = @"C:\Users\lab\Desktop\AFL\Input_{0}";
-    string outdir = @"C:\Users\lab\Desktop\AFL\Output_{0}";
+    private string baseLogFile = @"AFL\log.txt";
+    string indir = @"AFL\Input_{0}";
+    string outdir = @"AFL\Output_{0}";
     IDictionary<string, byte[]> tests = new Dictionary<string, byte[]>();
-    Socket serverSocket;
     private Dictionary<uint, AFLTestController> AFLTestControllerDict = new Dictionary<uint, AFLTestController>();
 
 
@@ -52,13 +51,18 @@ public class AFLHandler : BaseHandler
             Directory.CreateDirectory(folderPath);
             LogLine($"Folder created successfully {folderPath}.");
         }
-        string file = Path.Combine(folderPath, crack_bin_file);
-        LogLine($"[WriteBinDataToFile] the file path is {file}");
-        if (!File.Exists(file))
+        
+        string filePath = Path.Combine(folderPath, crack_bin_file);
+        LogLine($"[WriteBinDataToFile] the file path is {filePath}");
+
+        if (File.Exists(filePath))
         {
-            File.WriteAllBytes(Path.Combine(folderPath, crack_bin_file), bin_data);
-            LogLine("File created successfully.");
+            File.Delete(filePath);
+            LogLine("Existing file deleted successfully.");
         }
+
+        File.WriteAllBytes(filePath, bin_data);
+        LogLine("File created successfully.");
     }
     protected override byte[] HandleGenerateModel()
     {
@@ -74,8 +78,6 @@ public class AFLHandler : BaseHandler
                 foreach (var id in IDList)
                 {
                     string xmlPath = xml_file;
-                    string temp_indir = "";
-                    string temp_outdir = "";
 
                     string DM_Name = this.data_model_name;
                     string CalibretionfilePath = null;
@@ -108,7 +110,7 @@ public class AFLHandler : BaseHandler
 
                     //int temp_iter_num = this.iter_num;
                     //while (temp_iter_num-- > 0) { temp.popTestCase(); }    // jump to right iteration / pop through all previous iterations
-
+                    
                     AFLTestControllerDict.Add(id, temp);
                 }
                 LogLine("[handleCommand] Generate data model completed ");
@@ -123,7 +125,7 @@ public class AFLHandler : BaseHandler
             return GenerateResponseToClient(command: FuzzerCommand.GENERATE_MODEL, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
     }
-    protected override byte[] HandleGetTestCase(byte[] bin_data, int size)
+    protected override byte[] HandleGetTestCase(byte[] bin_data, int size, int instance = 0)
     {
         try
         {
@@ -162,7 +164,7 @@ public class AFLHandler : BaseHandler
                 LogLine(DateTime.Now.ToString(dateFormat));
 
                 LogLine("[handleCommand] Sending test case to " + test_case_id + " test index: " + current_AFL_TestController.TestIndex);
-                if (!tests.ContainsKey(Encoding.UTF8.GetString(id)))    // TODO what is 'tests'?
+                if (!tests.ContainsKey(Encoding.UTF8.GetString(id)))
                     tests.Add (Encoding.UTF8.GetString(id), testCase.ToArray());
                 return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: serialized_DM_Value_and_id).ToByteArray();
             }

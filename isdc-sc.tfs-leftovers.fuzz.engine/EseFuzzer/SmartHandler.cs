@@ -20,9 +20,10 @@ using System.Reflection;
 public class SmartHandler : BaseHandler
 {
     private DataModel testCase;
+    
     int current_msg_size = -1;
     DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
-    private int id = 0;
+    private int bin_id = 0;
     private List<DMTestController> DM_TestController_list = new List<DMTestController>();
 
 
@@ -38,14 +39,23 @@ public class SmartHandler : BaseHandler
 
     protected override void WriteBinDataToFile(byte[] bin_data, string path="", uint idValue = 0)
     {
-        path = Path.Combine(path, idValue.ToString());
-        if (!File.Exists(path))
-            File.WriteAllBytes(path, bin_data);
+        string filePath = string.Format(crack_bin_base_name, RECEIVED_BIN_COUNT);
+
+        LogLine($"[WriteBinDataToFile] the file path is {filePath}");
+
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+            LogLine("Existing file deleted successfully.");
+        }
+
+        File.WriteAllBytes(filePath, bin_data);
+        LogLine("File created successfully.");
     }
 
     protected override byte[] HandleGenerateModel()
     {
-        //in the generate we will get id in the buffer and check if need to create a new one or not
+        //in the generate we will get id in the  buffer and check if need to create a new one or not
         try
         {
             if (DM_TestController_list.Count != RECEIVED_BIN_COUNT) //init DM1_TestCaseControler
@@ -80,8 +90,8 @@ public class SmartHandler : BaseHandler
             return GenerateResponseToClient(command: FuzzerCommand.GENERATE_MODEL, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
     }
-
-    protected override byte[] HandleGetTestCase(byte[] bin_data, int size)
+    
+    protected override byte[] HandleGetTestCase(byte[] bin_data, int size, int instance = 0)
     {
         try
         {
@@ -89,7 +99,7 @@ public class SmartHandler : BaseHandler
             {
                 // todo: send an error
                 LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
-                return ReturnStatusToClient(FuzzerStatus.Error);
+                return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
             }
             if (DM_TestController_list.Count == RECEIVED_BIN_COUNT)    //pop test case TODO: if DM is not init
             {
@@ -110,30 +120,29 @@ public class SmartHandler : BaseHandler
 
                 byte[] id = new byte[4];
                 System.Array.Copy(bin_data, 8, id, 0, 4);
-
+                
                 byte[] serialized_DM_Value_and_id = new byte[id.Length + serialized_DM_Value1.Length];
                 System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                 System.Array.Copy(serialized_DM_Value1, 0, serialized_DM_Value_and_id, id.Length, serialized_DM_Value1.Length);
                 LogLine("[GetTestCase] " + DateTime.Now.ToString(dateFormat));
-                var crack_bin_file2 = System.Text.Encoding.Default.GetString(id) + "_" + current_DM_TestController.TestIndex + ".bin";
+                var crack_bin_file2 = instance.ToString() + "_" + currentIndexBeforeIncrement + "_" + current_DM_TestController.TestIndex + ".bin";
 
-                File.WriteAllBytes(crack_bin_file2, serialized_DM_Value_and_id);
+                File.WriteAllBytes(crack_bin_file2, serialized_DM_Value1);
 
                 LogLine("[GetTestCase] Sending data to " + Encoding.UTF8.GetString(id) + "\ttest index: " + current_DM_TestController.TestIndex + "\tBin file: " + string.Format(crack_bin_base_name, currentIndexBeforeIncrement));
 
-                return serialized_DM_Value_and_id;
-
+                return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: serialized_DM_Value_and_id).ToByteArray();
             }
         }
         catch (Exception e)
         {
             LogLine("[handleCommand] Exception: " + e, console: true);
-            return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();        
+            return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
         }
+        return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
     }
-
     protected override byte[] HandleSetBitMap(byte[] buff_msg)
     {
-        throw new Exception("Set Bit map is not suit for Smart Peach");
+        return GenerateResponseToClient(command: FuzzerCommand.SET_BITMAP, status: FuzzerStatus.Error, data: null).ToByteArray();
     }
 }

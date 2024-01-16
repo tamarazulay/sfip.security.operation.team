@@ -24,7 +24,7 @@ namespace EseFuzzer
         protected int iter_num;
         protected const int BufferSize = 1024;
         protected string data_model_name;
-        protected string dateFormat = "dddd, dd MMMM yyyy HH: mm:ss";
+        protected string dateFormat = "dddd, dd MMMM yyyy, HH:mm:ss";
         public static string LogPath = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
         protected static object logLock = new object();
         protected byte[] buffer_result = null;
@@ -119,7 +119,7 @@ namespace EseFuzzer
                     {
                         int command_number = getCommandIdFromBuffer(buffer_result2);
                         LogLine("[ReceiveCallback] Command ID: " + command_number, file: false, console: true);
-                        byte[] data = handleCommand(buffer_result2, (FuzzerCommand)command_number, buffer_result2.Length, to_aggregate: false);
+                        byte[] data = handleCommand(buffer_result2, (FuzzerCommand)command_number, buffer_result2.Length, to_aggregate: false, instance: instance);
                         LogLine("[ReceiveCallback] return data - length: " + data?.Length + "\n\n", file: true, console: true);
 
                         // Echo the message back to the client
@@ -141,7 +141,7 @@ namespace EseFuzzer
                 clientSocket.Close();
             }
         }
-        public byte[] handleCommand(byte[] buff_msg, FuzzerCommand command, int size, bool to_aggregate = false)
+        public byte[] handleCommand(byte[] buff_msg, FuzzerCommand command, int size, bool to_aggregate = false, int instance = 0)
         {
             try
             {
@@ -150,7 +150,7 @@ namespace EseFuzzer
                 switch (command)
                 {
                     case FuzzerCommand.GET_TEST_CASE:
-                        return HandleGetTestCase(buff_msg, size);
+                        return HandleGetTestCase(buff_msg, size, instance);
                     case FuzzerCommand.SEND_XML:
                         return HandleSendXml(buff_msg, size);
                     case FuzzerCommand.SEND_BIN:
@@ -189,19 +189,6 @@ namespace EseFuzzer
                 return GenerateResponseToClient(command: FuzzerCommand.SEND_XML, status: FuzzerStatus.Error, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
             }
         }
-
-        protected byte[] ReturnStatusToClient(FuzzerStatus fuzzerStatus)
-        {
-            byte[] byteArray = BitConverter.GetBytes((int)fuzzerStatus);
-
-            // Ensure little-endian byte order (if necessary)
-            if (BitConverter.IsLittleEndian)
-            {
-                Array.Reverse(byteArray);
-            }
-            LogLine($"[SendReturnStatusToClient] fuzzerStatus =  {fuzzerStatus}", console: true);
-            return byteArray;
-        }
         protected virtual byte[] HandleSendBin(byte[] buff_msg, int size)
         {
             try
@@ -220,7 +207,7 @@ namespace EseFuzzer
 
                     //TODO: need to check if the folder/file is created before in case of restart 
                     crack_bin_file = string.Format(crack_bin_base_name, idValue);
-                    LogLine($"the crack bin file is {crack_bin_file}");
+                    LogLine($"[HandleSendBin] The crack bin file is {crack_bin_file}");
                     if (!IDList.Contains(idValue))
                     {
                         //do for on all the possible indirs and do hash and check its different from the calculated hash now
@@ -248,25 +235,23 @@ namespace EseFuzzer
         /// <param name="bin_data"></param>
         protected abstract void WriteBinDataToFile(byte[] bin_data, string file_name = "", uint idValue = 0);
         
-        protected abstract byte[] HandleGetTestCase(byte[] bin_data, int size);
+        protected abstract byte[] HandleGetTestCase(byte[] bin_data, int size, int instance = 0);
         protected virtual byte[] HandleSetStrategy(byte[] buff_msg)
         {
             try
             {
-                var status = FuzzerStatus.Error;
                 var strategy = BuffToUInt32(buff_msg.Skip(8).ToArray());
                 if (Enum.IsDefined(typeof(DMTestController.TestStrategy), (DMTestController.TestStrategy)strategy))
                 {
                     fuzzStrategy = (DMTestController.TestStrategy)strategy;
-                    status = FuzzerStatus.Success;
                     LogLine("[handleCommand] new STRATEGY is " + fuzzStrategy);
                 }
-                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Success, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
+                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Success, data: null).ToByteArray();
             }
             catch (Exception ex)
             {
                 LogLine("[handleCommand] Exception: " + ex, console: true);
-                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Error, data: null).ToByteArray();//ReturnStatusToClient(FuzzerStatus.Success);
+                return GenerateResponseToClient(command: FuzzerCommand.SET_STRATEGY, status: FuzzerStatus.Error, data: null).ToByteArray();
             }
         }
         /// <summary>
@@ -315,7 +300,7 @@ namespace EseFuzzer
             return (UInt32)x[0] + (UInt32)(x[1] << 8) + (UInt32)(x[2] << 16) + (UInt32)(x[3] << 24);
         }
 
-        public int getCommandIdFromBuffer(byte[] data)
+        public int getCommandIdFromBuffer(byte[] data )
         {
             var command = data.Take(4);
             var temp_buff = command.ToArray();
