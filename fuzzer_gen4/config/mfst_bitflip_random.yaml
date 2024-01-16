@@ -6,7 +6,7 @@ host_data:
   is_smart: false
   is_feedback: false
   data_model: ESE_MANIFEST_DM
-  xml_path: data/mfst/ese_manifest.xml
+  xml_path: data/mfst/mfst.xml
   crack_path: 
-    - data/ese_image.bin
+    - ese_image.bin
   strategy: random

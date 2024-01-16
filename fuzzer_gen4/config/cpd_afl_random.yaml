@@ -6,7 +6,7 @@ host_data:
   is_smart: true
   is_feedback: true
   data_model: ESE_MANIFEST_DM
-  xml_path: data/cpd/cpd.xml
+  xml_path: data/cpd_ext/cpd_ext.xml
   crack_path: 
-    - data/ese_image.bin
+    - ese_image.bin
   strategy: random

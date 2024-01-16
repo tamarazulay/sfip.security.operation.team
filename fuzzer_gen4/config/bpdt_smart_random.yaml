@@ -8,5 +8,5 @@ host_data:
   data_model: ESE_MANIFEST_DM
   xml_path: data/bpdt/bpdt.xml
   crack_path: 
-    - data/ese_image.bin
+    - ese_image.bin
   strategy: random
