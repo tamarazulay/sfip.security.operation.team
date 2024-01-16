@@ -2,42 +2,168 @@
 <Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
 
-  <DataModel name="BPDT_DM" >
-    <Number name="Signature" size="32" signed="false" valueType="hex"/>
-    <Number name="DescriptorCount" size="16" signed="false" valueType="hex" endian="little">
-      <Relation of="Entries" type="count"/>
-    </Number>
-    <Number name="Version" size="8" signed="false" valueType="hex" />
-    <Number name="BpdtConfig" size="8" signed="false" valueType="hex" />
+	<DataModel name="BPDT_DM">
+		<Number name="Signature" size="32" signed="false" valueType="hex"/>
+		<Number name="DescriptorCount" size="16" signed="false" valueType="hex" endian="little">
+			<Relation of="Entries" type="count"/>
+		</Number>
+		<Number name="Version" size="8" signed="false" valueType="hex" />
+		<Number name="BpdtConfig" size="8" signed="false" valueType="hex" />
 
-    <Number name="Crc32" size="32"  signed="false"  valueType="hex" /> <!--IMPORTANT! crc check should be commented in fw code-->
-     <Number name="IfwiVersion" size="32"  signed="false" valueType="hex" />
-    <Blob name="Reserved" length="8" valueType="hex" />
+		<Number name="Crc32" size="32"  signed="false"  valueType="hex" mutable="false"/> <!--IMPORTANT! crc check should be commented in fw code-->
+			<Number name="IfwiVersion" size="32"  signed="false" valueType="hex" />
+		<Blob name="Reserved" length="8" valueType="hex" />
 
-    <Block name="Entries" minOccurs="1" >
-      <Block name="entry" >
-					<Number name="Type" size="32"  signed="false" valueType="hex" />
-					<Number name="Sub_partition_offset" size="32" signed="false" valueType="hex" />
-					<Number name="Sub_partition_length" size="32"  signed="false" valueType="hex" />
-      </Block>
-    </Block>
-  </DataModel>
+		<Block name="Entries" minOccurs="1" >
+			<Number name="Type" size="32"  signed="false" valueType="hex" />
+			<Number name="Sub_partition_offset" size="32" signed="false" valueType="hex" />
+			<Number name="Sub_partition_length" size="32"  signed="false" valueType="hex" />
+		</Block>
+	</DataModel>
+
+	<DataModel name="CPD_DM"  mutable="false">
+		<Block name = "cpd" mutable="false">
+			<Number name="header_marker" size="32" signed="false" endian="big" mutable="false"/>
+			<Number name="num_of_entries" size="32"  signed="false" mutable="false" endian="little" >
+				<Relation of="entries" type="count"/>
+			</Number>
+			<Number name="header_version" size="8" signed="false"  mutable="false" />
+			<Number name="entry_version" size="8"  signed="false"  mutable="false"/>
+			<Number name="header_length" size="8"  signed="false" mutable="false" >
+				<Relation of="cpd" type="size"/>
+			</Number>
+
+			<Flags name ="flags" size="8"  mutable="false">
+				<Flag name ="rsvd" position="0" size="7" mutable="false"/>
+				<Flag name="cpd_ext_info_present" position="7" size="1" mutable="false"/>
+			</Flags>
+
+			<Number name="sub_partition_name" size="32"  signed="false"  mutable="false" />
+			<Number name="Crc32" size="32" signed="false"  mutable="false" />
+			<!--IMPORTANT! crc check should be commented in fw code-->
+		</Block>
+
+		<Block name="entries" minOccurs="1"  mutable="false">
+			<String name="name" length="12" nullTerminated="false" mutable="false"/>
+			<Flags name="flags" size="32" mutable="false" >
+				<Flag name ="offset" position="0" size="25"  mutable="false"/>
+				<Flag name="huffman_compressed" position="25" size="1"  mutable="false"/>
+				<Flag name="reserved_offset" position="26" size="6"  mutable="false"/>
+			</Flags>
+			<Number name="length" size="32" signed="false"  mutable="false" />
+			<Blob name="reserved" length="4" valueType="hex"  mutable="false" />
+		</Block>
+
+	</DataModel>
+
+
+	<DataModel name="CPD_EXT_DM"  mutable="false">
+		<Block name="cpd_ext_header_and_info" mutable="false">
+			<Block name = "cpd_ext_info_header"  mutable="false">
+			  
+			  <Number name="version" size="32" signed="false"   mutable="false" />
+				<Number name="size" size="32"  signed="false"  mutable="false">
+					<Relation of="cpd_ext_header_and_info" type="size"/>
+				</Number>
+			  <Number name="num_of_extensions" size="32" signed="false" mutable="false"/>
+			  <Blob name="reserved" length="8" valueType="hex"  mutable="false" />
+			  <!--IMPORTANT! crc check should be commented in fw code-->
+			  <Number name="Crc32" size="32" signed="false"  mutable="false" />
+			</Block>
+	
+			<Block name="cpd_partition_info_ext" mutable="false" >
+				<Number name="ext_type" size="32" signed="false"   mutable="false" />
+				<Number name="ext_size" size="32" endian="little"   mutable="false" >
+					<Relation of="cpd_partition_info_ext" type="size" />
+					
+				</Number>
+				<Number name="ip_version" size="64" signed="false"   mutable="false" />
+				<Number name="ip_svn" size="32" signed="false"   mutable="false" />
+				<Number name="ip_instance_id" size="32" signed="false"   mutable="false" />
+	
+				<Block occurs="16" mutable="false">
+					<Number name="device_id" size="64" signed="false"  mutable="false" />
+				</Block>
+				<Blob name="reserved" length="16" valueType="hex"  mutable="false" />
+			</Block>
+		</Block>
+		</DataModel>
+
+	<DataModel name="MANIFEST_HEADER_DM"  mutable="false">
+		<Block name ="headerr">
+			<Number name="header_type" size="32"  signed="false" mutable="false"/>
+			<Number name="header_size_dw" size="32" signed="false" endian="little" mutable="false" >
+				<!-- ASK SHAI? <Relation of="headerr" type="size"/>-->
+			</Number>
+			<Number name="header_version" size="32"  signed="false" mutable="false"/>
+			<Flags name ="flags" size="32">
+				<Flag name ="pv_bit" position="0" size="1" mutable="false"/>
+				<Flag name="reserved" position="1" size="30" mutable="false"/>
+				<Flag name="debug_bit" position="31" size="1" mutable="false"/>
+			</Flags>
+			<Number name="vendor" size="32" signed="false" mutable="false"/>
+			<Number name="date" size="32" signed="false" mutable="false"/>
+			<Number name="mfst_size_dw" size="32" signed="false" mutable="false">
+				<!-- NEED TO CHECK? <Relation of="headerr" type="size"/>-->
+			</Number>
+			<Number name="header_id" size="32" signed="false" mutable="false"/>
+			<Number name="internal_data" size="32" signed="false" mutable="false"/>
+			<Blob name="version" length="8" valueType="hex"  mutable="false"/>
+			<Number name="svn" size="32" signed="false" mutable="false"/>
+			<Blob name="meu_kit_version" length="8" valueType="hex" mutable="false" />
+
+			<Number name="meu_manifest_version" size="32" signed="false" mutable="false"/>
+			<Number name="general_data" size="32" signed="false" mutable="false"/>
+			<Blob name="reserved" length="56" valueType="hex"  mutable="false"/>
+
+			<Number name="module_size" size="32" signed="false" mutable="false"/>
+			<Number name="exponent_size" size="32" signed="false" mutable="false"/>
+			<Blob name="public_key" length="384" valueType="hex" mutable="false"/>
+			<Number name="exponent" size="32" signed="false" mutable="false"/>
+			<Blob name="signature" length="384" valueType="hex" mutable="false"/>
+		</Block>
+	</DataModel>
+	
+	<DataModel name="EXTENSION_DM" mutable="false">
+		<Block name = "ext" mutable="false">
+			<Number name="extension_type" size="32" signed="false"  mutable="false"/>
+			<Number name="extension_length" size="32" signed="false"  mutable="false"/>
+			<String name="package_name" length="4" nullTerminated="false"  mutable="false"/>
+			<Number name="vcn" size="32" signed="false"  mutable="false"/>
+			<Number name="svn" size="32" signed="false"  mutable="false"/>
+			<Number name="partition_usage" size="8" signed="false"  mutable="false"/>
+			<Number name="fw_type" size="8" signed="false"  mutable="false"/>
+			<Number name="fw_sub_type" size="8" signed="false"  mutable="false"/>
+			<Number name="num_of_modules" size="8" signed="false"  mutable="false"/>
+			<Blob name="reserved" length="14" valueType="hex"  mutable="false"/>
+			<Block name="module" occurs="2"  mutable="false">
+				<String name="name" length="12" nullTerminated="false"  mutable="false"/>
+				<Number name="type" size="8" signed="false"  mutable="false"/>
+				<Number name="hash_algo" size="8" signed="false"  mutable="false"/>
+				<Number name="reserved" size="16" signed="false"  mutable="false"/>
+				<Number name="metadata_size" size="32" signed="false"  mutable="false"/>
+				<Blob name="metadata_hash" length="48" valueType="hex"  mutable="false"/>
+			</Block>
+		</Block>
+	</DataModel>
+
+	<DataModel name="ESE_MANIFEST_DM">
+		<Block name="bpdt" ref="BPDT_DM"/>
+		<Blob name="The_start" length="4024" mutable="false"/>
+		<Block name="cpd" ref="CPD_DM" mutable="false"/>
+		<Block name="cpd_ext" ref="CPD_EXT_DM" mutable="false"/>
+		<Block name="manifest_header" ref="MANIFEST_HEADER_DM" mutable="false"/>
+		<Block name="manifest_ext" ref="EXTENSION_DM" mutable="false"/>
+		<Blob name="The_rest" mutable="false" />
+	</DataModel>
 
 	<StateModel name="TheState" initialState="Initial">
 		<State name="Initial">
 			<Action type="output">
-				<DataModel ref="BPDT_DM"/> 
-
+				<DataModel ref="ESE_MANIFEST_DM"/> 
 			</Action> 
 		</State> 
 	</StateModel>
-<!-- <StateModel name="TheState" initialState="Initial"> -->
-		<!-- <State name="Initial"> -->
-			<!-- <Action type="output"> -->
-				<!-- <DataModel ref="ESE_MANIFEST_DM"/> -->
-			<!-- </Action> -->
-		<!-- </State> -->
-	<!-- </StateModel> -->
 
 	<Test name="Default">
 		<!--<Agent ref="LocalAgent"/>-->
@@ -45,9 +171,5 @@ xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloa
 		<Publisher class="ConsoleHex"/> 
 		<Strategy class="RandomDeterministic"/> 
 		<Publisher class="stdout.Stdout"/>
-
-	
 	</Test>
-
-
 </Peach>
