@@ -119,7 +119,7 @@ def verify_config():
     """
     return True    # todo
 
-def parse_config(config_file_path: str): 
+def parse_config(config_file_path, slave): 
     """
     Open the YAML file. Parse the file and set the config class accordingly. 
     No validation of settings correctness.  
@@ -191,11 +191,13 @@ def parse_config(config_file_path: str):
     data = yaml_get_mandatory_field_or_exit(yaml_data, 'host_data')
     if data:
         host_data = HostData()
+        
+        host_data.is_master = not slave
+        
         host_data.is_smart = data.get('is_smart')
         host_data.data_model = data.get('data_model')
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
-        host_data.is_master = data.get('is_master')
         host_data.is_feedback = data.get('is_feedback')
 		
         host_data.seed = data.get('seed')

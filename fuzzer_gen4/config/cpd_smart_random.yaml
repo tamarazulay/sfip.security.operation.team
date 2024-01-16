@@ -4,10 +4,9 @@ inject_method:
 flow: black_box
 host_data:
   is_smart: true
-  is_master: true
-  is_feedback: true
+  is_feedback: false
   data_model: ESE_MANIFEST_DM
-  xml_path: data/bpdt/bpdt.xml
+  xml_path: data/cpd/cpd.xml
   crack_path: 
     - data/ese_image.bin
   strategy: random

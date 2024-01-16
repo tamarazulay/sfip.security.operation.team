@@ -4,7 +4,6 @@ inject_method:
 flow: black_box
 host_data:
   is_smart: true
-  is_master: true
   is_feedback: true
   data_model: IPCOM_HDR_DM
   xml_path: data/ipcom/ipcom.xml

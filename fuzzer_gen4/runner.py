@@ -8,9 +8,6 @@ import argparse
 import utils.log_wrapper as log
 import features_tests
 
-# ====================== globals ======================
-global config_path
-config_path = "fuzz_config.yaml"
 # ====================== functions ======================
 
 def parse_args(): 
@@ -20,21 +17,25 @@ def parse_args():
     parser = argparse.ArgumentParser(description="the intel ese® fuzzer runner script")
     parser.add_argument("--config_path", default="fuzz_config.yaml", type=str, 
                         help="path to yaml configuration file")
+    parser.add_argument('--slave', action='store_true', help='Trigger slave mode. Default: master')
+    
     args = None
     if len(sys.argv) > 1: 
         args = parser.parse_args(sys.argv[1:])
     try:    # if reloaded with gdb scope, original argv is passed via saved_args variable
         if len(saved_args) >= 1:
             args = parser.parse_args(saved_args)
-    except NameError: 
+    except NameError:
         pass
-    
+
     global config_path
-    if hasattr(args, 'config_path'):
-        config_path = args.config_path
+    if not hasattr(args, 'config_path'):
+        raise Exception('Missing config path')
+
+    return args.config_path, args.slave
 
 
-def main():
+def main(config_path, slave):
     config_to_test_case = {
     "feature.manifest_flow.full_flow":features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest,
     "feature.manifest_flow.black_box":  features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
@@ -45,7 +46,7 @@ def main():
     } 
 
     import utils.config_parser as pars
-    config = pars.parse_config(config_path)
+    config = pars.parse_config(config_path, slave)
     test_case = f"{config.feature}_{config.flow}"
     log.add_info_message(f"[runner] Test to run: {test_case}")
     config_to_test_case[f'{test_case}'](config).run_test()
@@ -73,11 +74,11 @@ def load_self_in_gdb():
 
 
 if __name__ == '__main__':
-    parse_args()
+    config_path, slave = parse_args()
     # reconsider: load gdb scope already here? or wait for main and load only if needed for test?
     try:
         import gdb
         import_all_test()
-        main()
+        main(config_path, slave)
     except ImportError:
         load_self_in_gdb()

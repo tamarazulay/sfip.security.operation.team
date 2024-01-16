@@ -4,7 +4,6 @@ inject_method:
 flow: black_box
 host_data:
   is_smart: false
-  is_master: true
   is_feedback: false
   data_model: ESE_MANIFEST_DM
   xml_path: data/cpd_ext/cpd_ext.xml
