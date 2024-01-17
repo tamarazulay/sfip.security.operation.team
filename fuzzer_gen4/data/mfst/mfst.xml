@@ -124,25 +124,23 @@ xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloa
 	</DataModel>
 	
 	<DataModel name="EXTENSION_DM" >
-		<Block name = "ext" >
-			<Number name="extension_type" size="32" signed="false"  />
-			<Number name="extension_length" size="32" signed="false"  />
-			<String name="package_name" length="4" nullTerminated="false"  />
-			<Number name="vcn" size="32" signed="false"  />
-			<Number name="svn" size="32" signed="false"  />
-			<Number name="partition_usage" size="8" signed="false"  />
-			<Number name="fw_type" size="8" signed="false"  />
-			<Number name="fw_sub_type" size="8" signed="false"  />
-			<Number name="num_of_modules" size="8" signed="false"  />
-			<Blob name="reserved" length="14" valueType="hex"  />
-			<Block name="module" occurs="2"  >
-				<String name="name" length="12" nullTerminated="false"  />
-				<Number name="type" size="8" signed="false"  />
-				<Number name="hash_algo" size="8" signed="false"  />
-				<Number name="reserved" size="16" signed="false"  />
-				<Number name="metadata_size" size="32" signed="false"  />
-				<Blob name="metadata_hash" length="48" valueType="hex"  />
-			</Block>
+		<Number name="extension_type" size="32" signed="false"  />
+		<Number name="extension_length" size="32" signed="false"  />
+		<String name="package_name" length="4" nullTerminated="false"  />
+		<Number name="vcn" size="32" signed="false"  />
+		<Number name="svn" size="32" signed="false"  />
+		<Number name="partition_usage" size="8" signed="false"  />
+		<Number name="fw_type" size="8" signed="false"  />
+		<Number name="fw_sub_type" size="8" signed="false"  />
+		<Number name="num_of_modules" size="8" signed="false"  />
+		<Blob name="reserved" length="14" valueType="hex"  />
+		<Block name="module" occurs="2"  >
+			<String name="name" length="12" nullTerminated="false"  />
+			<Number name="type" size="8" signed="false"  />
+			<Number name="hash_algo" size="8" signed="false"  />
+			<Number name="reserved" size="16" signed="false"  />
+			<Number name="metadata_size" size="32" signed="false"  />
+			<Blob name="metadata_hash" length="48" valueType="hex"  />
 		</Block>
 	</DataModel>
 

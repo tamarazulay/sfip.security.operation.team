@@ -90,11 +90,8 @@ class SimicsHandler:
         if self.proc:
             self.write_message_to_simics('q')
 
-            # TODO ask Tamar what is all this? doesnt q enough?
-
-                # stop printing
             if self.print_thread and self.print_thread.is_alive:
-                
+                # stop printing
                 try:
                     self.stop_printing = True
                     self.print_thread.join()

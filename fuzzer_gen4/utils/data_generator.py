@@ -44,9 +44,8 @@ class DataGenerator(object):
 
         time.sleep(1)
         add_info_message("[DataGenerator] Received test case from server")
-        # id = data[:4]
-        # test_case = data[4:]
-        return test_case  # eseX is exist in 0..3 byres
+
+        return test_case
 
    
     def get_next_test_data(self, orig_data=None, test_gen_method=DataGenMethod.default, soc=None, smart_fuzzer=None):

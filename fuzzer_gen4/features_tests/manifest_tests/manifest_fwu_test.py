@@ -16,17 +16,17 @@ class ManifestFwuTest(AbstractTestClass):
         self.data = data
         self.monitor = Monitor(ese_env="standalone", non_expected_prints = self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
+        self.black_box_utils.get_ese_image(self.soc, self.is_master)
 
     def execute_test(self):
         add_info_message('[manifest_fwu_test] Starting execute test...')
         try:
-            while(True):
+            while True:
                 add_info_message(f"{'='*30}New Test Case{'='*30}")
                 self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size=0,
                                                                         delay=1,
                                                                         socket=self.soc,
-                                                                        smart_fuzzer=self.smart_fuzzer_setup,
-                                                                        data_model=self.data_from_test.host_data.data_model)
+                                                                        smart_fuzzer=self.smart_fuzzer_setup)
 
                 if self.monitor.is_crashed():
                     data = {"feature":"manifest", "data":""}
