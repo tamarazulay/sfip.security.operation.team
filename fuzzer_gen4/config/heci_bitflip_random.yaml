@@ -1,0 +1,8 @@
+feature: heci
+inject_method:
+  external: bb
+flow: black_box
+host_data:
+  is_smart: false
+  is_feedback: false
+  strategy: random

@@ -7,7 +7,7 @@ from .log_wrapper import *
 from .data_generator import *
 #from pypsexec.client import Client
 image_path = os.path.join(os.getcwd() ,"..","build_no_instru", "SPI_image.bin")
-from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, byref
+from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, byref, POINTER, addressof, cast, c_void_p
 
 offset_and_length = {}
 
@@ -241,3 +241,71 @@ def send_mail_in_exception(date):
     for to in toAddr:
         server.sendmail(fromAddr, to, msg)
     server.quit()
+
+def find_file_in_dir(directory, file_name, extension = None):
+    for root, dirs, filenames in os.walk(directory):
+        for filename in filenames:
+            add_info_message(f"idan !@3{file_name} - {filename}\n")
+            if file_name in filename:
+                if extension is None or filename.endswith(extension):
+                    add_info_message(f"[utility] found find: {filename}")
+                    return os.path.join(root, filename)
+            
+    return ""
+
+def crc32_for_bytes_list(byte_list):
+    crc32_results = 0
+    # Calculate CRC32 checksum
+    return zlib.crc32(byte_list)
+
+class _manuf_cfg_header_t_no_data(Structure):
+    _fields_ = [
+        ('version', c_uint8),
+        ('reserved', c_uint8 * 3),
+        ('header_crc', c_uint32),
+        ('size', c_uint32),
+        ('data_crc', c_uint32),
+    ]
+
+    def bytes_to_struct(self,buffer_bytes):
+        try:
+            struct_instance = _manuf_cfg_header_t_no_data()
+            offset = 0
+            struct_instance.version = c_uint8.from_buffer_copy(buffer_bytes, offset).value
+            offset += sizeof(c_uint8)
+            memmove(addressof(struct_instance.reserved), buffer_bytes[offset:], sizeof(struct_instance.reserved))
+            offset += sizeof(struct_instance.reserved)
+            struct_instance.header_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
+            offset += sizeof(c_uint32)
+            struct_instance.size = c_uint32.from_buffer_copy(buffer_bytes, offset).value
+            offset += sizeof(c_uint32)
+            struct_instance.data_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
+            
+            #memmove(addressof(struct_instance.data), buffer_bytes[offset: offset + struct_instance.size], struct_instance.size)
+            return struct_instance
+        except Exception as e:
+            add_exception_message(f'excpetion when [_manuf_cfg_header_t_no_data][bytes_to_struct] = {e}')
+
+class _manuf_cfg_header_t_with_data(Structure):
+    _fields_ = []
+    
+    def __init__(self, size, data_offset):
+        self.data = (c_uint8 * size)()
+        self.size = size
+        self.data_offset = data_offset
+        # Update _fields_ to include the dynamic field
+        self._fields_ = [
+            ('data', c_uint8 * size),
+        ]
+    
+    def bytes_to_struct(self, buffer_bytes):
+        try:
+            
+            struct_with_data_instance = _manuf_cfg_header_t_with_data(self.size, self.data_offset)
+            add_info_message(f'self.data_offset = {self.data_offset} \n size = {struct_with_data_instance.size}')
+            memmove(addressof(struct_with_data_instance.data), buffer_bytes[self.data_offset: self.data_offset + struct_with_data_instance.size], struct_with_data_instance.size)
+            
+            return struct_with_data_instance
+        except Exception as e:
+            add_exception_message(f'excpetion when [_manuf_cfg_header_t_with_data][bytes_to_struct] = {e}')
+

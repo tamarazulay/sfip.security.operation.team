@@ -10,9 +10,6 @@ from enum import Enum
 from pprint import pformat
 import utils.log_wrapper as log
 
-# import all fuzzer tests
-#import features_tests.manifest_tests.manifest_fwu_test
-
 # ====================== Class/Enum ======================
 class config_options:
     """
@@ -34,12 +31,17 @@ class feature(Enum):
     ip_com=2
     manifest=3
     fpf=4
+    heci=5
+    storage = 6
+
 
 class flow(Enum): 
     ult=1
     full_flow=2
     full_flow_and_tests=3
     black_box=4
+    standalone=5
+
 
 class inject_method: 
     internal_parms=None

@@ -1,0 +1,8 @@
+feature: manifest
+inject_method:
+  external: bb
+flow: standalone
+host_data:
+  is_smart: false
+  is_feedback: false
+  

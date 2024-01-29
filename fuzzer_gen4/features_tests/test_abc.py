@@ -187,7 +187,6 @@ class AbstractTestClass(ABC):
 
     def flow_in_crash(self, data_from_test):
         add_info_message('[TestABC] Starting Flow In Crash...')
-
         self.data_from_test = data_from_test
         crash_folder_path = self.save_flow()
         send_mail_in_exception(crash_folder_path)

@@ -23,6 +23,7 @@ class SimicsHandler:
         self.build_path = os.path.join(curr_dir, "..","..","build")
         self.build_path_no_instru = os.path.join(curr_dir, "..","..","build_no_instru")
         self.spi_image_path = os.path.join(curr_dir, "..","..","build", "SPI_image.bin")
+        self.spi_image_corrupted_path = os.path.join(curr_dir, "..","..","build", "SPI_image_corrupted.bin")
         self.working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
         self.root_dir = str(os.path.basename(os.path.dirname(
                                         os.path.dirname(
@@ -34,13 +35,18 @@ class SimicsHandler:
             cls.instance = super(SimicsHandler, cls).__new__(cls)
         return cls.instance
 
-    def open_simics(self, script="run_ideal_standalone.simics"):
+    def open_simics(self,script = "run_ideal_standalone.simics", spi_image = None):
         try:
             add_info_message("[SimicsHandler] Going to open simics...")
+            if spi_image is None:
+                spi_image = self.spi_image_path
+            else:
+                spi_image = self.spi_image_corrupted_path
             working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-            cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}', "--port", "1235"]
+            cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
             self.pty, tty = pty.openpty()
-            self.proc = subprocess.Popen(cmd, cwd=working_dir, stdout=tty, stdin=tty, stderr=tty)
+            add_info_message(f"idan the cmd is \n{cmd}")
+            self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
 
             if self.proc:
                 self.stop_printing = False
@@ -48,7 +54,7 @@ class SimicsHandler:
                                                      name="printer", args=(self.pty, ))
                 self.print_thread.start()
                 self.pid = self.proc.pid
-
+            
             add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
 
         except Exception as e:

@@ -1,0 +1,9 @@
+feature: storage
+inject_method:
+  external: file
+flow: full_flow
+project: mtl_s
+host_data:
+  is_smart: false
+  is_feedback: false
+

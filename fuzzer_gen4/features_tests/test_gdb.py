@@ -350,7 +350,6 @@ class TestGdb(AbstractTestClass):
                         arg = MyRandom.rng.choice(self.flowToFuzz_list[0].args)   #IDAN TRY !!!!!! self.rng.choice(self.flowToFuzz_list[0].args)
                         add_info_message(arg)
                         self.fuzz_argument_in_function(arg)
-                        add_info_message("????????????DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD")
                         return
                     else:
                         number_of_args = 1
@@ -362,7 +361,6 @@ class TestGdb(AbstractTestClass):
                                 arg.old_value = arg.value_data_list[0]["value"]
 
                                 self.fuzz_argument_in_function(arg)
-                                add_info_message("after the else?????? bye")
                                 if(len(self.flowToFuzz_list[0].args) == number_of_args):
                                     self.is_last_arg_hit = True
                                     self.gdb_handler.gdb_execute(f'set g_fuzz_loop_in_test=0')
@@ -414,7 +412,6 @@ class TestGdb(AbstractTestClass):
         function_data = FlowToFuzz(self.flowToFuzz_list[0].flow_name)
         function_data.store_args(self.flowToFuzz_list[0].args)
         self.prev_fuzzed.append(function_data)
-        add_info_message('--------????----------')       
         add_info_message(f'{str(self.prev_fuzzed)}')             
         self.gdb_handler.gdb_execute("bt")
         self.gdb_handler.is_breakpoint_hit = True
