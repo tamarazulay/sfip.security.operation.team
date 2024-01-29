@@ -55,8 +55,6 @@ class BlackBoxUtils:
         return ese_image_size
 
     def trigger_corrupted_fw_update_flow(self, ese_size, delay=2, socket=None, smart_fuzzer=None):
-        
-        
         self.corrupt_manifest(bin_file=self.ese_bin_path,
                                 offset=MANIFEST_OFFSET,
                                 data_size=MANIFEST_SIZE,

@@ -19,6 +19,7 @@ using System.Xml;
 using System.Windows.Forms;
 using System.Net;
 using System.Runtime.InteropServices.ComTypes;
+using System.Collections.Concurrent;
 
 namespace AFL
 {
@@ -540,6 +541,7 @@ namespace AFL
         public static StreamWriter _sw;
         private UInt64 testIndex = 0;
         private int _feedbaackBitmapSize;
+        private ConcurrentBag<TestData> _testDataList = new ConcurrentBag<TestData>();
 
         public TestData RootObj
         {
@@ -609,38 +611,67 @@ namespace AFL
                 _testMap = new Map(_mask, _feedbaackBitmapSize);
             }
         }
-
+        private void AddToTestData(string filename, string outputDir, DMTestController.TestStrategy strategy, REASONE reason)
+        {
+            _testDataList.Add(new TestData(filename, outputDir, strategy, reason));
+            writeToLog(string.Format("added {0}", filename));
+        }
         private bool resumeQueue(string fileName, string xmlPath, string DMName)
         {
             XmlDocument doc = new XmlDocument();
             doc.Load(fileName);
-            XmlNodeList lst = doc.GetElementsByTagName("OutputDir");
-            if (lst.Count != 1 || !Directory.Exists(lst[0].InnerText))
+            XmlNodeList lstOutput = doc.GetElementsByTagName("OutputDir");
+            XmlNodeList lstInput = doc.GetElementsByTagName("InputDir");
+            if (lstOutput.Count != 1 || !Directory.Exists(lstOutput[0].InnerText))//there is no output tests for resume
             {
                 return false;
             }
-            else
+            else //adding tests to queue 
             {
+                //adding files from output folder
                 writeToLog(string.Format("Start Load Samples From Queue Number {0} Output Directory", _theQueueIndexe));
-                foreach (var filename in Directory.EnumerateFiles(lst[0].InnerText, "*.*", SearchOption.TopDirectoryOnly))
+                var enumarateOnOutputFiles = Directory.EnumerateFiles(lstOutput[0].InnerText, "*.*", SearchOption.TopDirectoryOnly);
+                var enumarateOnInputFiles = Directory.EnumerateFiles(lstInput[0].InnerText, "*.*", SearchOption.TopDirectoryOnly);
+
+                foreach (var filename in enumarateOnOutputFiles)
+                {
+                    Task.Run(() => AddToTestData(filename, _outputDir, _strategy, REASONE.OUTPUT_DIR));
+                }
+                while (_testDataList.Count != enumarateOnOutputFiles.Count()); //waiting all the threads to finish
+
+                List<TestData> testLst = _testDataList.ToList();
+                foreach (TestData test in testLst)
+                {
+                    addingTestToQueue(test);
+                }
+
+                //adding files from input folder
+                foreach (var filename in enumarateOnInputFiles)
                 {
                     TestData test;
                     if (xmlPath == null || DMName == null || !File.Exists(xmlPath))
                     {
+                        //semi smart
                         test = new TestData(filename, _outputDir, _strategy, REASONE.OUTPUT_DIR);
                     }
                     else
                     {
+                        //smart
                         test = new TestData(xmlPath, DMName, filename, _outputDir, _strategy, REASONE.OUTPUT_DIR);
                     }
-                    _root.Nodes.Add(test);
-                    writeToLog(string.Format("Adding Test Number {0} To Queue Number {1}", _queue.Count, _theQueueIndexe));
-                    _queue.Add(test);
-                    _testObj = test;
-                    byte[] testcase = File.ReadAllBytes(filename);
+                    writeToLog(string.Format("Adding Test from Input Dir"));
+                    addingTestToQueue(test);
                 }
             }
             return true;
+        }
+
+        private void addingTestToQueue(TestData test)
+        {
+            _root.Nodes.Add(test);
+            writeToLog(string.Format("Adding Test Number {0} To Queue Number {1}", _queue.Count, _theQueueIndexe));
+            _queue.Add(test);
+            _testObj = test;
         }
 
         private void createConfigFile(string inputDir, string outputDir)

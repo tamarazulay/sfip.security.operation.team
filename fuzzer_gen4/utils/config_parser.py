@@ -15,11 +15,11 @@ class config_options:
     """
     Stores all options for a fuzzer tests - a set of configuration options matches a unique test
     """
-    feature=None
+    feature = None
     host_data = None
-    flow=None
-    inject_method=None
-    fuzzer=None
+    flow = None
+    inject_method = None
+    fuzzer = None
 
     def __str__(self): 
         return pformat(vars(self), indent=4)
@@ -44,8 +44,8 @@ class flow(Enum):
 
 
 class inject_method: 
-    internal_parms=None
-    external_parms=None
+    internal_parms = None
+    external_parms = None
 
     def __str__(self):
         return pformat(vars(self), indent=4)
@@ -54,27 +54,29 @@ class inject_method:
 
 class strategy(Enum): 
     sequential = 0
-    shuffle=1
-    random=2
+    shuffle = 1
+    random = 2
+
 class HostData: 
     is_smart = None
     is_feedback = None
+    is_simics_feedback = None
     is_master = None
-    ip=None
-    host_name=None
-    host_password=None
-    data_model=None
-    xml_path=None
-    crack_path=None
+    ip = None
+    host_name = None
+    host_password = None
+    data_model = None
+    xml_path = None
+    crack_path = None
     seed = None
     iter_number = None
-    strategy=None
+    strategy = None
+    
     def __str__(self):
         return pformat(vars(self), indent=4)
 
     def __repr__(self):
         return pformat(vars(self), indent=4)
-
 
 class internal_parms: 
     ult_test_name = None    # the name of the ULT test used to run the flow and generate valid input data
@@ -83,18 +85,15 @@ class internal_parms:
     fuzz_parameters = None  # whether function parameters are fuzzed or global data structures
     fuzz_varriable = None     # the name of an attribute which the fuzzed data is dependant on (size, count, etc.)
 
-
     def __str__(self): 
         return pformat(vars(self), indent=4)
 
     def __repr__(self): 
         return pformat(vars(self), indent=4)
 
-
 class external_parms(Enum): 
-    file=1
-    bb=2
-
+    file = 1
+    bb = 2
 
 def is_iterable(obj): 
     """
@@ -119,7 +118,7 @@ def verify_config():
     """
     Verify the configuration object if it is valid or not
     """
-    return True    # todo
+    return True    # TODO
 
 def parse_config(config_file_path, slave): 
     """
@@ -130,7 +129,7 @@ def parse_config(config_file_path, slave):
     # ===== Open & Read YAML Configuration File =====
     try: 
         with open(config_file_path, "r") as stream:
-            global yaml_data    # TODO why global?
+            global yaml_data
             yaml_data = yaml.safe_load(stream)
 
             if yaml_data is None:
@@ -138,7 +137,7 @@ def parse_config(config_file_path, slave):
         
         credentials_file_path = 'config/credentials.yaml'
         with open(credentials_file_path, "r") as stream:
-            global credentials_data    # TODO why global?
+            global credentials_data
             credentials_data = yaml.safe_load(stream)
 
             if credentials_data is None:
@@ -201,6 +200,7 @@ def parse_config(config_file_path, slave):
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
         host_data.is_feedback = data.get('is_feedback')
+        host_data.is_simics_feedback = data.get('is_simics_feedback')
 		
         host_data.seed = data.get('seed')
         if host_data.seed is None:
@@ -219,7 +219,7 @@ def parse_config(config_file_path, slave):
         host_data.host_password = yaml_get_mandatory_field_or_exit(credentials_data, 'password')
 
         config.host_data = host_data
-        if host_data.is_smart and host_data.is_feedback:
+        if host_data.is_smart and (host_data.is_feedback or host_data.is_simics_feedback):
             print('***AFL***')
             config.fuzzer = 'AFL'
         elif host_data.is_smart:

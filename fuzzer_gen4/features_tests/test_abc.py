@@ -15,9 +15,11 @@ from utils.data_generator import *
 from utils.simics_handler import *
 from utils.black_box_utils import *
 from utils.coverage_feedback_utils import *
+from utils.simics_coverage_utils import *
 from utils.monitor import *
 from utils.utility import *
 from utils.simics_handler import SimicsHandler
+
 
 class AbstractTestClass(ABC):
     def __init__(self, data):
@@ -39,6 +41,7 @@ class AbstractTestClass(ABC):
         self.data_generator = DataGenerator()
         self.black_box_utils = BlackBoxUtils(self.data_generator)
         self.coverage = Coverage_feedback_utils()
+        self.simics_coverage = simics_coverage_utils()
 
     @abstractmethod
     def execute_test(self):

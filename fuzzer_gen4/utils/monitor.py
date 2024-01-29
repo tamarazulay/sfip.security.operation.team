@@ -6,6 +6,7 @@ curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe(
 simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs")
 from .coverage_feedback_utils import *
 
+
 class Monitor:
     def __init__(self, ese_env = "standalone" , expected_print = [] , non_expected_prints = []): # failed to read/validate patch manifest.Aborting , FW exception!!!
         if ese_env == "standalone":
@@ -17,6 +18,7 @@ class Monitor:
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
         self.current_line = 0
+
 
     def is_crashed(self):
         add_info_message('[Monitor:isCrashed] Checking for crash...')
