@@ -132,7 +132,7 @@ public class AFLHandler : BaseHandler
             if (RECEIVED_BIN_COUNT == 0 || !RECEIVED_XML_FLAG)
             {
                 // todo: send an error
-                LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
+                LogLine("[HandleGetTestCase] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
                 return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
             }
             if (AFLTestControllerDict.Count == IDList.Count)    //pop test case 
@@ -147,6 +147,14 @@ public class AFLHandler : BaseHandler
 
 
                 testCase = current_AFL_TestController.popTestCase();
+                if ((data_model_name == "ESE_MANIFEST_DM" && testCase.Length > original_bin_size) ||
+                    data_model_name == "IPCOM_HDR_DM" && testCase.Length > 1000)
+                {
+                    LogLine("[HandleGetTestCase] resizing data! from: " + testCase.Length + " to:" +original_bin_size, file: true, console: true);
+                    if (data_model_name == "IPCOM_HDR_DM") original_bin_size = 1000;
+                    System.Array.Resize(ref testCase, original_bin_size);
+                }
+              
                 uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;
 
                 if (testCase == null)

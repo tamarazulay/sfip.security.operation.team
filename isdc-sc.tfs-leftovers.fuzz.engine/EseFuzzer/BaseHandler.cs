@@ -37,7 +37,7 @@ namespace EseFuzzer
         protected int RECEIVED_BIN_COUNT = 0;
         DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
         protected List<uint> IDList = new List<uint>();
-
+        protected int original_bin_size = 0;
         public enum FuzzerCommand : uint
         {
             SEND_XML = 0,
@@ -194,6 +194,8 @@ namespace EseFuzzer
             try
             {
                 var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
+                if (bin_data.Length> original_bin_size) 
+                    original_bin_size = bin_data.Length;
                 using (SHA256 sha256 = SHA256.Create())
                 {
                     // Compute hash from the byte array

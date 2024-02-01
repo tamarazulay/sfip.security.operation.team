@@ -42,10 +42,26 @@ class SimicsHandler:
                 spi_image = self.spi_image_path
             else:
                 spi_image = self.spi_image_corrupted_path
+            
+            add_info_message("[SimicsHandler] Going to open simics...")
+            add_info_message("[SimicsHandler] Verifing old simics is not running...")
+            #verify the same simics contianer is not running 
+            proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
+            (out, err) = proc.communicate()
+            for s in out.splitlines():
+                line = s.decode("utf-8")
+                add_info_message(line)
+                if(f"{self.root_dir}" in line ):
+                    words = line.split(" ")
+                    add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{words[0]}...")
+                    proc = subprocess.Popen([f"docker kill {words[0]}"], stdout=subprocess.PIPE, shell=True)
+                    (out, err) = proc.communicate()
+                    
+                    time.sleep(10)  
+
             working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
             cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
             self.pty, tty = pty.openpty()
-            add_info_message(f"idan the cmd is \n{cmd}")
             self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
 
             if self.proc:
@@ -68,7 +84,8 @@ class SimicsHandler:
                     self.print_thread = None
             except Exception as e: 
                 add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
-                raise Exception(e)
+            add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
+            raise Exception(e)
 
     def stop_simics(self):
         add_info_message('[SimicsHandler] Stopping simics')
