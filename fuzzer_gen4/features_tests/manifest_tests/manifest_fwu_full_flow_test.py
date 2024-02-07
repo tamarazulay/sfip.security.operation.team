@@ -14,7 +14,7 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
         super().__init__(data)
         
         self.expected_print =["failed to read/validate patch manifest.Aborting"]
-        self.monitor = Monitor(ese_env="mtl",
+        self.monitor = Monitor(ese_env="lnl",
                                non_expected_prints=self.non_excpeted_prints,
                                expected_print=self.expected_print)
         self.ese_log_path = self.monitor.ese_log
@@ -41,20 +41,18 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
 
                 time.sleep(2)
                 # ese manifest - offset 549,196  size  2060
-                manifests = [{"name":"punit", "offset": 5255548, "data_size":1292}, {"name":"dmu", "offset":4600140, "data_size":1292}]
+         
+                #manifests = [{"name":"ese", "offset":  3240268, "data_size":5396}, {"name":"punit", "offset": 3633676, "data_size":1564}, {"name":"dmu", "offset":4309708, "data_size":1820}]
+                manifests = [ {"name":"cpd", "offset": 4308992, "data_size":716},{"name":"bpdt", "offset": 6266880, "data_size":75},{"name":"dmu", "offset":4309708, "data_size":1820}]
                 manifest = self.data_generator.rng.choice(manifests)
                 add_info_message(manifest)
                 add_info_message(manifest.get("data_size"))
                 add_info_message(manifest.get("offset"))
-                self.black_box_utils.corrupt_manifest("../build/SPI_image.bin",offset=manifest.get("offset"), data_size=manifest.get("data_size") ) 
+                self.black_box_utils.corrupt_data_fullflow("../build/SPI_image.bin",offset=manifest.get("offset"), data_size=manifest.get("data_size") ) 
                 time.sleep(2)
 
-                f = open("../build/SPI_image.bin", "wb+")
-                shutil.copy("corrupted.bin", "../build/SPI_image.bin")
-                f.close()
-
-                self.simics_handler.open_simics("run_mtl_m.simics")
-                time.sleep(80)
+                self.simics_handler.open_simics("run_lnl_m.simics")
+                time.sleep(20)
                 self.simics_handler.write_message_to_simics("c", delay=90)
                 
                 shutil.copy( "../build/SPI_image_backup.bin", "../build/SPI_image.bin",)
@@ -68,6 +66,7 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
                     self.flow_in_crash(data)
                     return
                 self.simics_handler.quit_simics()
+                time.sleep(3)
             print('complete run test')
         except Exception as err:
             print(err)

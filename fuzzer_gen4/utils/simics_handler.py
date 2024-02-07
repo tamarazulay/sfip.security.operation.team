@@ -46,19 +46,13 @@ class SimicsHandler:
             add_info_message("[SimicsHandler] Going to open simics...")
             add_info_message("[SimicsHandler] Verifing old simics is not running...")
             #verify the same simics contianer is not running 
-            proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
-            (out, err) = proc.communicate()
-            for s in out.splitlines():
-                line = s.decode("utf-8")
-                add_info_message(line)
-                if(f"{self.root_dir}" in line ):
-                    words = line.split(" ")
-                    add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{words[0]}...")
-                    proc = subprocess.Popen([f"docker kill {words[0]}"], stdout=subprocess.PIPE, shell=True)
-                    (out, err) = proc.communicate()
-                    
-                    time.sleep(10)  
-
+            container_id = self.verify_docker_alive_return_container_id()
+            if (container_id != ""):
+                add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
+                proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
+                (out, err) = proc.communicate()
+                time.sleep(10)  
+            
             working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
             cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
             self.pty, tty = pty.openpty()
@@ -74,18 +68,31 @@ class SimicsHandler:
             add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
 
         except Exception as e:
-            try:
-                if self.proc:
-                    self.proc.kill()
-                    self.proc = None
-                if self.print_thread and self.print_thread.is_alive:
-                    self.stop_printing = True
-                    self.print_thread.join()
-                    self.print_thread = None
-            except Exception as e: 
-                add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
-            add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
-            raise Exception(e)
+            exit(1)
+            # try:
+            #     if self.proc:
+            #         self.proc.kill()
+            #         self.proc = None
+            #     if self.print_thread and self.print_thread.is_alive:
+            #         self.stop_printing = True
+            #         self.print_thread.join()
+            #         self.print_thread = None
+            # except Exception as e: 
+            #     add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
+            #     raise Exception(e)
+
+    #return container id if exist else none
+    def verify_docker_alive_return_container_id(self):
+        proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
+        (out, err) = proc.communicate()
+        for s in out.splitlines():
+            line = s.decode("utf-8")
+            add_info_message(line)
+            if(f"{self.root_dir}" in line ):
+                words = line.split(" ")
+                return words[0]
+        return ""
+
 
     def stop_simics(self):
         add_info_message('[SimicsHandler] Stopping simics')
@@ -93,6 +100,7 @@ class SimicsHandler:
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
         try:
+            
             if self.pty:
                 add_info_message('[SimicsHandler] Writing the below message to simics console:')
                 
@@ -180,3 +188,12 @@ class SimicsHandler:
     def __remove_file(self, filename):
         if os.path.exists(filename):
             os.remove(filename)
+
+    # def is_master_alive(self):
+    #     try:
+    #         # Use fcntl to get the file flags for the master descriptor
+    #         #fcntl.fcntl(self.pty, fcntl.F_GETFD)
+    #         add_info_message("the simics is still alive")
+    #         return True
+    #     except OSError:
+    #         return False
