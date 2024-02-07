@@ -1,18 +1,14 @@
 import os
-import smtplib, ssl
+import smtplib
 from email.message import EmailMessage
-
 
 def SendErrorEmail(projname, testname):
     smtp_server = "smtp.intel.com"
     port = 25  # For starttls
-    # Create a secure SSL context
-    # context = ssl.create_default_context()
     fromaddr = "sys_secore@intel.com"
-    # toaddr = ['idan.mashriki@intel.com', 'Idan.Levy@intel.com', 'izhak.haddad@intel.com', 'cse.fw.fox.vc.extended@intel.com']
-    toaddr = ['idan.mashriki@intel.com', 'Idan.Levy@intel.com', 'izhak.haddad@intel.com']
-    qb_link = os.getenv('BUILD_URL')
-    build_version = os.getenv('MAJOR_NUMBER') + "." + os.getenv('MINOR_NUMBER') + "." + os.getenv('HOT_FIX_NUMBER') + "." + os.getenv('VER_BUILD')
+    toaddr = ['isdc.security.operation.dev@intel.com']
+    qb_link = os.getenv('BUILD_URL', '0')
+    build_version = os.getenv('MAJOR_NUMBER', '') + "." + os.getenv('MINOR_NUMBER', '') + "." + os.getenv('HOT_FIX_NUMBER', '') + "." + os.getenv('VER_BUILD', '')
     msg = EmailMessage()
     msg['From'] = fromaddr
     msg['To'] = ', '.join(toaddr)

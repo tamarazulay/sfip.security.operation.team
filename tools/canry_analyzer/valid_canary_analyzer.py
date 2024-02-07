@@ -18,17 +18,18 @@ from INCLUDE.report_generator import generate_full_report, \
                                      generate_elf_report, \
                                      generate_ci_report,\
                                      count_values_in_dic
+from sec_check.canary_checker import runner as canary_scrub_checker
 
 sendemail_path = os.path.join(os.getcwd(), '..', '..', 'tools', 'SendEmail')
 sys.path.append(sendemail_path)
 import send_email
 
-# region Global Variables
+#region Global Variables
 # ============================================================================#
 #                                       GLOBAL VARIABLES
 # ============================================================================#
 
-# Name off all canary functions, this could have a hardcoded value,
+#Name off all canary functions, this could have a hardcoded value,
 # but the user may be allowed
 # to change via a command line
 results_dict_xml = {}
@@ -44,9 +45,9 @@ XOR_CANARY_EPILOG_NAME = [
     "canary_epilog_xor_ret_generic"
 ]
 # This is a workaround, since that in Ring0, the first function on the binary
-# will be the canary, and objdump will chose to use the __text symbol
+# will be the the canary, and objdump will chose to use the __text symbol
 # instead of the canary one, on Ring3 the __text symbol can never be called
-# since is the process prolog
+# since is the procees prolog
 XOR_CANARY_EPILOG_NAME += ["__text"]
 
 XOR_CANARY_PROLOG_NAME = [
@@ -105,14 +106,21 @@ LIST_OF_PROJECTS = [
     "FHF",
     "MTL_M",
     "MTL_S",
+    "ARL_P",
     "LNL_M",
+    "eaglestream",
     "LNL_GSC",
     "PTL_P",
-    "eaglestream"]
+    "PTL_GSC",
+    "eaglestream",
+    "NVL_S",
+    "MVS",
+    "GNR_WS"]
 
-# ignored modules
+#ignored modules:
 MODULES_IGNORE_LIST = [
     "OSTST.ELF",
+    "ROM.ELF"
 ]
 
 DOUBLE_EXIT_EXCEPTION_LST = [
@@ -135,7 +143,7 @@ ENV_VAR_NAME = "CSME_PROJECT"
 PERCENTAGE_STRONG_STRONG = 65
 PERCENTAGE_GCC_INLINE = 0.1
 VERSION = "v3.0.1"
-# endregion
+#endregion
 
 # region Help functions
 # =============================================================================#
@@ -154,46 +162,47 @@ def count_values_in_dic(dictionary):
 
     return counts
 
-
-# get all no types from elf
+# get all no types from
 def get_no_type_from_elf(elf_file_path):
     """Return the list of all no NOTYPE on the elf from readelf"""
 
     no_type_list = list()
     if not os.path.isfile(elf_file_path):
         return list()
-
+    
     # output the result to file output.txt, so we can read the result
-    output_file_name = os.path.join(PATH_DUMP, "output_" + elf_file_path.split("\\")[-1].split(".")[0] + ".txt")
+    output_file_name = os.path.join(PATH_DUMP, "output_" +  elf_file_path.split(os.sep)[-1].split(".")[0] + ".txt" )
     if platform.system() == 'Linux':
         readelf = "readelf"
         grep = "grep"
     else:
         readelf = os.path.join(PATH_TOOLS, "readelf.exe")
         grep = os.path.join(PATH_TOOLS, "grep.exe")
-    readelf_cmd = "{} -sW \"{}\"  | {}  NOTYPE >  {}".format(readelf, elf_file_path, grep, output_file_name)
+    readelf_cmd = "{} -sW \"{}\"  | {}  NOTYPE >  {}".format(readelf,
+                                                                 elf_file_path,
+                                                                 grep,
+                                                                 output_file_name)     
                                                                    
     os.system(readelf_cmd)
 
     with open(output_file_name, "r") as output_file:
-        for out_file_line in output_file.readlines():
-            splited_line = out_file_line.split()
+        for line in output_file.readlines():
+            splited_line = line.split()
             if len(splited_line) < 8:
                 continue
             no_type_list.append(splited_line[7])
     return no_type_list
 
-
 # do objdump off all files
 def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PATH_DUMP):
-    """ Run objdump and generate a dump file for each ELF file on the folder
-    files generate will have the same values as the original with but with the concatenation
+    """ Run objdump and generate a dump file for each ELF file on the forder
+    files generate will have the same values as the original with but with the concancation
     of ".dump" at the end of the file
 
     Arguments: [1] The path to the folder containing all the ELF files
                [2] The path to save all the dump files
 
-    Return: Boolean value, True if succeed
+    Return: Bolean value, True if succeed
     """
     if platform.system() == 'Windows':
         if not os.path.exists(path_elfs) or \
@@ -204,7 +213,7 @@ def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PAT
         os.makedirs(path_to_dump_files)
 
     print("[*] Preparing to objdump ELF files on the folder\n[*] Folder: %s" % PATH_ELF_FILES)
-    print("[*] Files dump will be save in: %s" % PATH_DUMP)
+    print("[*] Files dump will be save in: %s" % (PATH_DUMP))
 
     files_on_folder = os.listdir(path_elfs)
     elf_files_on_folder = [elf_files for elf_files in files_on_folder if elf_files.lower().endswith(".elf")]
@@ -225,12 +234,12 @@ def generate_objdump_from_files(path_elfs=PATH_ELF_FILES, path_to_dump_files=PAT
                                                     os.path.join(PATH_ELF_FILES, elf_file),
                                                     os.path.join(PATH_DUMP, elf_file + ".dump"))
 
-        print("[-] Creating objdump of file: %s" % elf_file)
+        print("[-] Creating objdump of file: %s" % (elf_file))
         if os.system(objdump_command):
-            print("[!] Something fail on the current command\n[!] Command: %s" % objdump_command)
+            print("[!] Something fail on the current command\n[!] Command: %s" % (objdump_command))
             return False
 
-    print("[*] All files were dumped successfully !!!")
+    print("[*] All files were dumped succesfuly !!!")
     return True
 
 
@@ -251,6 +260,7 @@ def check_tools(tools_path):
        and os.path.isfile(html):
         print("[-] All files were found")
         return True
+
 
     tools_zip = os.path.join(tools_path, "TOOLS.zip")
     if not os.path.isfile(tools_zip):
@@ -278,7 +288,7 @@ def check_tools(tools_path):
     return True
 
 
-# print global path variables
+#print global path variables
 def print_global_path():
     print("[*] PATH_ROOT: %s" % (PATH_ROOT))
     print("[*] PATH_ELF_FILES: %s" % (PATH_ELF_FILES))
@@ -286,28 +296,27 @@ def print_global_path():
     print("[*] PATH_REPORT: %s" % (PATH_REPORT))
     print("[*] PATH_TOOLS: %s" % (PATH_TOOLS))
 
-# endregion
+#endregion
 
-# region Arguments Parsing
+#region Arguments Parsing
 # ================================================================================================#
 #                                       Arguments Parsing
 # ================================================================================================#
 
-
-# argparser
-parser = argparse.ArgumentParser(description="This script generates an analysis result on the canary status of elf files\n"
-                                             "The ELF to be analyzed should be added to XML - See the example and you will understand the magic :D ")
+#argparser
+parser = argparse.ArgumentParser(description="This script generates an analysis result on the canary status of elf files" + \
+                                              "The ELF to be anylized shoud be added to XML - See the example and you will understand the magic :D ")
 parser.add_argument('elf_path', type=str, help="Path to folder of elf files", default=PATH_ELF_FILES)
 parser.add_argument('-p', "--project", type=str, help="The project being test. (Default ICL)"
-                    "List of projects: {}".format(', '.join(LIST_OF_PROJECTS)), default="ICL")
+                    "List of projects: {}".format(', '.join(LIST_OF_PROJECTS)), default="MTL")
 parser.add_argument('-dp', '--dump-path', type=str, help="Path to folder that will/are stored all objdump files", default=PATH_DUMP)
 parser.add_argument('-rp', '--report-path', type=str, help="Path to create the report", default=PATH_REPORT)
-# parser.add_argument('-cf', '--config-path', type=str, help="Path to XML config file", default=XML_PATH)
+#parser.add_argument('-cf', '--config-path', type=str, help="Path to XML config file", default=XML_PATH)
 parser.add_argument('-dd', '--delete-dump', help="Delete all disassembly files generated by objdump", action='store_true')
 parser.add_argument('-uv', '--use-version', type=str, help="choose what canary version will to check: (OLD = XOR-Canary | 24 = XOR-Canary + Shift 8) Default 24", default="24")
 parser.add_argument('-qb', '--get-quickbuild-env-project', help="Get project from environment variable, this flag is set to be used when running with quickbuild, will check for the"
                     "environment ", action='store_true')
-
+parser.add_argument('-targetzipfilename','--targetzipfile', type=str, default="")
 
 args = parser.parse_args()
 PATH_ELF_FILES = args.elf_path
@@ -341,9 +350,9 @@ if PROJECT_BEING_TESTED in ["CNL", "CFL", "WHL"]:
 #    XML_PATH = os.path.join(analyzer_root, "./CONFIG_FILES/ICL_LKF_CML_MEHLOW_NOT_STDLL_ALL.xml")
 elif PROJECT_BEING_TESTED in ["LKF"]:
     XML_PATH = os.path.join(config_dir, "LKF_GASKET_WA.xml")
-elif PROJECT_BEING_TESTED in ["ICL", "CML", "MEHLOW"]:
+elif PROJECT_BEING_TESTED in ["ICL", "CML", "MEHLOW", "JSL", "CMPV"]:
     XML_PATH = os.path.join(config_dir, "ICL_LKF_CML_MEHLOW.xml")
-else: 
+else:
     XML_PATH = os.path.join(config_dir, "CANARY_SCRUBBING_FROM_TGL.xml")   
     
         
@@ -578,6 +587,67 @@ def scan_for_xor_canary(objdump):
 
     return result_dict
     
+def get_ret_canary_type(lines, stack_fail_address, is_double_frame):
+    """
+    Function checks if the type of canary based on inputed lines. (see options for canary type below).
+
+    Argument: String that contains an a section from an objdump -d of an elf file
+
+    Return: type of canary based on inputed lines:
+        GCC-INLINE:             if the function has a gcc_canary INLINE without scrubbing the canary
+        GCC-WITH-CANARY-SCRUB:  if the function has a gcc_canary INLINE and does canary scrubbing
+        XOR-INLINE:             if the function has a xor_canary INLINE
+        XOR-DOUBLE-FRAME:       if the function has a xor canary in a double frame scenario
+        None:                   none of the above
+
+    """
+    #detect xor canary inline that use registers to save the calculated canary value
+    re_xor_inline_no_stack = re.compile(r"xor[ a-f0-9x]*,%[a-z]{3}\s.*xor[ ]*(0x4|4)\(%[a-z]{3}\),%[a-z]{3}\s.*j[a-z]{1,2}[ ]*([a-zA-Z0-9]*) <[\.\_\+a-zA-Z0-9]*>\s(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+
+    #detect xor inline that removes the value from the registers after it finish - (old - is in for compatibility mode,new fw versions should use the next one)
+    re_xor_inline_with_remove = re.compile(r"xor[ a-f0-9x]*,%[a-z]{3}\s.*movl[ ]*\$0x0.*\s.*xor[ ]*(0x4|4)\(%[a-z]{3}\),%[a-z]{3}\s.*j[a-z]{1,2}[ ]*([a-zA-Z0-9]*) <[\.\_\+a-zA-Z0-9]*>\s(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+
+    # detect xor inline that removes the value from the registers after it finish - and shift the canary value by a byte to impede any string read functions to read the canary by mistake (there is a null terminator before)
+    re_xor_inline_with_removing_n_shift_8 = re.compile(r"mov\s*0x[a-z0-9]*,%[a-z]{3}\s.*xor.*\s.*shl[ ]*\$0x8.*\s.*xor[ ]*%[a-z]{3},[\-0-9a-fA-Fx]*(%[a-z]{3}|\(%[a-z]{3}\))\s.*j[a-z]{1,2}[ ]*([a-zA-Z0-9]*) <[\.\_\+a-zA-Z0-9]*>\s(.*(mov|lea|pop).*\s)*.*leave\s*.*ret(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+		
+    # detect xor canary in a case of double frame
+    re_epilog_xor_double_frame = re.compile(r"mov\s*0x[a-z0-9]*,(%[a-z]{3})\s.*xor.*,\1\s.*shl[ ]*\$0x8,\1\s.*xor[ ]*[-x0-9a-fA-F]*\(%ebp\),[\-0-9a-fA-Fx]*\1\s.*j[a-z]{1,2}[ ]*([a-zA-Z0-9]*) <[\.\_\+a-zA-Z0-9]*>\s(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+	
+    # detect canary scrubbing - removing canary from stack
+    re_canary_scrubbing = re.compile(r"mov\s*(0x[a-z0-9]*|\(%[a-z]{3}\)),%([a-z]{3})\s.*xor\s*%\2\,(-0x[a-z0-9]*\(%ebp\)|(0x[a-z0-9]*)?\(%esp\))(\s.*)((mov.*\s(.*([0-9a-z][0-9a-z] )*\s*)?.*)|(pop.*\s.*)|(lea.*\s.*))*((je|jne)\s*([a-z0-9]*).*\s.*[\s\S]*)(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+
+    re_gcc_inline = re.compile(r"mov\s*-0x[a-z0-9]*\(%ebp\),(%[a-z]*)\s*.*xor\s*(0x[0-9a-z]*|(0x[a-z0-9]*)?\(%[a-z]*\)),\1\s*.*((mov.*\s(.*([0-9a-z][0-9a-z] )*\s*)?.*)|(pop.*\s.*)|(lea.*\s.*))*((je|jne)\s*([a-z0-9]*).*\s.*[\s\S]*)(.*(mov|lea|pop).*\s)*(.*leave\s*)?.*ret")
+    xor_inline_no_stack = re_xor_inline_no_stack.search(lines)
+    xor_inline_with_remove = re_xor_inline_with_remove.search(lines)
+    xor_inline_with_remove_n_shift = re_xor_inline_with_removing_n_shift_8.search(lines)
+    xor_double_frame = re_epilog_xor_double_frame.search(lines)
+    canary_scrubbing = re_canary_scrubbing.search(lines)  
+    gcc_inline = re_gcc_inline.search(lines)
+	
+    if IS_CANARY_WITH_SHIFT_N_24_BIT and xor_inline_with_remove_n_shift:
+        #only set canary as true if new mode is available
+        jump_func_group = re_xor_inline_with_removing_n_shift_8.groups - 3
+        if stack_fail_address == xor_inline_with_remove_n_shift.group(jump_func_group):
+            return "XOR-INLINE"
+    if xor_inline_no_stack or xor_inline_with_remove:
+        jump_func_group = re_xor_inline_with_remove.groups - 3
+        if stack_fail_address == xor_inline_with_remove.group(jump_func_group):
+            return "XOR-INLINE"
+    if is_double_frame and xor_double_frame:
+        jump_func_group = re_epilog_xor_double_frame.groups -3
+        if stack_fail_address == xor_double_frame.group(jump_func_group):
+            return "XOR-DOUBLE-FRAME"
+    if canary_scrubbing: 
+        jump_func_group = re_canary_scrubbing.groups - 3
+        if stack_fail_address == canary_scrubbing.group(jump_func_group):
+            return "GCC-WITH-CANARY-SCRUB"
+    if gcc_inline:
+        jump_func_group = re_gcc_inline.groups - 3
+        if stack_fail_address == gcc_inline.group(jump_func_group):
+            return "GCC-INLINE"
+
+    return None
+	
 def get_canary_type(lines, is_double_frame):
     """
     Function checks if the type of canary based on inputed lines. (see options for canary type below).
@@ -604,7 +674,7 @@ def get_canary_type(lines, is_double_frame):
     re_epilog_xor_double_frame = re.compile(r"mov\s*0x[a-z0-9]*,(%[a-z]{3})\s.*xor.*,\1\s.*shl[ ]*\$0x8,\1\s.*xor[ ]*[-x0-9a-fA-F]*\(%ebp\),[\-0-9a-fA-Fx]*\1\s.*j[a-z]{1,2}[ ]*[a-zA-Z0-9]* <[\.\_\+a-zA-Z0-9]*>\s.*call[ ]*[a-zA-Z0-9\_]* <__stack_chk_fail>")
 	
     # detect canary scrubbing - removing canary from stack
-    re_canary_scrubbing = re.compile(r"mov\s*(0x[a-z0-9]*|\(%[a-z]{3}\)),%([a-z]{3})\s.*xor\s*%\2\,(-0x[a-z0-9]*\(%ebp\)|(0x[a-z0-9]*)?\(%esp\))(\s.*)((mov.*\s(.*([0-9a-z][0-9a-z] )*\s*)?.*)|(pop.*\s.*)|(lea.*\s.*))*(je\s*[a-z0-9].*\s.*|jne\s*[a-z0-9].*\s.*[\s\S]*)call\s*[a-z0-9]* <__stack_chk_fail>")
+    re_canary_scrubbing = re.compile(r"mov\s*(0x[a-z0-9]*|\(%[a-z]{3}\)),%([a-z]{3})\s.*xor\s*%\2\,(-0x[a-z0-9]*\(%ebp\)|(0x[a-z0-9]*)?\(%esp\))(\s.*)((mov.*\s(.*([0-9a-z][0-9a-z] )*\s*)?.*)|(pop.*\s.*)|(lea.*\s.*))*(je\s*[a-z0-9]*.*\s.*|jne\s*[a-z0-9]*.*\s.*[\s\S]*)call\s*[a-z0-9]* <__stack_chk_fail>")
 
     xor_inline_no_stack = re_xor_inline_no_stack.search(lines)
     xor_inline_with_remove = re_xor_inline_with_remove.search(lines)
@@ -645,7 +715,7 @@ def jmp_based_scan_for_canary(objdump_lines, start_index, end_index, call_line_n
 
     """
     # idetifies a jump instruction. This is used in the jump before call scenario.
-    re_jmp_identifier = re.compile(r"(jmp|jne|je)\s*([0-9a-z]*).*")
+    re_jmp_identifier = re.compile(r"\s(jmp|jne|je)\s*([0-9a-z]*).*")
     
     epilog_found = None
     for line_num in range(start_index+1, end_index):
@@ -721,9 +791,13 @@ def scan_for_canary(objdump):
     
     # identifies xor canary when function has a double frame.
     re_xor_double_frame_identifier	= re.compile(r"leal?\s*(0x4|4|0x8|8)\(%esp\),%([a-z]{3})\s.*andl?\s*\$[\-a-f0-9x]+,%esp\s.*pushl?\s*-(0x4|4)\(%\2\)")	
+    no_return_function_call = r"call.*(UnrecoverableError|Locked_HandleRuntimeError|Locked_NoReturn_KernelRuntimeError|RbePunitTapMasteringReqHandler|RbePmGenerateTransition)>"
     
     # finds a call to __stack_chk_fail that has a jump right before it. This case needs special treatment.
-    re_jmp_before_canary_fail = re.compile(r"jmp[ ]*[0-9a-fA-F].*\s*.*call[ ]*[a-zA-Z0-9\_]* <__stack_chk_fail>")
+    re_jmp_before_canary_fail = re.compile(r"jmp[ ]*[0-9a-fA-F].*\s*(.*" + no_return_function_call + r".*\s*)*.*call[ ]*[a-zA-Z0-9\_]* <__stack_chk_fail>")
+    re_no_return_func_call = re.compile(no_return_function_call)
+    
+    re_jmp_identifier = re.compile(r"\sjmp\s*([0-9a-z]+).*")
     
     double_frame_numer_of_lines = 4
     is_double_frame = False
@@ -734,7 +808,8 @@ def scan_for_canary(objdump):
     epilog_found = None
     prolog_found = None
     prolog_type  = None
-    found_ret = False
+    ret_lst = []
+    jmp_lst = []
     start_func_line = 0
 
     #separade the objdump into lines so we can have access to all lines
@@ -756,7 +831,8 @@ def scan_for_canary(objdump):
             epilog_found = None
             prolog_found = None
             prolog_type = None
-            found_ret = False
+            ret_lst = []
+            jmp_lst = []
             start_lines = ""
             #adding 1 just in case of an additional "push" before the double frame prolog in order to save register used.
             if line_index + double_frame_numer_of_lines < len_objdump:
@@ -769,14 +845,18 @@ def scan_for_canary(objdump):
                 is_double_frame = True
             continue
         return_line = re_return.search(objdump_lines[line_index])
+        jmp_in_line = re_jmp_identifier.search(objdump_lines[line_index])
         if return_line:
-            found_ret = True
+            ret_lst.append(line_index)
+        elif jmp_in_line:
+            jmp_lst.append(line_index)
                 
         func_call = re_fucntion_call.search(objdump_lines[line_index])
 
         #if we reach a function call, we need to check if the function call is a canary call
         if func_call:
             func_being_called = func_call.group(2)
+            func_address = func_call.group(1)
 
 
             #check if is any of the XOR_CANARY_PROLOG
@@ -819,7 +899,7 @@ def scan_for_canary(objdump):
                 if has_cfi:
                     continue
                 
-                if epilog_found != None or (found_ret != False and (not curr_funtion in DOUBLE_EXIT_EXCEPTION_LST)):
+                if epilog_found != None:
                     epilog_found = "DOUBLE_EXIT"
                     continue
 
@@ -829,9 +909,43 @@ def scan_for_canary(objdump):
                         epilog_found = jmp_based_scan_for_canary(objdump_lines, start_func_line, line_index ,int(func_call.group(1), 16), is_double_frame)
                         if epilog_found == None:
                             epilog_found = "GCC-INLINE"
+                    elif re_no_return_func_call.search(objdump_lines[line_index - 1]):
+                        epilog_found = "tmp"
                     else:          
                         epilog_found = "GCC-INLINE"
 
+                if (len(ret_lst) != 0 and (not curr_funtion in DOUBLE_EXIT_EXCEPTION_LST)):
+                    for ret_line in ret_lst:
+                        num_lines = 12 if ret_line > 11 else 7
+                        if ret_line < 7:
+                            epilog_found = "DOUBLE_EXIT"
+                            continue
+                        ret_lines = "\n".join(objdump_lines[ret_line-(num_lines-1) : ret_line+1])                       
+                        ret_epilog = get_ret_canary_type(ret_lines, func_address, is_double_frame)
+                        if ret_epilog != epilog_found and epilog_found != "tmp":
+                            if (epilog_found == "GCC-INLINE" and ret_epilog == "GCC-WITH-CANARY-SCRUB") or (ret_epilog == "GCC-INLINE" and epilog_found == "GCC-WITH-CANARY-SCRUB"):
+                                epilog_found == "GCC-INLINE"
+                                continue
+                            print("[!] ret_epilog = %s and epilog_found = %s" % (ret_epilog, epilog_found))
+                            epilog_found = "DOUBLE_EXIT"
+                            continue
+                        elif epilog_found == "tmp":
+                            epilog_found = ret_epilog
+                            
+                #if epilog_found == "tmp":
+                if len(jmp_lst) > 0:
+                    for jmp_line in jmp_lst:
+                        call_stack_fail_address =int(func_call.group(1), 16)
+                        if int(re_jmp_identifier.search(objdump_lines[jmp_line]).group(1), 16) >= call_stack_fail_address:
+                            jmp_epilog = jmp_based_scan_for_canary(objdump_lines, start_func_line, jmp_line ,call_stack_fail_address, is_double_frame)
+                            epilog_found = jmp_epilog if epilog_found == "tmp" else epilog_found
+                            if epilog_found != jmp_epilog:
+                                if (epilog_found == "GCC-INLINE" and jmp_epilog == "GCC-WITH-CANARY-SCRUB") or (jmp_epilog == "GCC-INLINE" and epilog_found == "GCC-WITH-CANARY-SCRUB"):
+                                    epilog_found == "GCC-INLINE"
+                                else:
+                                    epilog_found == "ERROR"
+                if epilog_found == "tmp":
+                    epilog_found = "GCC-INLINE"
 
     #the last function
     result_dict_epilog[curr_funtion] = epilog_found
@@ -929,7 +1043,6 @@ def run_and_generate_report(report_path):
                     print("[-] Module %s was not listed on the XML so it will be considered ALL" % (elf_file))
                     list_of_module.append(Module(elf_file, "all"))
 
-        #endregion
 
         #check if at least one elf file was added test was added
         if not list_of_module:
@@ -968,7 +1081,9 @@ def run_and_generate_report(report_path):
             module.dic_canary_of_functions = set_dic_value_to_val(module.dic_canary_of_functions,
                                                                   get_no_type_from_elf(elf_file_path),
                                                                   "NOTYPE")
-                                                                                                                       
+
+            
+            
             if module.name.upper() in MODULES_IGNORE_LIST:
                 print("[!] Module: %s Ignored!" % (module.name))
                 module.canary_test_result = True
@@ -976,11 +1091,16 @@ def run_and_generate_report(report_path):
             else:
                 double_exit = False 
                 canary_count = count_values_in_dic(module.dic_canary_of_functions)
+                print()
+                print(canary_count)
+                print()
                 if "ERROR" in canary_count:
                     print("[!] Module: %s ERROR FOUND!!!!!!" % (module.name))
                     module.canary_test_result = False
+                
                 elif "DOUBLE_EXIT" in canary_count:
                     double_exit = True
+                
                 elif module.canary_type.upper() == "ALL":
                     print("[-] Analyzing the module ALL: %s" % module.name)
                     if None in canary_count or "GCC-INLINE" in canary_count or "GCC-WITH-CANARY-SCRUB" in canary_count:
@@ -992,7 +1112,7 @@ def run_and_generate_report(report_path):
                     print("[-] Analyzing the module STRONG: %s" % module.name)
                     # we do not look for XOR-INLINE to set as strong since they
                     # are hardcoded functions and not instrumentation ones
-  #canary_count = count_values_in_dic(module.dic_canary_of_functions)
+                    #canary_count = count_values_in_dic(module.dic_canary_of_functions)
                     if "GCC-INLINE" in canary_count or "GCC-WITH-CANARY-SCRUB" in canary_count or "XOR-CALL" not in canary_count:
                         module.canary_test_result = False
                     else:
@@ -1014,6 +1134,7 @@ def run_and_generate_report(report_path):
                             module.canary_test_result = False
                         else:
                             module.canary_test_result = True
+                
                 elif module.canary_type.upper() == "GCC-SCRUBBING":
                     print("[-] Analyzing the module GCC with canary scrubbing: %s" % module.name)
                     #There may be functions with  "XOR-INLINE" (ones that are written in assembly) this is OK because canary is never in stack.
@@ -1026,6 +1147,7 @@ def run_and_generate_report(report_path):
                             module.canary_test_result = False 
                         else:
                             module.canary_test_result = True
+                
                 elif module.canary_type.upper() == "GCC":
                     print("[-] Analyzing the module GCC: %s" % module.name)
                     if "XOR-INLINE" in canary_count or "XOR-CALL" in canary_count:
@@ -1037,16 +1159,14 @@ def run_and_generate_report(report_path):
                             module.canary_test_result = False 
                         else:
                             module.canary_test_result = True
+                
                 else:
                     module.canary_test_result = True
                     double_exit = False
                  
                 if double_exit:
                     module.canary_test_result = False 
-                        
-                    
                 
-
             #Corner case for stdll.elf
             #according to the fas - sdll should not have any gcc canary
             #and a list of dangerus functions should not be without canary
@@ -1062,6 +1182,7 @@ def run_and_generate_report(report_path):
                         module.canary_test_result = False
 
             if module.canary_test_result == False:
+                print('*********************************', end='') # TODO
                 print("[!] Module: %s Fail!" % (module.name))
 
             print("[-] Generation report for %s" % (module.name))
@@ -1069,6 +1190,8 @@ def run_and_generate_report(report_path):
             generate_elf_report(module.name, module.dic_canary_of_functions,
                                 os.path.join(all_report_path, module.name + ".html"))
             generate_ci_message_report(module.name, module.dic_canary_of_functions, module.canary_test_result)
+            print()
+
         print("[-] Generating the index page")
 
         # generate html ui
@@ -1111,51 +1234,90 @@ def runner(report_path):
             Return false if any of the tests failed"""
 
     print_global_path()
-    test_result = run_and_generate_report(report_path)
+    
+    if 'CANARY_SCRUBBING' in XML_PATH:
+        test_result = canary_scrub_checker(PATH_ELF_FILES, MODULES_IGNORE_LIST)
+    else:
+        test_result = run_and_generate_report(report_path)
 
     #test result
     if test_result:
         print("[*] The test passed")
     else:
-        print("[!] The test fail!")
+        print("[!] The test failed!")
 
     return test_result
 
 #endregion
 
-def runner():
+def is_eng_image():
+    # check if this is an eng image, return true in case this is an eng image (BUILD_NUMBER in the range 7000-9999)
+    return os.environ.get("BUILD_NUMBER", "0") in range(7000, 10000)
+
+def main():
     projname = PROJECT_BEING_TESTED
-    
-    image_config = os.path.join("..", "..", "projects", projname, "build", "image_config.txt")
-    if not os.path.exists(image_config):
-        print("[!] Project doesn't exist: %s" % projname)
-        print("[!] The test fail!")
-        exit(1)
-        
+
     print("Canary analyzer version:", VERSION)
+
+    release = True
+    silicon = True
+    build_options_file = os.path.join(args.elf_path, "..", "build_options.txt")
+    if os.path.exists(build_options_file):
+        with open(build_options_file) as f:
+            for line in f:
+                if line.startswith("SI="):
+                    silicon = (line.split("=")[1].strip() == '1')
+                if line.startswith("SIMICS="):
+                    silicon = not (line.split("=")[1].strip() == '1')
+                if line.startswith("REL="):
+                    release = (line.split("=")[1].strip() == 'ON')
+
+    print(f'Is silicon? {silicon}')
+    print(f'Is release? {release}')
+    print(f'Build number: {os.environ.get("BUILD_NUMBER", "0")}')
+
+    if not release or not silicon:
+        print(f'No need to test this build')
+        exit(0)
+
+    conf_values_file = os.path.join(PATH_ELF_FILES, "..", "CSE_CONF_Values.csv")
+    if os.path.exists(conf_values_file):
+        with open(conf_values_file) as conf_values:
+            for line in conf_values.readlines():
+                if line.strip() == "system,DEBUG,NOT_SET,1":
+                    print('DEBUG mode is not be checked')
+                    exit(0)
+
+    print("target zip file:", args.targetzipfile)
+    if args.targetzipfile:
+        target = args.targetzipfile.lower().split('_')
+        if ('silicon' not in target and 'si' not in target) or 'dbg' in target:
+            print(f'No need to test this build')
+            exit(0)
+
     start_time = time.time()
     test_status = runner(PATH_REPORT)
     test_time = time.time() - start_time
 
     generate_ci_report("canary_test", PATH_REPORT, not test_status, test_time, results_dict_xml)
 
-    with open(image_config) as check_pv:
-        pv = True
-        for line in check_pv:
-            if line.startswith("PV_DATE=None"):
-                pv = False
+    pv = False
+    image_config = os.path.join("..", "..", "projects", projname, "build", "image_config.txt")
+    if os.path.exists(image_config):
+        with open(image_config) as check_pv:
+            pv = True
+            for line in check_pv:
+                if line.startswith("PV_DATE=None"):
+                    pv = False
 
-    if not test_status and pv:
-        if os.getenv('RELEASE_BUILD') == 1:
-            send_email.SendErrorEmail(projname, "Canary")
+    if not test_status:
+        send_email.SendErrorEmail(projname, "Canary")
+
+    # If test status failed and PV bit on and not an eng image, then fail the test
+    if not test_status and pv and not is_eng_image():
         exit(1)
-    else:
-        exit(0)
 
-
-def main():
-    pass
-
+    exit(0)
 
 if __name__ == "__main__":
     main()
