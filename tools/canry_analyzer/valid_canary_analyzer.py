@@ -1091,9 +1091,7 @@ def run_and_generate_report(report_path):
             else:
                 double_exit = False 
                 canary_count = count_values_in_dic(module.dic_canary_of_functions)
-                print()
-                print(canary_count)
-                print()
+                
                 if "ERROR" in canary_count:
                     print("[!] Module: %s ERROR FOUND!!!!!!" % (module.name))
                     module.canary_test_result = False
@@ -1182,7 +1180,7 @@ def run_and_generate_report(report_path):
                         module.canary_test_result = False
 
             if module.canary_test_result == False:
-                print('*********************************', end='') # TODO
+                print('*********************************')
                 print("[!] Module: %s Fail!" % (module.name))
 
             print("[-] Generation report for %s" % (module.name))
