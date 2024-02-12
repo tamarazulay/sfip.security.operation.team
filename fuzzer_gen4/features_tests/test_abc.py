@@ -165,20 +165,20 @@ class AbstractTestClass(ABC):
                         self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
                     # TODO one interface
                     
-                    add_info_message('[TestABC:run_test] Testcase passed.')
+                    add_info_message('[TestABC:run_test] Testcase passed.\n')
                     continue
 
                 if status == TestStatus.TEST_ERROR:
-                    add_info_message('[TestABC:run_test] Some unexpected error occured.')
+                    add_info_message('[TestABC:run_test] Some unexpected error occured.\n')
                     error_counter += 1
                     if error_counter == 3:
-                        add_info_message(f'[TestABC:run_test] Unexpected error count: {error_counter}. Going to Exit.')
+                        add_info_message(f'[TestABC:run_test] Unexpected error count: {error_counter}. Going to Exit.\n')
                         break
                     
                     status = self.recovery()
                 
                 if status == TestStatus.TEST_FAILED:
-                    add_info_message('[TestABC:run_test] Found crash.')
+                    add_info_message('[TestABC:run_test] Found crash.\n')
                     break
 
         except Exception as e:

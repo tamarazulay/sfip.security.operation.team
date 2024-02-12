@@ -26,7 +26,7 @@ class Monitor:
             add_info_message('[Monitor:isCrashed] Found Crash!')
             add_info_message('[Monitor:isCrashed] *** FW exception exist! ***\n')
             return True
-        add_info_message('[Monitor:isCrashed] No Crash Found\n')
+        add_info_message('[Monitor:isCrashed] No Crash Found')
         return False
 
     def is_halt(self):
@@ -35,7 +35,7 @@ class Monitor:
         if self.look_for_string(self.expected_prints):
             add_info_message('[Monitor:isHalt] *** FW halt exist as expected! ***\n')
             return True
-        add_info_message('[Monitor:isHalt] No Halt Found\n')
+        add_info_message('[Monitor:isHalt] No Halt Found')
         return False
 
     def look_for_string(self, strings):
