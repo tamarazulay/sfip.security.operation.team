@@ -36,53 +36,38 @@ class SimicsHandler:
         return cls.instance
 
     def open_simics(self,script = "run_ideal_standalone.simics", spi_image = None):
-        try:
-            add_info_message("[SimicsHandler] Going to open simics...")
-            if spi_image is None:
-                spi_image = self.spi_image_path
-            else:
-                spi_image = self.spi_image_corrupted_path
-            
-            add_info_message("[SimicsHandler] Going to open simics...")
-            add_info_message("[SimicsHandler] Verifing old simics is not running...")
-            #verify the same simics contianer is not running 
-            container_id = self.verify_docker_alive_return_container_id()
-            if (container_id != ""):
-                add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
-                proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
-                (out, err) = proc.communicate()
-                time.sleep(10)  
-            
-            working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-            cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
-            self.pty, tty = pty.openpty()
-            self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
+        add_info_message("[SimicsHandler] Going to open simics...")
+        if spi_image is None:
+            spi_image = self.spi_image_path
+        else:
+            spi_image = self.spi_image_corrupted_path
+        
+        add_info_message("[SimicsHandler] Going to open simics...")
+        add_info_message("[SimicsHandler] Verifing old simics is not running...")
+        #verify the same simics contianer is not running 
+        container_id = self.verify_docker_alive_return_container_id()
+        if (container_id != ""):
+            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
+            proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
+            (out, err) = proc.communicate()
+            time.sleep(10)  
+        
+        working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
+        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
+        self.pty, tty = pty.openpty()
+        self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
 
-            if self.proc:
-                self.stop_printing = False
-                self.print_thread = threading.Thread(target=self.print_thread_f,
-                                                     name="printer", args=(self.pty, ))
-                self.print_thread.start()
-                self.pid = self.proc.pid
-            
-            add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
+        if self.proc:
+            self.stop_printing = False
+            self.print_thread = threading.Thread(target=self.print_thread_f,
+                                                    name="printer", args=(self.pty, ))
+            self.print_thread.start()
+            self.pid = self.proc.pid
+        
+        add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
 
-        except Exception as e:
-            exit(1)
-            # try:
-            #     if self.proc:
-            #         self.proc.kill()
-            #         self.proc = None
-            #     if self.print_thread and self.print_thread.is_alive:
-            #         self.stop_printing = True
-            #         self.print_thread.join()
-            #         self.print_thread = None
-            # except Exception as e: 
-            #     add_error_message(f'[SimicsHandler] Exception in open_simics:\n{e}')
-            #     raise Exception(e)
-
-    #return container id if exist else none
     def verify_docker_alive_return_container_id(self):
+        # return container id if exist else none
         proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
         (out, err) = proc.communicate()
         for s in out.splitlines():
@@ -99,22 +84,16 @@ class SimicsHandler:
         os.write(self.pty, b"\x03") #control-c  
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
-        try:
+        if self.pty:
+            add_info_message('[SimicsHandler] Writing the below message to simics console:')
             
-            if self.pty:
-                add_info_message('[SimicsHandler] Writing the below message to simics console:')
-                
-                if not encoded:
-                    msg = f'{msg}\n'
-                    msg = bytes(msg.encode())
+            if not encoded:
+                msg = f'{msg}\n'
+                msg = bytes(msg.encode())
 
-                add_info_message(f'[SimicsHandler] {msg}')
-                os.write(self.pty, msg)
-                
-        except Exception as err:
-            add_error_message(f'[SimicsHandler] Exception in write_message_to_simics\n{err}')
-            raise Exception(err)
-        time.sleep(delay)
+            add_info_message(f'[SimicsHandler] {msg}')
+            os.write(self.pty, msg)
+            time.sleep(delay)
 
     def quit_simics(self):
         add_info_message('[SimicsHandler] Going to quit simics')

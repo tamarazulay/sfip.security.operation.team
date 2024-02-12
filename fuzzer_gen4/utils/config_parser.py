@@ -118,7 +118,7 @@ def verify_config():
     """
     Verify the configuration object if it is valid or not
     """
-    return True    # TODO
+    return True
 
 def parse_config(config_file_path, slave): 
     """

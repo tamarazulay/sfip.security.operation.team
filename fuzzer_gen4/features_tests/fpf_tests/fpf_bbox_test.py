@@ -18,24 +18,25 @@ class FpfBboxTest(AbstractTestClass):
     def execute_test(self):
         add_info_message('[fpf_bbox_test] Starting execute test...')
         try:
-            while True:
-                fuse_new_value = 0x61
-                fuse_id = 0x4000a700
+            fuse_new_value = 0x61
+            fuse_id = 0x4000a700
 
-                self.black_box_utils.trigger_set_svn(fuse_id=fuse_id,
-                                                     fuse_new_value=fuse_new_value,
-                                                     sender="me",
-                                                     delay=2)
+            self.black_box_utils.trigger_set_svn(fuse_id=fuse_id,
+                                                    fuse_new_value=fuse_new_value,
+                                                    sender="me",
+                                                    delay=2)
 
-                self.black_box_utils.trigger_get_svn(fuse_id=fuse_id,
-                                                     data_type=1,
-                                                     delay=2)
+            self.black_box_utils.trigger_get_svn(fuse_id=fuse_id,
+                                                    data_type=1,
+                                                    delay=2)
 
-                if self.monitor.is_crashed():
-                    data = {"feature": "fpf", "data": ""}
-                    self.flow_in_crash(data)
-                    add_info_message('[fpf_bbox_test] Exiting execute test')
-                    return
+            if self.monitor.is_crashed():
+                self.crash_flow()
+                add_info_message('[fpf_bbox_test] Exiting execute test')
+                return TestStatus.TEST_FAILED
+
+            return TestStatus.TEST_PASSED
 
         except Exception as err:
             add_exception_message(f'[fpf_bbox_test] Exception in execute_test\n{err}')
+            return TestStatus.TEST_ERROR
