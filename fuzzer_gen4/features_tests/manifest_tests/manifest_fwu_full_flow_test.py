@@ -61,9 +61,6 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
                 if self.monitor.is_crashed() is True or self.monitor.is_halt() is not True:
                     add_info_message('**********************verification************************')
                     self.simics_handler.quit_simics()
-                    data = {"feature":"manifest", "data":""}
-
-                    self.flow_in_crash(data)
                     return
                 self.simics_handler.quit_simics()
                 time.sleep(3)

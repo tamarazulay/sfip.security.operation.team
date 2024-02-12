@@ -21,47 +21,48 @@ class HeciTest(AbstractTestClass):
         self.monitor = Monitor()
         self.ese_log_path = self.monitor.ese_log
         self.heci_exerciser = None
+
     def pre_test(self):
-        try:
-            super().pre_test()
-            
-        except Exception as err:
-            print(err)
+        super().pre_test()
+        
+        time.sleep(3)
+        self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
+        self.heci_exerciser = HECIExerciser(init=True)
+        
     def execute_test(self):
         add_info_message('[heci_Test] Starting execute test...')
-        try:
+        try:            
+            add_info_message(f"{'='*30}New Test Case{'='*30}")
+            
+            data = self.simics_handler.verify_docker_alive_return_container_id() 
+            add_info_message(f'[heci_Test] data from verify_docker_alive_return_container_id: {data}')
+            if data == "":
+                return TestStatus.TEST_ERROR
+            
+            self.send_dummy_msg_request()
+            msg_res = HeciAux.construct_heci_message(DummyMsg)
+            try:
+                self.heci_exerciser.receive_msg(msg_res)
+            except Exception as heci_error:     # this is not a fw error, this is from heci
+                self.heci_exerciser.update_dram_ctrl("fw_to_host_counter_rd")
+                self.heci_exerciser.set_host_csr(H_IS=1, H_IG=1)
+                add_info_message(heci_error)
 
+            self.simics_handler.continue_simics()
             time.sleep(3)
-            self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
-            self.heci_exerciser = HECIExerciser(init=True)
-            i=0
-            while(True):
-                self.send_dummy_msg_request()
-                msg_res = HeciAux.construct_heci_message(DummyMsg)
-                try:
-                    self.heci_exerciser.receive_msg(msg_res)
-                except Exception as heci_error:
-                    self.heci_exerciser.update_dram_ctrl("fw_to_host_counter_rd")
-                    self.heci_exerciser.set_host_csr(H_IS=1, H_IG=1)
-                    add_info_message(heci_error)
-                self.simics_handler.continue_simics()
-                i=i+1
-                time.sleep(3)
-                if self.monitor.is_crashed() is True :
-                    add_info_message('**********************verification************************')
-                    self.simics_handler.quit_simics()
-                    data = {"feature":"manifest", "data":""}
-                    self.flow_in_crash(data)
-                    return
-           
-            print('complete run test')
-            self.simics_handler.quit_simics()
+            
+            if self.monitor.is_crashed():
+                self.crash_flow()
+                add_info_message('[heci_Test] Exiting execute test')
+                return TestStatus.TEST_FAILED
+
+            return TestStatus.TEST_PASSED
+
         except Exception as err:
-            print(err)
-            self.post_test()
+            add_exception_message(f"[heci_Test] Exception in execute_test!!!\n {err}")
+            return TestStatus.TEST_ERROR
 
     def send_dummy_msg_request(self):
-     
         msg = DummyMsg()
         msg.s.a = 0x55555555
         msg.s.b = 0x55555555

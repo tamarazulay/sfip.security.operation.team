@@ -170,17 +170,17 @@ class PeachSmartFuzzer:
         else:
             message_from_server = soc.recv(1024)
 
-        recv_header = message_from_server[:12]#TODO: find a way to get the size of a header struct
-        # TODO how to get in python the size of the struct
+        header_size = 12
+        
+        recv_header = message_from_server[:header_size]
 
         header = self.handle_received_header(recv_header)
 
-        recv_data = message_from_server[12:] #TODO: find a way to get the size of a header struct
+        recv_data = message_from_server[header_size:]
         expected_data_size_from_server = header.data_size
         add_info_message(f'[PeachSetup] The data_size_from_server: {expected_data_size_from_server}')
 
-        #data_to_read_size = int.from_bytes(data_to_read_size,"little")
-        rec_data_size = len(message_from_server) - 12 #TODO: find a way to get the size of a header struct
+        rec_data_size = len(message_from_server) - header_size
         add_info_message(f'[PeachSetup] The data_size_from_server without header: {rec_data_size}')
 
         i = 0
@@ -196,7 +196,7 @@ class PeachSmartFuzzer:
 
         add_info_message('[PeachSetup] Done receiving from server')
         add_debug_message(f"[PeachSetup] Data received: {repr(recv_data)[:200]}{'...' if rec_data_size > 200 else ''}")
-        return data    # TODO what to return?
+        return data
 
     def send_bitmap(self, soc, bitmap):
         print()

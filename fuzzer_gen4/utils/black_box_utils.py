@@ -62,7 +62,6 @@ class BlackBoxUtils:
                                 smart_fuzzer=smart_fuzzer)
 
         ese_size = os.path.getsize(self.ese_bin_path)
-        # TODO do not trigger FWU when corrupted_size bigger than original_ese_size
 
         add_info_message("[BlackBoxUtils] Going to trigger fw update flow using black box...")
         cmd = "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_enabled_features_notify(0)"

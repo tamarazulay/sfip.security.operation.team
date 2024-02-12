@@ -16,15 +16,6 @@ class ManifestFwuTest(AbstractTestClass):
         self.data = data
         self.monitor = Monitor(ese_env="standalone", non_expected_prints = self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
-    
-    def post_test(self):
-        super().post_test()
-
-    def pre_test(self):
-        try:
-            super().pre_test()
-        except Exception as err:
-            add_exception_message(f'[manifest_fwu_test] Exception in pre_test\n{err}')
 
     def execute_test(self):
         add_info_message('[manifest_fwu_test] Starting execute test...')
@@ -32,10 +23,10 @@ class ManifestFwuTest(AbstractTestClass):
             add_info_message(f"{'='*30}New Test Case{'='*30}")
             
             data = self.simics_handler.verify_docker_alive_return_container_id() 
-            add_info_message(f'[manifest_fwu_test] {data }')
-            if(data ==  ""):
-                return -1
-        
+            add_info_message(f'[manifest_fwu_test] data from verify_docker_alive_return_container_id: {data}')
+            if data == "":
+                return TestStatus.TEST_ERROR
+
             # Start test
             if self.data.host_data.is_simics_feedback:
                 self.simics_coverage.afl_start()
@@ -45,51 +36,14 @@ class ManifestFwuTest(AbstractTestClass):
                                                                     socket=self.soc,
                                                                     smart_fuzzer=self.smart_fuzzer_setup)
 
-
             # Check after test
             if self.monitor.is_crashed():
-                data = {"feature":"manifest", "data":""}
-                self.flow_in_crash(data)
+                self.crash_flow()
                 add_info_message('[manifest_fwu_test] Exiting execute test')
-                return
-
-            # Feedback after test
-            if self.data.host_data.is_feedback:
-                bitmap = self.coverage.get_feedback()
-                self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
-
-            if self.data.host_data.is_simics_feedback:
-                bitmap = self.simics_coverage.get_feedback()
-                self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
+                return TestStatus.TEST_FAILED
+            
+            return TestStatus.TEST_PASSED
 
         except Exception as err:
-            add_exception_message(f"Exception in execute_test!!!\n {err}")
-
-    def run_test(self):
-        error_counter = 0
-        self.pre_test()
-        while(True):
-            status = self.execute_test()
-            if(error_counter == 3):
-                break
-            if (status == -1):
-                error_counter = error_counter +1
-                self.recovery()
-        self.post_test()
-
-
-    def recovery(self):
-        add_info_message('[manifest_fwu_test] recovery')
-        if self.monitor.is_crashed():
-            data = {"feature":"manifest", "data":""}
-            self.flow_in_crash(data)
-            add_info_message('[manifest_fwu_test] Exiting execute test')
-            return
-        self.simics_handler.open_simics()
-        self.simics_handler.continue_simics()
-
-        if self.data_from_test.host_data.is_feedback:
-            self.coverage.get_feedback()
-        
-
-
+            add_exception_message(f"[manifest_fwu_test] Exception in execute_test!!!\n {err}")
+            return TestStatus.TEST_ERROR

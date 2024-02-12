@@ -23,38 +23,37 @@ class IpComBboxTest(AbstractTestClass):
     def execute_test(self):
         add_info_message('[ip_com_bbox_test] Starting execute test...')
         try:
-            i =0
-            while True:
-                add_info_message(f"{'='*30}New Test Case{'='*30}")
+            add_info_message(f"{'='*30}New Test Case{'='*30}")
 
-                test_case = self.data_generator.get_next_test_data(test_gen_method=DataGenMethod.peach,
-                                                                        soc=self.soc,
-                                                                        smart_fuzzer=self.smart_fuzzer_setup)
-                
-                if len(test_case) > 1000:
-                    continue
+            data = self.simics_handler.verify_docker_alive_return_container_id() 
+            add_info_message(f'[manifest_fwu_test] data from verify_docker_alive_return_container_id: {data}')
+            if data == "":
+                return TestStatus.TEST_ERROR
 
-                formatted_data = ''.join([f'\\x{byte:02x}' for byte in test_case])
-                test_case = bytes(formatted_data, 'utf-8')
+            test_case = self.data_generator.get_next_test_data(test_gen_method=DataGenMethod.peach,
+                                                                    soc=self.soc,
+                                                                    smart_fuzzer=self.smart_fuzzer_setup)
+            
+            if len(test_case) > 1000:
+                return TestStatus.TEST_PASSED
 
-                if len(test_case) == 0:
-                    # add_info_message('[ip_com_bbox_test] No more testcases')
-                    # add_info_message('[ip_com_bbox_test] Exiting execute test')
-                    # return
-                    continue
+            formatted_data = ''.join([f'\\x{byte:02x}' for byte in test_case])
+            test_case = bytes(formatted_data, 'utf-8')
 
-                # send the buffer
-                self.black_box_utils.trigger_write_ipc_msg(test_case, delay=1)
+            if len(test_case) == 0:
+                return TestStatus.NO_MORE_TESTS
 
-                # check for crash...
-                if self.monitor.is_crashed():
-                    self.flow_in_crash(self.data_from_test)
-                    add_info_message('[ip_com_bbox_test] Exiting execute test')
-                    return
-                
-                if self.data.host_data.is_feedback:
-                    bitmap = self.coverage.get_feedback()
-                    self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
+            # send the buffer
+            self.black_box_utils.trigger_write_ipc_msg(test_case, delay=1)
+
+            # check for crash...
+            if self.monitor.is_crashed():
+                self.crash_flow()
+                add_info_message('[ip_com_bbox_test] Exiting execute test')
+                return TestStatus.TEST_FAILED
+
+            return TestStatus.TEST_PASSED
 
         except Exception as err:
             add_exception_message(f'[ip_com_bbox_test] Exception in execute_test\n{err}')
+            return TestStatus.TEST_ERROR

@@ -91,7 +91,7 @@ class TestGdb(AbstractTestClass):
                 time.sleep(4)
                 os.write(self.simics_handler.pty, "\nstop \n".encode())
                 self.gdb_handler.gdb_execute("delete breakpoints")
-                #self.gdb_handler.events.stop.disconnect(self.gdb_handler.my_breakpoint_handler) Todo: verify we dont actually need to disconnect
+                #self.gdb_handler.events.stop.disconnect(self.gdb_handler.my_breakpoint_handler) need verify we dont actually need to disconnect
                 self.gdb_handler.gdb_execute("kill")
                 time.sleep(10)
                 
@@ -175,7 +175,7 @@ class TestGdb(AbstractTestClass):
                         add_info_message(f'crashed -**********{str(self.prev_fuzzed[0])} *********************************')
                         data = {"feature":"gdb", "data":self.prev_fuzzed}
                         self.close_gdb_and_simics()
-                        self.flow_in_crash(data)
+                        self.crash_flow(data)
                         return
                     add_info_message('hit!!!!')
                         
@@ -216,7 +216,7 @@ class TestGdb(AbstractTestClass):
         if(self.monitor.is_crashed()):
             data = {"feature":"gdb", "data":self.prev_fuzzed[0]}
             self.close_gdb_and_simics()
-            self.flow_in_crash(data)
+            self.crash_flow(data)
         else:
             add_info_message("no crash going to kill your simics")
             self.close_gdb_and_simics()
@@ -307,7 +307,7 @@ class TestGdb(AbstractTestClass):
                     if(self.monitor.is_crashed()):
                         data = {"feature":"gdb", "data":self.prev_fuzzed}
                         self.close_gdb_and_simics()
-                        self.flow_in_crash(data)
+                        self.crash_flow(data)
                         return
                     add_info_message(f' the dynamic data is: {self.flowToFuzz_list[0].dynamic_data}' )
                     

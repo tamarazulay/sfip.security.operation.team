@@ -147,6 +147,10 @@ public class AFLHandler : BaseHandler
 
 
                 testCase = current_AFL_TestController.popTestCase();
+
+                if (testCase == null)
+                    return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: null).ToByteArray(); //no more test cases left. exit the "do-while" and continue the application.
+
                 if ((data_model_name == "ESE_MANIFEST_DM" && testCase.Length > original_bin_size) ||
                     data_model_name == "IPCOM_HDR_DM" && testCase.Length > 1000)
                 {
@@ -154,11 +158,8 @@ public class AFLHandler : BaseHandler
                     if (data_model_name == "IPCOM_HDR_DM") original_bin_size = 1000;
                     System.Array.Resize(ref testCase, original_bin_size);
                 }
-              
-                uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;
 
-                if (testCase == null)
-                    return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: null).ToByteArray(); //no more test cases left. exit the "do-while" and continue the application.
+                uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;
 
                 //you can hold the byte[] value of the serialized data,
                 // the data is ese_id || test case                            
