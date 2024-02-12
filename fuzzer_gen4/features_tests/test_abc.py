@@ -21,6 +21,14 @@ from utils.utility import *
 from utils.simics_handler import SimicsHandler
 
 
+class TestStatus(Enum): 
+    """The returned status of the test"""
+    TEST_PASSED = 0
+    TEST_FAILED = 1
+    TEST_ERROR = 2
+    NO_MORE_TESTS = 3
+
+
 class AbstractTestClass(ABC):
     def __init__(self, data):
         self.non_excpeted_prints = ["FW exception"] #looking for these prints in ese log
@@ -82,7 +90,6 @@ class AbstractTestClass(ABC):
                 
                 print()
                 
-                # TODO all the generation must go to each ese[i] 
                 if self.is_master:
                     xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
                     self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
@@ -141,12 +148,63 @@ class AbstractTestClass(ABC):
 
     def run_test(self):
         try:
+            error_counter = 0
             self.pre_test()
-            self.execute_test()
+            
+            while True:
+                status = self.execute_test()
+                
+                if status == TestStatus.TEST_PASSED:
+                    # Feedback after test
+                    if self.data.host_data.is_feedback:
+                        bitmap = self.coverage.get_feedback()
+                        self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
+
+                    if self.data.host_data.is_simics_feedback:
+                        bitmap = self.simics_coverage.get_feedback()
+                        self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
+                    # TODO one interface
+                    
+                    add_info_message('[TestABC:run_test] Testcase passed.')
+                    continue
+
+                if status == TestStatus.TEST_ERROR:
+                    add_info_message('[TestABC:run_test] Some unexpected error occured.')
+                    error_counter += 1
+                    if error_counter == 3:
+                        add_info_message(f'[TestABC:run_test] Unexpected error count: {error_counter}. Going to Exit.')
+                        break
+                    
+                    status = self.recovery()
+                
+                if status == TestStatus.TEST_FAILED:
+                    add_info_message('[TestABC:run_test] Found crash.')
+                    break
+
         except Exception as e:
-            add_error_message(f'[run_test] {e}')
+            add_error_message(f'[TestABC:run_test] {e}')
+
         finally:
             self.post_test()
+
+    def recovery(self):
+        add_info_message('[TestABC:recovery] Recovering...')
+        
+        if self.monitor.is_crashed():
+            self.crash_flow()
+            add_info_message('[TestABC:recovery] Exiting execute test')
+            return TestStatus.TEST_FAILED
+        
+        # Clean the flag to load the afl python to simics in next boot
+        if self.data_from_test.host_data.is_simics_feedback:
+            self.simics_coverage.load_script = False
+        
+        self.simics_handler.open_simics()
+        self.simics_handler.continue_simics()
+
+        # Clean the bitmap
+        if self.data_from_test.host_data.is_feedback:
+            self.coverage.get_feedback()
 
     def save_flow(self):
         try:
@@ -188,12 +246,9 @@ class AbstractTestClass(ABC):
         except Exception as exc:
             add_exception_message(f'[TestABC] Exception in save_flow\n{exc}')
 
-    def flow_in_crash(self, data_from_test):
+    def crash_flow(self):
         add_info_message('[TestABC] Starting Flow In Crash...')
-        self.data_from_test = data_from_test
-        crash_folder_path = self.save_flow()
-        send_mail_in_exception(crash_folder_path)
-
+        send_mail_in_exception(fuzzer_dir)
         add_info_message('[TestABC] Flow In Crash Completed')
 
     def rerun(self):

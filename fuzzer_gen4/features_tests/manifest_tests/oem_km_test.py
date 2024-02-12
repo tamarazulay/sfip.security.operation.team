@@ -17,68 +17,51 @@ class OemKmTest(AbstractTestClass):
         self.valid_oem_km_path = "../../products/simics/data_files/file_2_valid_oem_km.bin"
         self.corrupted_oem_km_path = "../../products/simics/data_files/file_2.bin"
         self.data_manager = DataGenerator()
+        
     def post_test(self):
         shutil.copy(self.valid_oem_km_path, self.corrupted_oem_km_path)
-
         super().post_test()
 
-    def pre_test(self):
-        try:
-            print (f'****{fuzzer_dir}****')
-            _path = os.path.join(simics_logs_path, "simics.log")
-            if os.path.isfile(_path):
-                os.remove(_path)
-            file = open(_path,'w')
-            file.write(f'simics_log')
-            file.close()
-            
-        except Exception as err:
-            print(err)
-    
     def execute_test(self):
         add_info_message('[oem_km_test] Starting execute test...')
         try:
- 
+            add_info_message(f"{'='*30}New Test Case{'='*30}")
             
-            i = 0
-            while i<20000:
-                i = i + 1
-                #shutil.copy(self.valid_oem_km_path, self.corrupted_oem_km_path)
-                with open(self.valid_oem_km_path, "rb+") as f:
-                    data = f.read()
-                    print("*********************")
-                    new_data = self.data_manager.bit_flipping(data)
-                os.remove(self.corrupted_oem_km_path)
-                time.sleep(1)
-                with open(self.corrupted_oem_km_path,"wb+") as f:
-                    f.write(new_data)
-
-                self.simics_handler.open_simics()
-                time.sleep(1)
-                self.simics_handler.write_message_to_simics("c", delay=2)
-              
+            self.corrupt_and_trigger_manifest_oem_km()
+            
+            if self.monitor.is_crashed():
+                self.crash_flow()
+                add_info_message('[oem_km_test] Exiting execute test')
+                return TestStatus.TEST_FAILED
                 
-                while self.monitor.look_for_string(strings=["go idle"]) is False :
-                    self.monitor.current_line = 0
-  
-                add_info_message('**********************Finish - FW in GO IDLE************************')
-                #verify there is no crash in whole log file
-                self.monitor.current_line = 0
-                if self.monitor.is_crashed() is True :
-                    self.ssmics_handler.quit_simics()
-                    data = {"feature":"manifest", "data":""}
-                    self.flow_in_crash(data)
-                    self.simics_handler.quit_simics()
-                    return
-                self.simics_handler.quit_simics()
-                    
-                print('complete run test')
+            self.simics_handler.quit_simics()
+            
+            return TestStatus.TEST_PASSED
+                
         except Exception as err:
-            print(err)
-            self.post_test()
-        
-    def run_test(self):
-        self.pre_test()
-        self.execute_test()
-        
+            add_exception_message(f"[oem_km_test] Exception in execute_test!!!\n {err}")
+            return TestStatus.TEST_ERROR
 
+    def corrupt_and_trigger_manifest_oem_km(self):
+            #shutil.copy(self.valid_oem_km_path, self.corrupted_oem_km_path)
+            
+            with open(self.valid_oem_km_path, "rb+") as f:
+                data = f.read()
+                new_data = self.data_manager.bit_flipping(data)
+            
+            os.remove(self.corrupted_oem_km_path)
+            time.sleep(1)
+            
+            with open(self.corrupted_oem_km_path,"wb+") as f:
+                f.write(new_data)
+
+            self.simics_handler.open_simics()
+            time.sleep(1)
+            self.simics_handler.continue_simics()
+            
+            
+            while self.monitor.look_for_string(strings=["go idle"]) is False:
+                self.monitor.current_line = 0
+            
+            self.monitor.current_line = 0
+            add_info_message('[oem_km_test] Finish - FW in GO IDLE')
