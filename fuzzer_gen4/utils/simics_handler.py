@@ -70,13 +70,18 @@ class SimicsHandler:
         # return container id if exist else none
         proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
         (out, err) = proc.communicate()
+        res = ""
         for s in out.splitlines():
             line = s.decode("utf-8")
-            add_info_message(line)
-            if(f"{self.root_dir}" in line ):
+            add_info_message(f'[verify_docker_alive_return_container_id] docker ps output:\n{line}')
+            if f"{self.root_dir}" in line:
                 words = line.split(" ")
-                return words[0]
-        return ""
+                res = words[0]
+                break
+
+        proc.stdout.close()
+        proc.kill()
+        return res
 
 
     def stop_simics(self):
@@ -84,6 +89,9 @@ class SimicsHandler:
         os.write(self.pty, b"\x03") #control-c  
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
+        if self.verify_docker_alive_return_container_id() == "":
+            return -1
+        
         if self.pty:
             add_info_message('[SimicsHandler] Writing the below message to simics console:')
             
