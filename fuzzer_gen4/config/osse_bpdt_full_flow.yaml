@@ -1,0 +1,9 @@
+feature: osse_bpdt
+inject_method:
+  external: file
+flow: full_flow
+project: lnl_s
+host_data:
+  is_smart: false
+  is_feedback: false
+

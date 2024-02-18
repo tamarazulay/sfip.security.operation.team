@@ -33,6 +33,14 @@ class feature(Enum):
     fpf=4
     heci=5
     storage = 6
+    osse_bpdt = 7
+    osrt_cpd = 8
+    osrt_mfst= 9
+    ossr_cpd = 10
+    ossr_mfst = 11
+    oskm_cpd = 12
+    oskm_mfst = 13
+    layout_pointer = 14
 
 
 class flow(Enum): 
