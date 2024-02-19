@@ -148,24 +148,26 @@ class AbstractTestClass(ABC):
 
     def run_test(self):
         try:
+            tests_counter = 0
             error_counter = 0
             self.pre_test()
             
             while True:
+                tests_counter += 1
                 status = self.execute_test()
                 
                 if status == TestStatus.TEST_PASSED:
                     # Feedback after test
-                    if self.data.host_data.is_feedback:
+                    if self.data_from_test.host_data.is_feedback:
                         bitmap = self.coverage.get_feedback()
                         self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
 
-                    if self.data.host_data.is_simics_feedback:
+                    if self.data_from_test.host_data.is_simics_feedback:
                         bitmap = self.simics_coverage.get_feedback()
                         self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
                     # TODO one interface
                     
-                    add_info_message('[TestABC:run_test] Testcase passed.\n')
+                    add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
                     continue
 
                 if status == TestStatus.TEST_ERROR:

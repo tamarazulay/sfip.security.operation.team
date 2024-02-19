@@ -8,7 +8,7 @@ from .coverage_feedback_utils import *
 
 
 class Monitor:
-    def __init__(self, ese_env = "standalone" , expected_print = [] , non_expected_prints = []): # failed to read/validate patch manifest.Aborting , FW exception!!!
+    def __init__(self, ese_env = "standalone" , expected_print = [] , non_expected_prints = ["FW exception"]): # failed to read/validate patch manifest.Aborting , FW exception!!!
         if ese_env == "standalone":
             self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
         elif ese_env == "mtl":

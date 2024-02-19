@@ -17,7 +17,9 @@ class DataGenerator(object):
 
     def bit_flipping(self, data):
         try:
-            add_info_message(f'[DataGenerator] before bit_flipping data is: {data} -- {type(data)}')
+            add_info_message(f"[DataGenerator] Before bitflipping data length: {len(data)}")
+            add_info_message(f"[DataGenerator] {data[:200]}{'...' if len(data) > 200 else ''}")
+            
             l= len(data)
             
             if l < 10:
