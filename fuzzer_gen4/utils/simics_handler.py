@@ -50,6 +50,7 @@ class SimicsHandler:
             add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
             proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
             (out, err) = proc.communicate()
+            proc.stdout.close()
             time.sleep(10)  
         
         working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")

@@ -33,7 +33,13 @@ class OemKmTest(AbstractTestClass):
                 self.crash_flow()
                 add_info_message('[oem_km_test] Exiting execute test')
                 return TestStatus.TEST_FAILED
-                
+            
+            add_info_message("[oem_km_test] Going to search for 'go idle'")
+            if not self.is_simics_in_idle():
+                add_info_message('[oem_km_test] *** FW is not in GO IDLE ***')
+                return TestStatus.TEST_FAILED
+            
+            add_info_message('[oem_km_test] Finish - FW in GO IDLE')
             self.simics_handler.quit_simics()
             
             return TestStatus.TEST_PASSED
@@ -56,15 +62,12 @@ class OemKmTest(AbstractTestClass):
             self.simics_handler.open_simics()
             time.sleep(1)
             self.simics_handler.continue_simics()
-            time.sleep(5)
-            
-            add_info_message("[oem_km_test] Going to search for 'go idle'")
-            self.monitor.current_line = 0
-            while self.monitor.look_for_string(strings=["go idle"]) is False:
-                self.monitor.current_line = 0
-                if self.monitor.look_for_string(strings=["FW exception!!!"]):
-                    self.monitor.current_line = 0
-                    return
-            
-            self.monitor.current_line = 0
-            add_info_message('[oem_km_test] Finish - FW in GO IDLE')
+            time.sleep(8)
+
+    def is_simics_in_idle(self):
+        with open(self.monitor.ese_log, 'r') as f:
+            lines = f.readlines()
+        for line in lines[::-1]:
+            if "go idle" in line:
+                return True
+        return False
