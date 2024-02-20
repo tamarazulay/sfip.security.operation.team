@@ -44,15 +44,8 @@ class BlackBoxUtils:
         add_info_message("[BlackBoxUtils] Get fuse flow completed")
         time.sleep(5)
 
-    def get_ese_image(self, socket=None, is_master=True):
+    def get_ese_image(self):
         ese_image_size = self.get_ese_image_from_spi_image(os.path.join(self.simics_handler.build_path_no_instru, "SPI_image.bin")) # bin file
-        if (socket is not None and is_master is True):
-            smart_fuzzer_setup = PeachSmartFuzzer(instance_id = self.simics_handler.root_dir)
-            data_crack = smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path=self.ese_bin_path)
-            smart_fuzzer_setup.send_and_receive_data(socket, data_crack)
-        time.sleep(2)
-        
-        return ese_image_size
 
     def trigger_corrupted_fw_update_flow(self, ese_size, delay=2, socket=None, smart_fuzzer=None):
         self.corrupt_manifest(bin_file=self.ese_bin_path,

@@ -133,7 +133,7 @@ xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloa
 		<Number name="fw_type" size="8" signed="false"  />
 		<Number name="fw_sub_type" size="8" signed="false"  />
 		<Number name="num_of_modules" size="8" signed="false"  />
-		<Blob name="reserved" length="14" valueType="hex"  />
+		<Blob name="reserved" length="15" valueType="hex"  />
 		<Block name="module" occurs="2"  >
 			<String name="name" length="12" nullTerminated="false"  />
 			<Number name="type" size="8" signed="false"  />

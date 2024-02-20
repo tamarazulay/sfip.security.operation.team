@@ -4,7 +4,7 @@ inject_method:
 flow: black_box
 host_data:
   is_smart: true
-  is_feedback: true
+  is_simics_feedback: true
   data_model: ESE_MANIFEST_DM
   xml_path: data/bpdt/bpdt.xml
   crack_path: 

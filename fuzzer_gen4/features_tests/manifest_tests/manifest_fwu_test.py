@@ -17,6 +17,10 @@ class ManifestFwuTest(AbstractTestClass):
         self.monitor = Monitor(ese_env="standalone", non_expected_prints = self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
 
+    def pre_test(self):
+        self.black_box_utils.get_ese_image()
+        return super().pre_test()
+
     def execute_test(self):
         add_info_message('[manifest_fwu_test] Starting execute test...')
         try:
