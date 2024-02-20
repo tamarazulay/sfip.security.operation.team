@@ -124,6 +124,8 @@ class SimicsHandler:
 
             self.proc.kill()
             self.proc = None
+            os.close(self.pty)
+            os.close(self.tty)
 
             add_info_message('[SimicsHandler] Quit simics is done')
 
