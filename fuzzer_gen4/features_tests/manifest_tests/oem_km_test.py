@@ -33,7 +33,7 @@ class OemKmTest(AbstractTestClass):
                 self.crash_flow()
                 add_info_message('[oem_km_test] Exiting execute test')
                 return TestStatus.TEST_FAILED
-            
+
             add_info_message("[oem_km_test] Going to search for 'go idle'")
             if not self.is_simics_in_idle():
                 add_info_message('[oem_km_test] *** FW is not in GO IDLE ***')
@@ -49,6 +49,8 @@ class OemKmTest(AbstractTestClass):
             return TestStatus.TEST_ERROR
 
     def corrupt_and_trigger_manifest_oem_km(self):
+            os.remove(self.monitor.ese_log)
+
             with open(self.valid_oem_km_path, "rb+") as f:
                 data = f.read()
                 new_data = self.data_manager.bit_flipping(data)
@@ -60,7 +62,8 @@ class OemKmTest(AbstractTestClass):
                 f.write(new_data)
 
             self.simics_handler.open_simics()
-            time.sleep(1)
+            time.sleep(2)
+
             self.simics_handler.continue_simics()
             time.sleep(8)
 
