@@ -31,10 +31,6 @@ class ManifestFwuTest(AbstractTestClass):
             if data == "":
                 return TestStatus.TEST_ERROR
 
-            # Start test
-            if self.data.host_data.is_simics_feedback:
-                self.simics_coverage.afl_start()
-
             self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size=0,
                                                                     delay=4,
                                                                     socket=self.soc,

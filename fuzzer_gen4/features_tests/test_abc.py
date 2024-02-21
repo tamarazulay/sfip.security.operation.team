@@ -154,6 +154,11 @@ class AbstractTestClass(ABC):
             
             while True:
                 tests_counter += 1
+
+                # Start test
+                if self.data.host_data.is_simics_feedback:
+                    self.simics_coverage.afl_start()
+
                 status = self.execute_test()
                 
                 if status == TestStatus.TEST_PASSED:
