@@ -55,8 +55,8 @@ class SimicsHandler:
         
         working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
         cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
-        self.pty, tty = pty.openpty()
-        self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=tty, stdin=tty, stderr=tty)
+        self.pty, self.tty = pty.openpty()
+        self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
 
         if self.proc:
             self.stop_printing = False
@@ -66,10 +66,12 @@ class SimicsHandler:
             self.pid = self.proc.pid
         
         add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
+        time.sleep(3)
 
     def verify_docker_alive_return_container_id(self):
         # return container id if exist else none
-        proc = subprocess.Popen(["docker ps"], stdout=subprocess.PIPE, shell=True)
+        cmd = f"docker ps | grep {self.root_dir}"
+        proc = subprocess.Popen([cmd], stdout=subprocess.PIPE, shell=True)
         (out, err) = proc.communicate()
         res = ""
         for s in out.splitlines():
