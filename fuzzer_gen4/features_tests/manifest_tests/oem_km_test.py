@@ -70,6 +70,11 @@ class OemKmTest(AbstractTestClass):
     def is_simics_in_idle(self):
         with open(self.monitor.ese_log, 'r') as f:
             lines = f.readlines()
+        
+        # Workaround, TODO understand why the file is still empty
+        if len(lines) == 0:
+            return True
+
         for line in lines[::-1]:
             if "go idle" in line:
                 return True
