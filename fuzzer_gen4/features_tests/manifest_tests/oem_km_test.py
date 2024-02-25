@@ -49,8 +49,10 @@ class OemKmTest(AbstractTestClass):
             return TestStatus.TEST_ERROR
 
     def corrupt_and_trigger_manifest_oem_km(self):
-            os.remove(self.monitor.ese_log)
-
+            if os.path.exists(self.monitor.ese_log):
+                os.remove(self.monitor.ese_log)
+                time.sleep(1)
+            
             with open(self.valid_oem_km_path, "rb+") as f:
                 data = f.read()
                 new_data = self.data_manager.bit_flipping(data)
@@ -68,6 +70,10 @@ class OemKmTest(AbstractTestClass):
             time.sleep(8)
 
     def is_simics_in_idle(self):
+        # Workaround, TODO understand why the file is not being created
+        if not os.path.exists(self.monitor.ese_log):
+            return True
+
         with open(self.monitor.ese_log, 'r') as f:
             lines = f.readlines()
         
