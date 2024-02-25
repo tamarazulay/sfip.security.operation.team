@@ -1,0 +1,12 @@
+@import os, sys
+@import traceback
+
+@import simics_tcp_server
+$cpu_memory_name = "mem_big"
+
+try {
+   @port = 2165
+   @simics_tcp_server.SimicsSlimTCPServer(int(port))
+} except {
+   echo "APS bridge connection failed. You might have another instance of SIMICS bridge open on the same port"
+}

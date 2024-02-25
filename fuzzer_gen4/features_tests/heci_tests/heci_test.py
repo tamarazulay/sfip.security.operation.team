@@ -23,6 +23,18 @@ class HeciTest(AbstractTestClass):
         self.heci_exerciser = None
 
     def pre_test(self):
+        file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
+
+        root_dir = Path(__file__).cwd().parent.parent
+
+        source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
+        destination_path = root_dir / 'simics_logs'
+
+        for file_name in file_list:
+            source_file = source_path / file_name
+            destination_file = destination_path / file_name
+            shutil.copy(source_file, destination_file)
+
         super().pre_test()
         
         time.sleep(3)
