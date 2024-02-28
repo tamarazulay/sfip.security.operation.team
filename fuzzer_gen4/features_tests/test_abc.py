@@ -205,6 +205,10 @@ class AbstractTestClass(ABC):
         # Clean the flag to load the afl python to simics in next boot
         if self.data_from_test.host_data.is_simics_feedback:
             self.simics_coverage.load_script = False
+            
+        # Clean the flag to init the bitmap in next boot
+        if self.data_from_test.host_data.is_feedback:
+            self.coverage.is_coverage_initialized = False
         
         self.simics_handler.open_simics()
         self.simics_handler.continue_simics()
