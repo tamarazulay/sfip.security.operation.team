@@ -69,6 +69,9 @@ class OemKmTest(AbstractTestClass):
             self.simics_handler.continue_simics()
             time.sleep(8)
 
+            while not os.path.exists(self.monitor.ese_log):
+                time.sleep(3)
+
     def is_simics_in_idle(self):
         # Workaround, TODO understand why the file is not being created
         if not os.path.exists(self.monitor.ese_log):
