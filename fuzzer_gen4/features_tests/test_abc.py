@@ -4,36 +4,39 @@ import os
 import inspect
 import sys
 import datetime
+import signal
+import struct
+import shutil
+import ctypes
+from pathlib import Path
 
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 fuzzer_dir =  os.path.join(curr_dir, "..", "..", "fuzzer_gen4")
 sys.path.append(fuzzer_dir)
 simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")
 
+root_dir = Path(__file__).cwd().parent.parent
+
 from utils.peach_setup import *
 from utils.data_generator import *
 from utils.simics_handler import *
 from utils.black_box_utils import *
-from utils.coverage_feedback_utils import *
-from utils.simics_coverage_utils import *
+from utils.feedback_interface import *
 from utils.monitor import *
 from utils.utility import *
 from utils.simics_handler import SimicsHandler
-
-
-class TestStatus(Enum): 
-    """The returned status of the test"""
-    TEST_PASSED = 0
-    TEST_FAILED = 1
-    TEST_ERROR = 2
-    NO_MORE_TESTS = 3
-
+from utils.config_parser import fuzzer_type, flow
 
 class AbstractTestClass(ABC):
     def __init__(self, data):
-        self.non_excpeted_prints = ["FW exception"] #looking for these prints in ese log
+        signal.signal(signal.SIGTSTP, self.exit_handler)
+        signal.signal(signal.SIGINT, self.exit_handler)
+        
+        self.create_monitor_file()
+        
         self.data_from_test = data
         self.simics_handler = SimicsHandler()
+        self.simics_handler.project = self.data_from_test.project
         self.delay = 2
         self.smart_fuzzer_setup = None
         self.is_master =  False
@@ -41,80 +44,64 @@ class AbstractTestClass(ABC):
         self.cli = None
         self.rc = None
         self.ids = None
+        self.is_post_test_done = False
 
-        self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
-        if not os.path.exists(self.ese_log):
-            self.ese_log = os.path.join(simics_logs_path ,"mtl.ese.qemu.log")
-        
-        self.data_generator = DataGenerator()
-        self.black_box_utils = BlackBoxUtils(self.data_generator)
-        self.coverage = Coverage_feedback_utils()
-        self.simics_coverage = simics_coverage_utils()
+        self.data_generator = None
+        self.monitor = Monitor(ese_env=self.data_from_test.project)
+        self.feedback_interface = FeedbackInterface(self.data_from_test, self)
 
     @abstractmethod
     def execute_test(self):
         pass
+    
+    # @abstractmethod
+    # def dynamic_load(self):
+    #     pass
 
     def pre_test(self):
         # preparation for the test
         add_info_message('[TestABC] Starting pre test...')
-        if self.data_from_test.host_data.is_smart:
-            try:
-                self.smart_fuzzer_setup = PeachSmartFuzzer(instance_id = self.simics_handler.root_dir)
-                self.is_master = self.data.host_data.is_master
-                ip = self.data.host_data.ip  # get Host ip
-                username = self.data.host_data.host_name
-                password = self.data.host_data.host_password
-                data_model = self.data.host_data.data_model
-                seed = self.data.host_data.seed
-                iter_number = self.data.host_data.iter_number
-                port = 8080     # the same port as used by the server
-                xml_path = self.data.host_data.xml_path
-                crack_bin = self.data.host_data.crack_path
-                
-                self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip,
-                                                                           username=username,
-                                                                           password=password,
-                                                                           data_model=data_model,
-                                                                           seed=seed,
-                                                                           iter=iter_number,
-                                                                           fuzzer=self.data_from_test.fuzzer)
+        self.smart_fuzzer_setup = PeachSmartFuzzer(instance_id = self.simics_handler.root_dir)
+        self.is_master = self.data_from_test.host_data.is_master
+        ip = self.data_from_test.host_data.ip  # get Host ip
+        username = self.data_from_test.host_data.host_name
+        password = self.data_from_test.host_data.host_password
+        data_model = self.data_from_test.host_data.data_model
+        seed = self.data_from_test.host_data.seed
+        iter_number = self.data_from_test.host_data.iter_number
+        port = 8080     # the same port as used by the server
+        
+        #in case the crack_path is dynamiclly we must check if crack path is None and if so 
+        #to get the crack from test itself like storage_full_flow test
+        if self.data_from_test.host_data.crack_path:
+            self.crack_bin = self.data_from_test.host_data.crack_path
+        
+        self.create_connection_with_peach(ip, username, password, data_model, seed, iter_number, port)
+        
+        ### init Data Generator
+        self.data_generator = DataGenerator(soc=self.soc,
+                                            test_gen_method=self.data_from_test.fuzzer_type,
+                                            peach_obj=self.smart_fuzzer_setup)
+        self.black_box_utils = BlackBoxUtils(self.data_generator)
+        
+        self.open_simics_log_file()
+        
+        if self.data_from_test.flow != flow.full_flow:
+            self.open_simics()
 
-                if self.cli is None:
-                    raise Exception('[TestABC] Error running service')
+            # will clear the bit map just in case we are in AFL feedback
+            self.feedback_interface.clear_bitmap()
 
-                self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
-                
-                if self.soc is None:
-                    raise Exception('[TestABC] Error connecting to server')
-                
-                print()
-                
-                if self.is_master:
-                    xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
-                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
-                    self.smart_fuzzer_setup.xml_path = xml_path
-                    self.smart_fuzzer_setup.xml_sent = True
-                    self.smart_fuzzer_setup.bin_list = crack_bin
-                
-                    add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
-                    for bin_path in self.smart_fuzzer_setup.bin_list:
-                        print()
-                        if not os.path.exists(bin_path):
-                            continue
-                        
-                        bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
-                        self.smart_fuzzer_setup.send_and_receive_data(self.soc, bin_data)
+        add_info_message('[TestABC] Pre Test Completed\n')
 
-                    add_info_message('[TestABC] Done Sending Bin Files')
+    def open_simics(self):
+        self.simics_handler.open_simics()
+        self.simics_handler.continue_simics()
 
-                    if self.data_from_test.host_data.strategy:
-                        self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
-                    self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
-            except Exception as e:
-                add_exception_message(f"[TestABC] Exception in pre_test\n{e}")
-                raise_exit_code()
+        cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"
+        self.simics_handler.write_message_to_simics(cmd, delay=5)
 
+    def open_simics_log_file(self):
         _path = os.path.join(simics_logs_path, "simics.log")
         if os.path.isfile(_path):
             os.remove(_path)
@@ -122,27 +109,75 @@ class AbstractTestClass(ABC):
         with open(_path, 'w') as file:
             file.write('simics_log')
 
-        self.simics_handler.open_simics("run_ideal_standalone.simics")
-        self.simics_handler.continue_simics()
+    def create_connection_with_peach(self, ip, username, password, data_model, seed, iter_number, port):
+        #in case we in local_bit_flipping we dont need to create connection
+        if self.data_from_test.fuzzer_type == fuzzer_type.local_bit_flipping:
+            return
+        
+        #in case we in peach - we will create connection with peach
+        try:
+            self.cli = self.smart_fuzzer_setup.connect_and_run_service(ip=ip,
+                                                                            username=username,
+                                                                            password=password,
+                                                                            data_model=data_model,
+                                                                            seed=seed,
+                                                                            iter=iter_number,
+                                                                            fuzzer=self.data_from_test.fuzzer_type)
+            if self.cli is None:
+                add_exception_message('[TestABC] Error running service cli is None')
+                exit(1)
 
-        cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"
-        self.simics_handler.write_message_to_simics(cmd, delay=5)
+            self.soc = self.smart_fuzzer_setup.connect_to_server(ip, port)
+            
+            if self.soc is None:
+                add_exception_message('[TestABC] Error running service soc is None')
+                exit(1)
 
-        if self.data_from_test.host_data.is_feedback:
-            self.coverage.get_feedback()
+            if self.is_master:
+                if  self.data_from_test.fuzzer_type == fuzzer_type.peach_smart or \
+                     self.data_from_test.fuzzer_type == fuzzer_type.peach_afl: # we only need to send XML in Smart and AFL
+                    xml_path = self.data_from_test.host_data.xml_path
+                    xml_data =  self.smart_fuzzer_setup.prepare_send_xml_message(xml_path)
+                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, xml_data)
+                    self.smart_fuzzer_setup.xml_path = xml_path
+                    self.smart_fuzzer_setup.xml_sent = True
 
-        add_info_message('[TestABC] Pre Test Completed\n')
+                self.smart_fuzzer_setup.bin_list = self.crack_bin
+
+                add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)} Bin Files to server...')
+                for bin_path in self.smart_fuzzer_setup.bin_list:
+                    if not os.path.exists(bin_path):
+                        continue
+
+                    bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_message(bin_path)
+                    self.smart_fuzzer_setup.send_and_receive_data(self.soc, bin_data)
+
+                add_info_message('[TestABC] Done Sending Bin Files')
+
+                if self.data_from_test.host_data.strategy:
+                    self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
+                self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
+            
+        except Exception as e:
+            add_exception_message(f"[TestABC] Exception in pre_test\n{e}")
+            raise_exit_code()
 
     def post_test(self):
-        # gather data from logs and closure of the test
         add_info_message('[TestABC] Starting post test...')
+        
+        try:
+            # Remove instance monitor file before exiting
+            if self.instance_monitor_file.exists():
+                self.instance_monitor_file.unlink()
+            
+            self.simics_handler.quit_simics()
 
-        self.simics_handler.quit_simics()
-
-        if self.data_from_test.host_data.is_smart:
-            self.smart_fuzzer_setup.clean_process(self.cli, self.rc)
-            if self.soc:
-                self.soc.close()
+            if self.data_from_test.fuzzer_type == fuzzer_type.peach_smart:
+                self.smart_fuzzer_setup.clean_process(self.cli, self.rc)
+                if self.soc:
+                    self.soc.close()
+        except:
+            pass
 
         add_info_message('[TestABC] Post Test Completed')
 
@@ -150,30 +185,22 @@ class AbstractTestClass(ABC):
         try:
             tests_counter = 0
             error_counter = 0
+            
+            # self.dynamic_load()
             self.pre_test()
             
             while True:
                 tests_counter += 1
 
-                # Start test
-                if self.data.host_data.is_simics_feedback:
-                    self.simics_coverage.afl_start()
-
+                self.feedback_interface.before_test()
+                
                 status = self.execute_test()
                 
                 if status == TestStatus.TEST_PASSED:
-                    # Feedback after test
-                    if self.data_from_test.host_data.is_feedback:
-                        bitmap = self.coverage.get_feedback()
-                        self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
-
-                    if self.data_from_test.host_data.is_simics_feedback:
-                        bitmap = self.simics_coverage.get_feedback()
-                        self.smart_fuzzer_setup.send_bitmap(self.soc, bitmap)
-                    # TODO one interface
-                    
-                    add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
-                    continue
+                    status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+                    if status == TestStatus.TEST_PASSED:
+                        add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
+                        continue
 
                 if status == TestStatus.TEST_ERROR:
                     add_info_message('[TestABC:run_test] Some unexpected error occured.\n')
@@ -192,7 +219,9 @@ class AbstractTestClass(ABC):
             add_error_message(f'[TestABC:run_test] {e}')
 
         finally:
-            self.post_test()
+            if not self.is_post_test_done:
+                self.post_test()
+                self.is_post_test_done = True
 
     def recovery(self):
         add_info_message('[TestABC:recovery] Recovering...')
@@ -202,20 +231,11 @@ class AbstractTestClass(ABC):
             add_info_message('[TestABC:recovery] Exiting execute test')
             return TestStatus.TEST_FAILED
         
-        # Clean the flag to load the afl python to simics in next boot
-        if self.data_from_test.host_data.is_simics_feedback:
-            self.simics_coverage.load_script = False
-            
-        # Clean the flag to init the bitmap in next boot
-        if self.data_from_test.host_data.is_feedback:
-            self.coverage.is_coverage_initialized = False
-        
-        self.simics_handler.open_simics()
-        self.simics_handler.continue_simics()
+        if self.data_from_test.flow != flow.full_flow:
+            self.open_simics()
 
-        # Clean the bitmap
-        if self.data_from_test.host_data.is_feedback:
-            self.coverage.get_feedback()
+            # will clear the bit map just in case we are in AFL feedback
+            self.feedback_interface.clear_bitmap()
 
     def save_flow(self):
         try:
@@ -240,7 +260,7 @@ class AbstractTestClass(ABC):
             with open(crash_path, 'x') as crash_file:
                 crash_file.write(fuzz_log)
 
-                with open(self.ese_log, "r") as ese_log:
+                with open(self.monitor.ese_log, "r") as ese_log:
                     crash_file.write(ese_log.read())
 
             fuzzer_log = os.path.join(crash_folder_path, "fuzzer.log")
@@ -264,3 +284,25 @@ class AbstractTestClass(ABC):
 
     def rerun(self):
         self.run_test()
+
+    def exit_handler(self, signum, frame):
+        if not self.is_post_test_done:
+            self.post_test()
+            self.is_post_test_done = True
+        exit(1)
+
+    def create_monitor_file(self):
+        # Create file for Zabbix to monitor this instance
+        # Define the directory path
+        dir_path = Path.home() / "instances_running"
+
+        # Check if the directory exists, if not, create it
+        dir_path.mkdir(parents=True, exist_ok=True)
+
+        self.instance_name = Path(__file__).parents[3].name
+        # Define the file path
+        self.instance_monitor_file = dir_path / self.instance_name
+
+        # Create the file
+        with open(self.instance_monitor_file, "w") as file:
+            file.write("")

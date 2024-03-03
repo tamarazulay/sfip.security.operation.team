@@ -109,8 +109,9 @@ class PeachSmartFuzzer:
         add_info_message(f'[handle_received_header] Header received: {parsed_header.__dict__}')
 
         if parsed_header.status != FuzzerStatus.SUCCESS.value:
-            raise Exception('[send_and_receive_data] Received status error from peach')
-        
+            add_exception_message('[send_and_receive_data][ERROR] Received status error from peach, Exiting Fuzzer')
+            exit(1)
+            
         return parsed_header
 
     def handle_received_data(self, data, command_id):
@@ -245,7 +246,6 @@ class PeachSmartFuzzer:
 
     def run_exe(self, c, ip, data_model, seed, iteration_number, fuzzer):
         add_info_message('[run_exe] Running EseFuzzer.exe...')
-
         # below commands check if ese fuzzer peach server is alreay running
         is_peach_running = False
         r = c.run_executable('tasklist.exe')
@@ -256,7 +256,7 @@ class PeachSmartFuzzer:
                 add_info_message('[run_exe] EseFuzzer.exe is already running')
 
         if not is_peach_running:
-            args = ' '.join([data_model, ip, seed, iteration_number, fuzzer])
+            args = ' '.join([data_model, ip, seed, iteration_number, str(fuzzer.value)])
             c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
                                             asynchronous = True,
                                             working_dir = "C://Peach_ESE_fuzzer",

@@ -20,11 +20,7 @@ using System.Reflection;
 public class SmartHandler : BaseHandler
 {
     private DataModel testCase;
-    
-    int current_msg_size = -1;
-    DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
     private int bin_id = 0;
-    string indir = @"Smart";
     private List<DMTestController> DM_TestController_list = new List<DMTestController>();
 
 
@@ -106,7 +102,7 @@ public class SmartHandler : BaseHandler
             {
                 int currentIndexBeforeIncrement = currentIndex;
                 DMTestController current_DM_TestController = GetNextTestController(DM_TestController_list, ref currentIndex);//new DMTestController(xml_file, this.data_model_name, FilePathDataToCrack: crack_bin_file, Seed: this.seed, Strategy: fuzzStrategy);
-               
+
                 if (current_DM_TestController == null)
                     return null;    // no bin files received yet
 
@@ -121,23 +117,12 @@ public class SmartHandler : BaseHandler
 
                 byte[] id = new byte[4];
                 System.Array.Copy(bin_data, 8, id, 0, 4);
-                
+
                 byte[] serialized_DM_Value_and_id = new byte[id.Length + serialized_DM_Value1.Length];
                 System.Array.Copy(id, serialized_DM_Value_and_id, id.Length);
                 System.Array.Copy(serialized_DM_Value1, 0, serialized_DM_Value_and_id, id.Length, serialized_DM_Value1.Length);
                 LogLine("[GetTestCase] " + DateTime.Now.ToString(dateFormat));
-
-                var crack_bin_file2 = instance.ToString() + "_" + currentIndexBeforeIncrement + "_" + current_DM_TestController.TestIndex + ".bin";
-
-                if (!Directory.Exists(indir))
-                {
-                    Directory.CreateDirectory(indir);
-                    LogLine($"Folder created successfully {indir}.");
-                }
-
-                File.WriteAllBytes(Path.Combine(indir, crack_bin_file2), serialized_DM_Value1);
-
-                LogLine("[GetTestCase] Sending data to " + Encoding.UTF8.GetString(id) + "\ttest index: " + current_DM_TestController.TestIndex + "\tBin file: " + string.Format(crack_bin_base_name, currentIndexBeforeIncrement));
+                SaveTestCase(instance, currentIndexBeforeIncrement, current_DM_TestController.TestIndex, serialized_DM_Value1, id);
 
                 return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: serialized_DM_Value_and_id).ToByteArray();
             }
@@ -149,6 +134,8 @@ public class SmartHandler : BaseHandler
         }
         return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
     }
+
+
     protected override byte[] HandleSetBitMap(byte[] buff_msg)
     {
         return GenerateResponseToClient(command: FuzzerCommand.SET_BITMAP, status: FuzzerStatus.Error, data: null).ToByteArray();

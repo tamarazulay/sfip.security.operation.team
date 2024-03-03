@@ -1,22 +1,11 @@
-import sys
-import os
-import inspect
-from pathlib import Path
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, curr_dir)
-from utils.data_generator import *
-from utils.simics_handler import *
-from utils.black_box_utils import *
 from ..test_abc import *
 
 class OemKmTest(AbstractTestClass):
 
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.monitor = Monitor()
         self.valid_oem_km_path = "../../products/simics/data_files/file_2_valid_oem_km.bin"
         self.corrupted_oem_km_path = "../../products/simics/data_files/file_2.bin"
-        self.data_manager = DataGenerator()
         
     def post_test(self):
         shutil.copy(self.valid_oem_km_path, self.corrupted_oem_km_path)
@@ -43,7 +32,7 @@ class OemKmTest(AbstractTestClass):
             self.simics_handler.quit_simics()
             
             return TestStatus.TEST_PASSED
-                
+
         except Exception as err:
             add_exception_message(f"[oem_km_test] Exception in execute_test!!!\n {err}")
             return TestStatus.TEST_ERROR
@@ -55,7 +44,7 @@ class OemKmTest(AbstractTestClass):
             
             with open(self.valid_oem_km_path, "rb+") as f:
                 data = f.read()
-                new_data = self.data_manager.bit_flipping(data)
+                new_data = self.data_generator.get_next_test_data(orig_data = data)
             
             os.remove(self.corrupted_oem_km_path)
             time.sleep(1)
@@ -69,14 +58,12 @@ class OemKmTest(AbstractTestClass):
             self.simics_handler.continue_simics()
             time.sleep(8)
 
-            while not os.path.exists(self.monitor.ese_log):
+            counter = 0
+            while not os.path.exists(self.monitor.ese_log) and counter < 10:
                 time.sleep(3)
+                counter += 1
 
     def is_simics_in_idle(self):
-        # Workaround, TODO understand why the file is not being created
-        if not os.path.exists(self.monitor.ese_log):
-            return True
-
         with open(self.monitor.ese_log, 'r') as f:
             lines = f.readlines()
         

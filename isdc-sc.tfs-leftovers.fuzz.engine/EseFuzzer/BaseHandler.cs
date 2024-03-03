@@ -13,6 +13,7 @@ using System.Threading;
 using System.Security.Cryptography;
 using static EseFuzzer.CommandDataStruct;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 
 namespace EseFuzzer
 {
@@ -35,9 +36,11 @@ namespace EseFuzzer
         protected bool RECEIVED_BIN_FLAG = false;
         protected string crack_bin_base_name = "crack_bin_file_{0}.bin";
         protected int RECEIVED_BIN_COUNT = 0;
-        DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
+        protected DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
         protected List<uint> IDList = new List<uint>();
+        private const int MAX_SAVED_FILES = 2000;
         protected int original_bin_size = 0;
+
         public enum FuzzerCommand : uint
         {
             SEND_XML = 0,
@@ -194,7 +197,7 @@ namespace EseFuzzer
             try
             {
                 var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
-                if (bin_data.Length> original_bin_size) 
+                if (bin_data.Length > original_bin_size)
                     original_bin_size = bin_data.Length;
                 using (SHA256 sha256 = SHA256.Create())
                 {
@@ -292,8 +295,6 @@ namespace EseFuzzer
             return cmdStruct;
         }
 
-        //public abstract byte[] handleCommand(byte[] buff_msg, FuzzerCommand command, int size, bool to_aggregate = false);
-
         public UInt32 BuffToUInt32(byte[] x)
         {
             if (x == null || x.Length < 4)
@@ -343,6 +344,50 @@ namespace EseFuzzer
                     Console.WriteLine("{0}", message);
                 }
                 catch { }
+            }
+        }
+        protected void SaveTestCase(int instance, int currentIndexBeforeIncrement, ulong TestIndex, byte[] serialized_DM_Value1, byte[] id)
+        {
+            var current_dir = Directory.GetCurrentDirectory();
+            var dir_finished_tests = current_dir + @"\Finished_Tests\";
+            Console.WriteLine($"dir_finished_tests = {dir_finished_tests}");
+            if (!Directory.Exists(dir_finished_tests))
+            {
+                Directory.CreateDirectory(dir_finished_tests);
+            }
+            CleanFinishedTestsFolder(dir_finished_tests);
+            var crack_bin_file2 = instance.ToString() + "_" + currentIndexBeforeIncrement + "_" + TestIndex + ".bin";
+
+            File.WriteAllBytes(Path.Combine(dir_finished_tests, crack_bin_file2), serialized_DM_Value1);
+            LogLine("[GetTestCase] Sending data to " + Encoding.UTF8.GetString(id) + "\ttest index: " + TestIndex + "\tBin file: " + string.Format(crack_bin_base_name, currentIndexBeforeIncrement));
+        }
+
+        private static void CleanFinishedTestsFolder(string dir_finished_tests)
+        {
+            DirectoryInfo directoryInfo = new DirectoryInfo(dir_finished_tests);
+            FileInfo[] files = directoryInfo.GetFiles();
+            if (directoryInfo.GetFiles().Length >= MAX_SAVED_FILES)
+            {
+                DeleteOlderFiles(files);
+            }
+        }
+
+        private static void DeleteOlderFiles(FileInfo[] files)
+        {
+            var oldestFiles = files.OrderBy(f => f.CreationTime).Take(MAX_SAVED_FILES / 2);
+
+            // Delete the oldest files
+            foreach (var file in oldestFiles)
+            {
+                try
+                {
+                    file.Delete();
+                    LogLine($"Deleted file: {file.FullName}");
+                }
+                catch (Exception ex)
+                {
+                    LogLine($"Error deleting file {file.FullName}: {ex.Message}");
+                }
             }
         }
     }

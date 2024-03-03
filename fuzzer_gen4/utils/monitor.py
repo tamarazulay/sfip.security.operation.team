@@ -2,23 +2,17 @@ import os
 import re
 import inspect
 from .log_wrapper import *
+from utils.utility import ProjectConfig
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs")
-from .coverage_feedback_utils import *
 
 
 class Monitor:
-    def __init__(self, ese_env = "standalone" , expected_print = [] , non_expected_prints = ["FW exception"]): # failed to read/validate patch manifest.Aborting , FW exception!!!
-        if ese_env == "standalone":
-            self.ese_log = os.path.join(simics_logs_path ,"esesbx.ese.qemu.log")
-        elif ese_env == "mtl":
-            self.ese_log = os.path.join(simics_logs_path ,"mtl.ese.qemu.log")
-        else: 
-            raise Exception
+    def __init__(self, ese_env="standalone", expected_print=["Unrecoverable Error path was taken"], non_expected_prints=["FW exception"]):
+        self.ese_log = os.path.join(simics_logs_path, ProjectConfig.ese_env_to_log_file[ese_env])
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
         self.current_line = 0
-
 
     def is_crashed(self):
         add_info_message('[Monitor:isCrashed] Checking for crash...')

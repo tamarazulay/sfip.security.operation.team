@@ -1,22 +1,8 @@
-#!/usr/bin/env python3
-# SPDX-License-Identifier: @license-place-holder@
-# Copyright (c) 2023, Intel Corporation. All rights reserved.
-
-import sys
-import os
-import inspect
-from pathlib import Path
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, curr_dir)
-from utils.data_generator import *
-from utils.simics_handler import *
-from utils.black_box_utils import *
 from ..test_abc import *
 
 class IpComBboxTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.monitor = Monitor(ese_env="standalone", non_expected_prints=self.non_excpeted_prints)
         self.ese_log_path = self.monitor.ese_log
         self.data = data
 
@@ -30,10 +16,9 @@ class IpComBboxTest(AbstractTestClass):
             if data == "":
                 return TestStatus.TEST_ERROR
 
-            test_case = self.data_generator.get_next_test_data(test_gen_method=DataGenMethod.peach,
-                                                                    soc=self.soc,
-                                                                    smart_fuzzer=self.smart_fuzzer_setup)
-            
+            org_data = self.get_original_data() #need this only for local bit flipping
+            test_case = self.data_generator.get_next_test_data(orig_data=org_data)
+
             if len(test_case) > 1000:
                 return TestStatus.TEST_PASSED
 
@@ -57,3 +42,10 @@ class IpComBboxTest(AbstractTestClass):
         except Exception as err:
             add_exception_message(f'[ip_com_bbox_test] Exception in execute_test\n{err}')
             return TestStatus.TEST_ERROR
+
+    def get_original_data(self):
+        if self.data.host_data.crack_path is not None and isinstance(self.data.host_data.crack_path, list) \
+                and self.data.host_data.crack_path:
+                return random.choice(self.data.host_data.crack_path)
+        else:
+            return None

@@ -19,7 +19,8 @@ class config_options:
     host_data = None
     flow = None
     inject_method = None
-    fuzzer = None
+    fuzzer_type = None
+    project = None
 
     def __str__(self): 
         return pformat(vars(self), indent=4)
@@ -41,7 +42,15 @@ class feature(Enum):
     oskm_cpd = 12
     oskm_mfst = 13
     layout_pointer = 14
+    bpdt = 15
+    cpd = 16
+    oem_manifest = 17
 
+class fuzzer_type(Enum): 
+    peach_afl = 0
+    peach_smart = 1
+    peach_semi_smart = 2
+    local_bit_flipping = 3
 
 class flow(Enum): 
     ult=1
@@ -65,11 +74,15 @@ class strategy(Enum):
     shuffle = 1
     random = 2
 
-class HostData: 
+class PeachConfiguration:
     is_smart = None
-    is_feedback = None
     is_simics_feedback = None
-    is_master = None
+    is_feedback = None
+    is_semi_smart = None
+
+class HostData: 
+    is_peach = None
+    peach_configuration = None
     ip = None
     host_name = None
     host_password = None
@@ -196,20 +209,21 @@ def parse_config(config_file_path, slave):
     if external is not None:
         config.inject_method.external_parms = external_parms[external]
     
+    # get project field, set standalone as default
+    config.project = yaml_data.get('project', 'standalone')
+    
     #host_data
     data = yaml_get_mandatory_field_or_exit(yaml_data, 'host_data')
     if data:
         host_data = HostData()
         
         host_data.is_master = not slave
-        
-        host_data.is_smart = data.get('is_smart')
+        host_data.peach_configuration = data.get('peach_configuration')
+        host_data.is_peach = data.get('is_peach')
         host_data.data_model = data.get('data_model')
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
-        host_data.is_feedback = data.get('is_feedback')
-        host_data.is_simics_feedback = data.get('is_simics_feedback')
-		
+
         host_data.seed = data.get('seed')
         if host_data.seed is None:
             log.add_info_message('[ConfigParser] Seed not provided, Seed will be randomly selected')
@@ -227,12 +241,23 @@ def parse_config(config_file_path, slave):
         host_data.host_password = yaml_get_mandatory_field_or_exit(credentials_data, 'password')
 
         config.host_data = host_data
-        if host_data.is_smart and (host_data.is_feedback or host_data.is_simics_feedback):
-            print('***AFL***')
-            config.fuzzer = 'AFL'
-        elif host_data.is_smart:
-            print('***Smart***')
-            config.fuzzer = 'Smart'
+        if host_data.is_peach:
+            if sum(value for value in host_data.peach_configuration.values() if value) != 1:  
+                log.add_exception_message('in Config *peach_configuration* - More than one value is True')
+                exit(1)
+
+            if host_data.peach_configuration['is_feedback'] or host_data.peach_configuration['is_simics_feedback']:
+                print('***Peach AFL***')
+                config.fuzzer_type = fuzzer_type.peach_afl
+            elif host_data.peach_configuration['is_smart']:
+                print('***Peach Smart***')
+                config.fuzzer_type = fuzzer_type.peach_smart
+            elif host_data.peach_configuration['is_semi_smart']:
+                print('***Peach Semi Smart***')
+                config.fuzzer_type = fuzzer_type.peach_semi_smart
+        else:
+            print('***Local Bit Fliping***')
+            config.fuzzer_type = fuzzer_type.local_bit_flipping
 
     log.add_info_message(f"[ConfigParser] YAML Config =\n{config}")
     log.add_info_message(f"[ConfigParser] Finished parsing YAML configuration file")

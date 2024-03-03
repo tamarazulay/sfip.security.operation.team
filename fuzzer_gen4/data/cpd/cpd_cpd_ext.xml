@@ -132,6 +132,7 @@ xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloa
 			<Number name="vcn" size="32" signed="false"  mutable="false"/>
 			<Number name="svn" size="32" signed="false"  mutable="false"/>
 			<Number name="partition_usage" size="8" signed="false"  mutable="false"/>
+			<Number name="rsvd" size="8" signed="false"  mutable="false"/>
 			<Number name="fw_type" size="8" signed="false"  mutable="false"/>
 			<Number name="fw_sub_type" size="8" signed="false"  mutable="false"/>
 			<Number name="num_of_modules" size="8" signed="false"  mutable="false"/>

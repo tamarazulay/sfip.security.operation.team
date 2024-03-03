@@ -95,8 +95,7 @@ public class AFLHandler : BaseHandler
 
                     if (!Directory.Exists(indir_with_id))
                         Directory.CreateDirectory(string.Format(indir, id));
-
-                    // LogLine($"[handleCommand] temp_indir = {string.Format(outdir, id)} ");
+                
 
                     temp = new AFLTestController(indir_with_id,                                                        // input samples directory
                                                 outdir_with_id,                                                        // output samples directory
@@ -108,8 +107,6 @@ public class AFLHandler : BaseHandler
                                                 DataModelTestController.DMTestController.TestStrategy.Shuffle,  // DMTC object Strategy mode
                                                 RESUME.YES);                                                   // resume from config file if file exist 
 
-                    //int temp_iter_num = this.iter_num;
-                    //while (temp_iter_num-- > 0) { temp.popTestCase(); }    // jump to right iteration / pop through all previous iterations
                     
                     AFLTestControllerDict.Add(id, temp);
                 }
@@ -132,7 +129,7 @@ public class AFLHandler : BaseHandler
             if (RECEIVED_BIN_COUNT == 0 || !RECEIVED_XML_FLAG)
             {
                 // todo: send an error
-                LogLine("[HandleGetTestCase] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
+                LogLine("[handleCommand] error: RECEIVED_BIN_FLAG=" + RECEIVED_BIN_COUNT + " RECEIVED_XML_FLAG=" + RECEIVED_XML_FLAG, file: true, console: true);
                 return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Error, data: null).ToByteArray();
             }
             if (AFLTestControllerDict.Count == IDList.Count)    //pop test case 
@@ -175,6 +172,8 @@ public class AFLHandler : BaseHandler
                 LogLine("[handleCommand] Sending test case to " + test_case_id + " test index: " + current_AFL_TestController.TestIndex);
                 if (!tests.ContainsKey(Encoding.UTF8.GetString(id)))
                     tests.Add (Encoding.UTF8.GetString(id), testCase.ToArray());
+                SaveTestCase(instance, currentIndexBeforeIncrement, current_AFL_TestController.TestIndex, testCase, id);
+
                 return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: serialized_DM_Value_and_id).ToByteArray();
             }
         }
@@ -212,7 +211,10 @@ public class AFLHandler : BaseHandler
             LogLine(AFLTestControllerDict[Id].TreePrintPretty(), file: true, console: true);
 
             //TODO: add data to AFL List
+
             return GenerateResponseToClient(command: FuzzerCommand.SET_BITMAP, status: FuzzerStatus.Success, data: null).ToByteArray();
+
+            
         }
         catch (Exception ex)
         {

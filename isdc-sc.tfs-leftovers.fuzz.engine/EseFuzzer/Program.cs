@@ -73,7 +73,8 @@ namespace EseFuzzer
                                 break;
 
                             case Fuzzer.Semi:
-                                BaseHandler.LogLine("[Program] Creating Semi instance");
+                                BaseHandler.LogLine("[Program] Creating Semi Smart instance");
+                                server = new SemiSmartHandler(ip, seed: seed, iteration_number: iteration);
                                 break;
 
                             default:

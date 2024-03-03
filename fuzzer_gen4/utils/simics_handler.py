@@ -7,6 +7,7 @@ import os
 import inspect
 import subprocess
 from .log_wrapper import *
+from utils.utility import ProjectConfig
 
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 simics_logs_path = os.path.join(curr_dir, "..","..","..", "simics_logs")
@@ -14,45 +15,51 @@ simics_logs_path = os.path.join(curr_dir, "..","..","..", "simics_logs")
 
 class SimicsHandler:
     def __init__(self):
-        self.stop_printing = False
-        self.pid = 0
-        self.proc = None
-        self.pty = None
-        self.print_thread = None
-        self.simics_buf = ""
-        self.build_path = os.path.join(curr_dir, "..","..","build")
-        self.build_path_no_instru = os.path.join(curr_dir, "..","..","build_no_instru")
-        self.spi_image_path = os.path.join(curr_dir, "..","..","build", "SPI_image.bin")
-        self.spi_image_corrupted_path = os.path.join(curr_dir, "..","..","build", "SPI_image_corrupted.bin")
-        self.working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-        self.root_dir = str(os.path.basename(os.path.dirname(
-                                        os.path.dirname(
+        if not self.__initialized:
+            self.stop_printing = False
+            self.pid = 0
+            self.proc = None
+            self.pty = None
+            self.print_thread = None
+            self.simics_buf = ""
+            self.build_path = os.path.join(curr_dir, "..","..","build")
+            self.build_path_no_instru = os.path.join(curr_dir, "..","..","build_no_instru")
+            self.spi_image_path = os.path.join(curr_dir, "..","..","build", "SPI_image.bin")
+            self.spi_image_corrupted_path = os.path.join(curr_dir, "..","..","build", "SPI_image_corrupted.bin")
+            self.working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
+            self.root_dir = str(os.path.basename(os.path.dirname(
                                             os.path.dirname(
-                                                os.path.abspath(curr_dir))))))
+                                                os.path.dirname(
+                                                    os.path.abspath(curr_dir))))))
+            
+            self.project = None
+            self.__initialized = True
 
     def __new__(cls):
         if not hasattr(cls, 'instance'):
             cls.instance = super(SimicsHandler, cls).__new__(cls)
+            cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self,script = "run_ideal_standalone.simics", spi_image = None):
+    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None):
         add_info_message("[SimicsHandler] Going to open simics...")
         if spi_image is None:
             spi_image = self.spi_image_path
         else:
             spi_image = self.spi_image_corrupted_path
         
-        add_info_message("[SimicsHandler] Going to open simics...")
+        # verify the same simics contianer is not running 
         add_info_message("[SimicsHandler] Verifing old simics is not running...")
-        #verify the same simics contianer is not running 
         container_id = self.verify_docker_alive_return_container_id()
-        if (container_id != ""):
+        if container_id != "":
             add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
             proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
             (out, err) = proc.communicate()
             proc.stdout.close()
-            time.sleep(10)  
+            time.sleep(10)
         
+        script = ProjectConfig.project_to_simics_script[self.project]
+        add_info_message(f"[SimicsHandler] Simics script: {script}")
         working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
         cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "1235"]
         self.pty, self.tty = pty.openpty()
@@ -77,7 +84,7 @@ class SimicsHandler:
         for s in out.splitlines():
             line = s.decode("utf-8")
             add_info_message(f'[verify_docker_alive_return_container_id] docker ps output:\n{line}')
-            if f"{self.root_dir}" in line:
+            if f"{self.root_dir}" in line.split():
                 words = line.split(" ")
                 res = words[0]
                 break
@@ -129,6 +136,8 @@ class SimicsHandler:
             os.close(self.pty)
             os.close(self.tty)
 
+            time.sleep(3)
+            
             add_info_message('[SimicsHandler] Quit simics is done')
 
     def continue_simics(self):

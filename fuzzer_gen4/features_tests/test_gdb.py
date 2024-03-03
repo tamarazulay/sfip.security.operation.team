@@ -392,7 +392,8 @@ class TestGdb(AbstractTestClass):
                                     
                 val_in_bytes = bytes(val)
                                     
-                new_value =  self.data_generator.bit_flipping(val_in_bytes) 
+                new_value = self.data_generator.get_next_test_data(orig_data = val_in_bytes)
+                
                 if( type(arg.value_data_list[idx]["value"]) is list):
                     new_value_decoded = new_value
                 else:

@@ -3,6 +3,9 @@ import smtplib
 import socket
 import sys
 import os
+import zlib
+from enum import Enum
+from pathlib import Path
 from .log_wrapper import *
 from .data_generator import *
 #from pypsexec.client import Client
@@ -10,6 +13,31 @@ image_path = os.path.join(os.getcwd() ,"..","build_no_instru", "SPI_image.bin")
 from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, byref, POINTER, addressof, cast, c_void_p
 
 offset_and_length = {}
+
+
+class TestStatus(Enum):
+    """The returned status of the test"""
+    TEST_PASSED = 0
+    TEST_FAILED = 1
+    TEST_ERROR = 2
+    NO_MORE_TESTS = 3
+
+
+class ProjectConfig:
+    project_to_simics_script = {
+        'standalone':   'run_ideal_standalone.simics',
+        'mtl_s':        'run_mtl_s.simics',
+        'mtl_m':        'run_mtl_m.simics',
+        'lnl_m':        'run_lnl_m.simics',
+        'lnl_osse':     'run_lnl_m.simics'
+    }
+
+    ese_env_to_log_file = {
+        "standalone": "esesbx.ese.qemu.log",
+        "mtl"       : "mtl.ese.qemu.log",
+        "lnl_m"     : "lnl.ese.qemu.log",
+        "lnl_osse"  : "lnl.osse.qemu.log"
+    }
 
 
 class MyRandom:
@@ -68,7 +96,8 @@ def get_ese_image_from_spi_image(image_path):
 
 
 def split_features_into_bin_files():    
-    add_info_message("[split_features_into_bin_files] creating bin files from the ese_image")
+    add_info_message("[split_features_into_bin_files] Creating bin files from the ese_image")
+    
     class BpdtHeader(Structure):
         '''structure'''
         _pack_ = 1
@@ -180,6 +209,7 @@ def split_features_into_bin_files():
             ('metadata_size', c_uint32),
             ('metadata_hash', c_uint8*48)
         ]
+    
     with open('ese_image.bin', 'rb+') as ese_img:
         bpdt_header = BpdtHeader()
         bpdt_entries = []
@@ -227,7 +257,8 @@ def split_features_into_bin_files():
                 ese_img.readinto(manifest_ext_module)
                 f_img.write(manifest_ext_module)
         offset_and_length["MANIFEST_DM"] = {"length": sizeof(ManifestHdr) + sizeof(ManifestExt) + sizeof(ManifestExtModule)*manifest_ext.num_of_modules, "offset": manifest_offset  }
-        add_info_message(f'[Utility] features in ese file:\n {offset_and_length}')
+        add_info_message(f'[split_features_into_bin_files] Features in ese file: {offset_and_length}')
+        return offset_and_length
 
 
 def send_mail_in_exception(date):
@@ -245,16 +276,13 @@ def send_mail_in_exception(date):
 def find_file_in_dir(directory, file_name, extension = None):
     for root, dirs, filenames in os.walk(directory):
         for filename in filenames:
-            add_info_message(f"idan !@3{file_name} - {filename}\n")
             if file_name in filename:
                 if extension is None or filename.endswith(extension):
-                    add_info_message(f"[utility] found find: {filename}")
                     return os.path.join(root, filename)
-            
+
     return ""
 
 def crc32_for_bytes_list(byte_list):
-    crc32_results = 0
     # Calculate CRC32 checksum
     return zlib.crc32(byte_list)
 
@@ -271,20 +299,26 @@ class _manuf_cfg_header_t_no_data(Structure):
         try:
             struct_instance = _manuf_cfg_header_t_no_data()
             offset = 0
+
             struct_instance.version = c_uint8.from_buffer_copy(buffer_bytes, offset).value
             offset += sizeof(c_uint8)
+
             memmove(addressof(struct_instance.reserved), buffer_bytes[offset:], sizeof(struct_instance.reserved))
             offset += sizeof(struct_instance.reserved)
+
             struct_instance.header_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
             offset += sizeof(c_uint32)
+
             struct_instance.size = c_uint32.from_buffer_copy(buffer_bytes, offset).value
             offset += sizeof(c_uint32)
+
             struct_instance.data_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
             
-            #memmove(addressof(struct_instance.data), buffer_bytes[offset: offset + struct_instance.size], struct_instance.size)
+            # memmove(addressof(struct_instance.data), buffer_bytes[offset: offset + struct_instance.size], struct_instance.size)
             return struct_instance
+
         except Exception as e:
-            add_exception_message(f'excpetion when [_manuf_cfg_header_t_no_data][bytes_to_struct] = {e}')
+            add_exception_message(f'[_manuf_cfg_header_t_no_data][bytes_to_struct] {e}')
 
 class _manuf_cfg_header_t_with_data(Structure):
     _fields_ = []
@@ -300,12 +334,9 @@ class _manuf_cfg_header_t_with_data(Structure):
     
     def bytes_to_struct(self, buffer_bytes):
         try:
-            
             struct_with_data_instance = _manuf_cfg_header_t_with_data(self.size, self.data_offset)
-            add_info_message(f'self.data_offset = {self.data_offset} \n size = {struct_with_data_instance.size}')
             memmove(addressof(struct_with_data_instance.data), buffer_bytes[self.data_offset: self.data_offset + struct_with_data_instance.size], struct_with_data_instance.size)
             
             return struct_with_data_instance
         except Exception as e:
-            add_exception_message(f'excpetion when [_manuf_cfg_header_t_with_data][bytes_to_struct] = {e}')
-
+            add_exception_message(f'[_manuf_cfg_header_t_with_data][bytes_to_struct] {e}')

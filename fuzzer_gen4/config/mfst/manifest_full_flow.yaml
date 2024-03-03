@@ -1,0 +1,12 @@
+feature: manifest
+inject_method:
+  external: file
+flow: full_flow
+project: lnl_s
+host_data:
+  is_peach: false # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: false
+    is_semi_smart: false

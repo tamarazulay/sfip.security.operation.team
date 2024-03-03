@@ -1,15 +1,4 @@
-import sys
-import os
-import inspect
-import ctypes
-from pathlib import Path
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, curr_dir)
-from utils.data_generator import *
-from utils.simics_handler import *
-from utils.black_box_utils import *
 from ..test_abc import *
-print(curr_dir)
 sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
 from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
 
@@ -18,14 +7,11 @@ class HeciTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
         
-        self.monitor = Monitor()
         self.ese_log_path = self.monitor.ese_log
         self.heci_exerciser = None
 
     def pre_test(self):
         file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
-
-        root_dir = Path(__file__).cwd().parent.parent
 
         source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
         destination_path = root_dir / 'simics_logs'
@@ -107,7 +93,8 @@ class HeciTest(AbstractTestClass):
             full_msg.header.host_id = host_id
             full_msg.payload.val = msg.val
 
-        data  = self.data_generator.bit_flipping(bytes(full_msg.val))
+        data = self.data_generator.get_next_test_data(orig_data = bytes(full_msg.val))
+        
         print(data)
         full_msg.val = (ctypes.c_uint8 * ctypes.sizeof(full_msg))(*data)
         full_msg.header.flags = 0
@@ -142,4 +129,3 @@ class DummyMsg(ctypes.Union):
 
     _anonymous_ = ("s",)
     _fields_ = [("s", BITS), ("val", ctypes.c_uint8 * ctypes.sizeof(BITS))]
-

@@ -1,12 +1,3 @@
-import sys
-import os
-import inspect
-from pathlib import Path
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, curr_dir)
-from utils.data_generator import *
-from utils.simics_handler import *
-from utils.black_box_utils import *
 from ..test_abc import *
 
 class ManifestFwuFullFlowTest(AbstractTestClass):
@@ -18,6 +9,8 @@ class ManifestFwuFullFlowTest(AbstractTestClass):
                                non_expected_prints=self.non_excpeted_prints,
                                expected_print=self.expected_print)
         self.ese_log_path = self.monitor.ese_log
+        self.offset = 0
+        self.length = 0
 
     def pre_test(self):
         try:

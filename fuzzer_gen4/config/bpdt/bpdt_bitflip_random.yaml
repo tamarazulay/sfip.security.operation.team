@@ -1,0 +1,18 @@
+feature: bpdt
+inject_method:
+  external: bb
+flow: black_box
+
+host_data:
+  is_peach: false # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: false
+    is_semi_smart: false
+  
+  data_model: ESE_MANIFEST_DM
+  xml_path: data/bpdt/bpdt.xml
+  crack_path: 
+    - ese_image.bin
+  strategy: random
