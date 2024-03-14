@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+
+<DataModel name="OEM_NVAR_TABLE_HEADER_DM">
+    <Block name="oem_nvar_table_header">
+        <Number name="table_version" size="8" signed="false"/>
+        <Blob name="rsvd1" length="3"/>
+        <Number name="file_major" size="16" signed="false"  />
+        <Number name="file_minor" size="16" signed="false"  />
+        <Number name="file_hotfix" size="16" signed="false"  />
+        <Number name="file_build" size="16" signed="false"  />
+        <Number name="total_num_entries" size="8" signed="false">
+            <Relation of="oem_nvar_entry_header" type="count"/>
+        </Number>
+        <Blob name="rsvd2" length="3"/>
+    </Block>
+
+    <Block name="oem_nvar_entry_header" minOccurs="1">
+        <Number name="family_id" size="16" signed="false"  />
+        <Number name="die_id" size="8" signed="false"/>
+        <Number name="sku_id" size="8" signed="false"/>
+        <Number name="stepping_id" size="8" signed="false"/>
+        <Number name="rsvd1" size="8" signed="false"/>
+        <Number name="rsvd2" size="16" signed="false"  />
+        <Number name="identifier" size="16" signed="false"  />
+        <Number name="entry_size" size="16" signed="false"/>
+        <Number name="entry_offset" size="16" signed="false"/>
+    </Block>
+</DataModel>
+
+<StateModel name="TheState" initialState="Initial">
+    <State name="Initial">
+        <Action type="output">
+            <DataModel ref="OEM_NVAR_TABLE_HEADER_DM"/> 
+        </Action> 
+    </State> 
+</StateModel>
+
+<Test name="Default">
+    <!--<Agent ref="LocalAgent"/>-->
+    <StateModel ref="TheState"/>
+    <Publisher class="ConsoleHex"/> 
+    <Strategy class="RandomDeterministic"/> 
+    <Publisher class="stdout.Stdout"/>
+</Test>
+</Peach>
