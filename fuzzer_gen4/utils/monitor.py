@@ -1,11 +1,12 @@
 import os
 import re
 import inspect
+import subprocess
+import time
 from .log_wrapper import *
 from utils.utility import ProjectConfig
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs")
-
 
 class Monitor:
     def __init__(self, ese_env="standalone", expected_print=["Unrecoverable Error path was taken"], non_expected_prints=["FW exception"]):
@@ -13,6 +14,7 @@ class Monitor:
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
         self.current_line = 0
+        self.last_line_number = 1
 
     def is_crashed(self):
         add_info_message('[Monitor:isCrashed] Checking for crash...')
@@ -40,4 +42,47 @@ class Monitor:
                     if re.search(s, string=line, flags=re.IGNORECASE):
                         return True
                 self.current_line +=1
+        return False
+
+    def read_log(self, requested_string):
+        '''
+        read the last number of lines that haven't been read
+        return a list of lines were found with the requested string 
+        give it 3 tries
+        '''
+        # Use the 'tail' command to read from the last read line to the end of the log file
+        found_lines = []
+        tail_process = subprocess.Popen(['tail', '-n', '+' + str(self.last_line_number), self.ese_log], stdout=subprocess.PIPE)
+        tail_output = tail_process.communicate()[0].decode().splitlines()
+
+        # Update the last line number
+        new_last_number =  self.last_line_number + len(tail_output)
+        if new_last_number > self.last_line_number:
+            self.last_line_number = new_last_number
+            add_info_message(f"the last line number = {self.last_line_number}")
+        
+        # Process the new lines
+        for line in tail_output:
+            if requested_string in line:
+                found_lines.append((line))
+        tail_process.stdout.close()
+        tail_process.kill()
+        return found_lines
+    
+    
+    def wait_for_log(self, requested_string, expected_num_of_strings = 1, timeout = 30):
+        start_time = time.time()
+
+        while True:
+            elapsed_time = time.time() - start_time
+            if elapsed_time >= timeout:
+                print("Timeout reached. Exiting.")
+                break
+
+            found_lines = self.read_log(requested_string)
+            if len(found_lines) >= expected_num_of_strings:
+                print(f"len(found_lines) = {len(found_lines)}")
+                return True
+            else:
+                time.sleep(1)  # Wait for 1 second before retrying
         return False
