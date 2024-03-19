@@ -99,6 +99,6 @@ class BlackBoxUtils:
 
         time.sleep(1)
 
-        def trigger_secure_debug_get_token_data(self):
-            cmd = f'@conf.esesbx.ese_bb.gsk_ipc.iface.ipc_bboxi.secure_debug_remote_get_token_data()'
-            self.simics_handler.write_message_to_simics(cmd, delay=3)
+    def trigger_secure_debug_get_token_data(self):
+        cmd = f'@conf.esesbx.ese_bb.gsk_ipc.iface.ipc_bboxi.secure_debug_remote_get_token_data()'
+        self.simics_handler.write_message_to_simics(cmd, delay=3)
