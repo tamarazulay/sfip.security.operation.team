@@ -83,7 +83,7 @@ def import_all_test():
     import features_tests.ip_com.ip_com_bbox_test
     import features_tests.storage.storage_full_flow_test
     import features_tests.heci_tests.heci_test
-    import features_tests.manifest_tests.oem_km_test
+    import core.fuzzer_gen4.features_tests.data_files.oem_km_test
     import features_tests.manifest_tests.cpd_fwu_test
     import features_tests.manifest_tests.bpdt_fwu_test
     import features_tests.osse_tests.osse_bpdt_full_flow_test
@@ -94,7 +94,7 @@ def import_all_test():
     import features_tests.osse_tests.oskm_mfst_full_flow_test
     import features_tests.osse_tests.oskm_cpd_full_flow_test
     import features_tests.osse_tests.layout_pointer_full_flow_test
-    import features_tests.debug_token.debug_unlock_test
+    import core.fuzzer_gen4.features_tests.data_files.debug_unlock_test
 
 
 def load_self_in_gdb():
