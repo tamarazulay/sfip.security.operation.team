@@ -58,6 +58,8 @@ def main(config_path, slave):
     "feature.oskm_cpd_flow.full_flow": features_tests.osse_tests.oskm_cpd_full_flow_test.OskmCpdFullFlowTest,
     "feature.oskm_mfst_flow.full_flow": features_tests.osse_tests.oskm_mfst_full_flow_test.OskmMfstFullFlowTest,
     "feature.layout_pointer_flow.full_flow": features_tests.osse_tests.layout_pointer_full_flow_test.LayoutPointerFlowTest,
+    "feature.oem_debug_unlock_flow.standalone": features_tests.debug_token.debug_unlock_test.DebugUnlockTest,
+
     }
 
     import utils.config_parser as pars
@@ -92,6 +94,7 @@ def import_all_test():
     import features_tests.osse_tests.oskm_mfst_full_flow_test
     import features_tests.osse_tests.oskm_cpd_full_flow_test
     import features_tests.osse_tests.layout_pointer_full_flow_test
+    import features_tests.debug_token.debug_unlock_test
 
 
 def load_self_in_gdb():
