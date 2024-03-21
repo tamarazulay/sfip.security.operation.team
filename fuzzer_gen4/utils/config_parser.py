@@ -46,6 +46,7 @@ class feature(Enum):
     cpd = 16
     oem_manifest = 17
     oem_debug_unlock = 18
+    uep = 19
 
 class fuzzer_type(Enum): 
     peach_afl = 0
