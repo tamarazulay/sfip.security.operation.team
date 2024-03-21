@@ -49,7 +49,7 @@ def main(config_path, slave):
     "feature.ip_com_flow.black_box":  features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
     "feature.heci_flow.black_box":  features_tests.heci_tests.heci_test.HeciTest,
     "feature.storage_flow.full_flow":  features_tests.storage.storage_full_flow_test.StorageFullFlowTest,
-    "feature.oem_manifest_flow.full_flow": features_tests.manifest_tests.oem_km_test.OemKmTest,
+    "feature.oem_manifest_flow.full_flow": features_tests.data_files.oem_km_test.OemKmTest,
     "feature.osse_bpdt_flow.full_flow": features_tests.osse_tests.osse_bpdt_full_flow_test.OsseBpdtFullFlowTest,
     "feature.osrt_cpd_flow.full_flow": features_tests.osse_tests.osrt_cpd_full_flow_test.OsrtCpdFullFlowTest,
     "feature.ossr_cpd_flow.full_flow": features_tests.osse_tests.ossr_cpd_full_flow_test.OssrCpdFullFlowTest,
@@ -58,7 +58,8 @@ def main(config_path, slave):
     "feature.oskm_cpd_flow.full_flow": features_tests.osse_tests.oskm_cpd_full_flow_test.OskmCpdFullFlowTest,
     "feature.oskm_mfst_flow.full_flow": features_tests.osse_tests.oskm_mfst_full_flow_test.OskmMfstFullFlowTest,
     "feature.layout_pointer_flow.full_flow": features_tests.osse_tests.layout_pointer_full_flow_test.LayoutPointerFlowTest,
-    "feature.oem_debug_unlock_flow.standalone": features_tests.debug_token.debug_unlock_test.DebugUnlockTest,
+    "feature.oem_debug_unlock_flow.full_flow": features_tests.data_files.debug_unlock_test.DebugUnlockTest,
+    "feature.uep_flow.full_flow": features_tests.data_files.uep_test.UepTest,
 
     }
 
@@ -83,7 +84,7 @@ def import_all_test():
     import features_tests.ip_com.ip_com_bbox_test
     import features_tests.storage.storage_full_flow_test
     import features_tests.heci_tests.heci_test
-    import core.fuzzer_gen4.features_tests.data_files.oem_km_test
+    import features_tests.data_files.oem_km_test
     import features_tests.manifest_tests.cpd_fwu_test
     import features_tests.manifest_tests.bpdt_fwu_test
     import features_tests.osse_tests.osse_bpdt_full_flow_test
@@ -94,7 +95,8 @@ def import_all_test():
     import features_tests.osse_tests.oskm_mfst_full_flow_test
     import features_tests.osse_tests.oskm_cpd_full_flow_test
     import features_tests.osse_tests.layout_pointer_full_flow_test
-    import core.fuzzer_gen4.features_tests.data_files.debug_unlock_test
+    import features_tests.data_files.debug_unlock_test
+    import features_tests.data_files.uep_test
 
 
 def load_self_in_gdb():

@@ -6,7 +6,10 @@ class CorruptDataFiles(AbstractTestClass):
         super().__init__(data)
         self.valid_file_name = ""
         self.corrupted_file_name = ""
-        
+    
+    def pre_test(self):
+         super().pre_test()
+
     def post_test(self):
         shutil.copy(self.valid_file_name, self.corrupted_file_name)
         super().post_test()
@@ -46,7 +49,7 @@ class CorruptDataFiles(AbstractTestClass):
             with open(self.valid_file_name, "rb+") as f:
                 data = f.read()
                 new_data = self.data_generator.get_next_test_data(orig_data = data)
-            
+            print(self.corrupted_file_name)
             os.remove(self.corrupted_file_name)
             time.sleep(1)
             

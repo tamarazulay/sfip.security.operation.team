@@ -14,7 +14,11 @@ class UepTest(CorruptDataFiles):
 
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.valid_file_name = "../../products/simics/data_files/file_0.bin"
-        self.corrupted_valid_file_name = "../../products/simics/data_files/file_0.bin"
+        fuzzer_dir =  os.path.join(curr_dir, "..", "..", "fuzzer_gen4")
+        self.valid_file_name = os.path.join(fuzzer_dir, "..", "..", "products", "simics", "data_files", "file_0_original.bin")
+        self.corrupted_file_name = os.path.join(fuzzer_dir, "..", "..", "products", "simics", "data_files", "file_0.bin")
 
+    
+    def execute_commands(self):
+        pass
 
