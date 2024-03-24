@@ -140,9 +140,9 @@ class SimicsHandler:
             
             add_info_message('[SimicsHandler] Quit simics is done')
 
-    def continue_simics(self):
+    def continue_simics(self, delay=1):
         add_info_message('[SimicsHandler] Going to continue simics')
-        self.write_message_to_simics('c')
+        self.write_message_to_simics('c', delay=delay)
         add_info_message('[SimicsHandler] Continue simics is done')
 
     def print_thread_f(self, tty): 

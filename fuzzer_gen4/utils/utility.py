@@ -340,3 +340,13 @@ class _manuf_cfg_header_t_with_data(Structure):
             return struct_with_data_instance
         except Exception as e:
             add_exception_message(f'[_manuf_cfg_header_t_with_data][bytes_to_struct] {e}')
+
+def extract_data_from_bin_file(bin_file, data):
+    offset1 = data.get("offset1", None)
+    data_size = data.get("data_size")
+
+    with open(bin_file, 'rb+') as f_img:
+        f_img.seek(offset1)
+        metadata = f_img.read(data_size)
+    
+    return metadata

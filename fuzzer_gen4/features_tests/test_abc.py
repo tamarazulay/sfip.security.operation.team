@@ -25,7 +25,7 @@ from utils.feedback_interface import *
 from utils.monitor import *
 from utils.utility import *
 from utils.simics_handler import SimicsHandler
-from utils.config_parser import fuzzer_type, flow
+from utils.config_parser import fuzzer_type, flow, feature
 
 class AbstractTestClass(ABC):
     def __init__(self, data):

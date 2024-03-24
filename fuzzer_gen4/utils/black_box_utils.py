@@ -77,15 +77,11 @@ class BlackBoxUtils:
         self.simics_handler.write_message_to_simics(cmd, delay=delay, encoded=True)
 
     def corrupt_data_fullflow(self, bin_file, data):
-        # Bit Flipping
+        metadata = extract_data_from_bin_file(bin_file=bin_file, data=data)
+        
         offset1 = data.get("offset1", None)
         offset2 = data.get("offset2", None)
-        data_size = data.get("data_size")
-
-        with open(bin_file, 'rb+') as f_img:
-            f_img.seek(offset1)
-            metadata = f_img.read(data_size)
-
+        
         new_corrupted_data = self.data_generator.get_next_test_data(metadata)
 
         with open(bin_file, "rb+") as f:

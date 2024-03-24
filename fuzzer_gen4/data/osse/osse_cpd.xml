@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="CPD_DM"  >
+		<Block name = "cpd" >
+			<Number name="header_marker" size="32" signed="false" endian="big" />
+			<Number name="num_of_entries" size="32"  signed="false"  endian="little" >
+				<Relation of="entries" type="count"/>
+			</Number>
+			<Number name="header_version" size="8" signed="false"   />
+			<Number name="entry_version" size="8"  signed="false"  />
+			<Number name="header_length" size="8"  signed="false"  >
+				<Relation of="cpd" type="size"/>
+			</Number>
+
+			<Flags name ="flags" size="8"  >
+				<Flag name ="rsvd" position="0" size="7" />
+				<Flag name="cpd_ext_info_present" position="7" size="1" />
+			</Flags>
+
+			<Number name="sub_partition_name" size="32"  signed="false"   />
+			<Number name="Crc32" size="32" signed="false"  mutable="false" />
+			<!--IMPORTANT! crc check should be commented in fw code-->
+		</Block>
+
+		<Block name="entries" minOccurs="1"  >
+			<String name="name" length="12" nullTerminated="false" />
+			<Flags name="flags" size="32"  >
+				<Flag name ="offset" position="0" size="25"  />
+				<Flag name="huffman_compressed" position="25" size="1"  />
+				<Flag name="reserved_offset" position="26" size="6"  />
+			</Flags>
+			<Number name="length" size="32" signed="false"   />
+			<Blob name="reserved" length="4" valueType="hex"   />
+		</Block>
+
+	</DataModel>
+
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="CPD_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
