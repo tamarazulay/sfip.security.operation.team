@@ -2,11 +2,17 @@ feature: heci
 inject_method:
   external: bb
 flow: black_box
+
 host_data:
   is_peach: true # if is_peach = false we will run local bit flipping
   peach_configuration:
-    is_smart: false
-    is_feedback: true
+    is_smart: true
+    is_feedback: false
     is_simics_feedback: false
     is_semi_smart: false
-  strategy: random
+
+  data_model: SPDM_NEGOTIATE_ALGORITHMS_DM
+  xml_path: data/heci/spdm_negotiate_algorithms.xml
+  crack_path: 
+    - data/heci/SPDM_NEGOTIATE_ALGORITHMS.bin
+  strategy: shuffle

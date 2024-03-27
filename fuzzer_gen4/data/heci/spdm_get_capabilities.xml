@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="SPDM_HDR_DM">
+		<Block name="spdm_msg_header">
+			<Number name="spdm_version" size="8"/>
+			<Number name="request_response_code" size="8"/>
+			<Number name="param1" size="8"/>
+			<Number name="param2" size="8"/>
+		</Block>
+	</DataModel>
+
+	<DataModel name="SPDM_CAPABILITIES_DM">
+		<Block name="spdm_msg_capabilities">
+			<Block name="spdm_header" ref="SPDM_HDR_DM"/>
+			<Number name="reserved0" size="8"/>
+			<Number name="ct_exponent" size="8"/>
+			<Blob name="reserved1" length="2"/>
+			<Flags name="flags" size="32">
+				<Flag name="reserved2" position="0" size="1"/>
+				<Flag name="CERT_CAP" position="1" size="1"/>
+				<Flag name="CHAL_CAP" position="2" size="1"/>
+				<Flag name="MEAS_CAP" position="3" size="2"/>
+				<Flag name="reserved3" position="5" size="1"/>
+				<Flag name="ENCRYPT_CAP" position="6" size="1"/>
+				<Flag name="MAC_CAP" position="7" size="1"/>
+				<Flag name="MUT_AUTH_CAP" position="8" size="1"/>
+				<Flag name="KEY_EX_CAP" position="9" size="1"/>
+				<Flag name="PSK_CAP" position="10" size="2"/>
+				<Flag name="ENCAP_CAP" position="12" size="1"/>
+				<Flag name="HBEAT_CAP" position="13" size="1"/>
+				<Flag name="KEY_UPD_CAP" position="14" size="1"/>
+				<Flag name="HANDSHAKE_IN_THE_CLEAR_CAP" position="15" size="1"/>
+				<Flag name="PUB_KEY_ID_CAP" position="16" size="1"/>
+				<Flag name="CHUNK_CAP" position="17" size="1"/>
+				<Flag name="reserved4" position="18" size="14"/>
+			</Flags>
+			<Number name="data_transfer_size" size="32"/>
+			<Number name="max_spdm_msg_size" size="32"/>
+		</Block>
+	</DataModel>
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="SPDM_CAPABILITIES_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>

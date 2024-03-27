@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="SPDM_HDR_DM">
+		<Block name="spdm_msg_header">
+			<Number name="spdm_version" size="8"/>
+			<Number name="request_response_code" size="8"/>
+			<Number name="param1" size="8"/>
+			<Number name="param2" size="8"/>
+		</Block>
+	</DataModel>
+
+	<DataModel name="SPDM_NEGOTIATE_ALGORITHMS_DM">
+		<Block name="spdm_msg_negotiate_algorithms">
+			<Block name="spdm_header" ref="SPDM_HDR_DM"/>
+			<Number name="length" size="16"/>
+			<Flags name="measurement_specification" size="8">
+				<Flag name="DMTF" position="0" size="1"/>
+				<Flag name="reserved" position="1" size="7"/>
+			</Flags>
+			<Flags name="other_param_support" size="8">
+				<Flag name="opaque_data_fmt0" position="0" size="1"/>
+				<Flag name="reserved0" position="1" size="7"/>
+			</Flags>
+			<Flags name="base_asym_algo" size="32">
+				<Flag name="reserved0" position="0" size="7"/>
+				<Flag name="ECDSA_ECC_NIST_P384" position="7" size="1"/>
+				<Flag name="reserved1" position="8" size="24"/>
+			</Flags>
+			<Flags name="base_hash_algo" size="32">
+				<Flag name="reserved0" position="0" size="1"/>
+				<Flag name="SHA_384" position="1" size="1"/>
+				<Flag name="reserved1" position="2" size="30"/>
+			</Flags>
+			<Blob name="reserved4" length="12"/> <!-- Assuming 3 uint32_t reserved fields -->
+			<Number name="ext_asym_count" size="8"/>
+			<Number name="ext_hash_count" size="8"/>
+			<Number name="reserved5" size="16"/>
+			<!-- Assuming SPDM_MSG_NEG_ALGORITHM_ALG_COUNT is 2 -->
+			<Block name="req_alg_struct" minOccurs="4">
+				<Number name="alg_type" size="8"/>
+				<Flags name="alg_counts" size="8">
+					<Flag name="ext_alg_count" position="0" size="4"/>
+					<Flag name="alg_count" position="4" size="4"/>
+				</Flags>
+				<Number name="alg_supported" size="16"/>
+			</Block>
+		</Block>
+	</DataModel>
+
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="SPDM_NEGOTIATE_ALGORITHMS_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
