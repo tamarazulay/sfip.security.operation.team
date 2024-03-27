@@ -3,10 +3,17 @@ inject_method:
   external: file
 flow: full_flow
 project: lnl_osse
+
 host_data:
-  is_peach: false # if is_peach = false we will run local bit flipping
+  is_peach: true # if is_peach = false we will run local bit flipping
   peach_configuration:
-    is_smart: false
+    is_smart: true
     is_feedback: false
     is_simics_feedback: false
     is_semi_smart: false
+
+  data_model: LAYOUT_POINTER_DM
+  xml_path: data/osse/layout_pointer.xml
+  crack_path: 
+    - extracted_osse.bin
+  strategy: shuffle
