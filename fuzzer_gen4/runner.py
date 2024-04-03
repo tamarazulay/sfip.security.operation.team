@@ -39,27 +39,31 @@ def parse_args():
 
 def main(config_path, slave):
     config_to_test_case = {
-    "feature.manifest_flow.full_flow":          features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest,
-    "feature.manifest_flow.black_box":          features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
-    "feature.bpdt_flow.black_box":              features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest,
-    "feature.cpd_flow.black_box":               features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest,
-    "feature.img_layout_tests_flow.ult":        features_tests.img_layout.img_layout_gdb_test.ImageLayoutGdbTest,
-    "feature.img_layout_tests_flow.full_flow":  features_tests.img_layout.img_layout_gdb_full_flow_test.ImageLayoutFullFlowTest,
-    "feature.fpf_flow.black_box":               features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest,
-    "feature.ip_com_flow.black_box":            features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
-    "feature.heci_flow.black_box":              features_tests.heci_tests.heci_test.HeciTest,
-    "feature.storage_flow.full_flow":           features_tests.storage.storage_full_flow_test.StorageFullFlowTest,
-    "feature.oem_manifest_flow.full_flow":      features_tests.data_files.oem_km_test.OemKmTest,
-    "feature.osse_bpdt_flow.full_flow":         features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.osrt_cpd_flow.full_flow":          features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.ossr_cpd_flow.full_flow":          features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.ossr_mfst_flow.full_flow":         features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.osrt_mfst_flow.full_flow":         features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oskm_cpd_flow.full_flow":          features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oskm_mfst_flow.full_flow":         features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.layout_pointer_flow.full_flow":    features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oem_debug_unlock_flow.full_flow":  features_tests.data_files.debug_unlock_test.DebugUnlockTest,
-    "feature.uep_flow.full_flow":               features_tests.data_files.uep_test.UepTest,
+    "feature.manifest_flow.full_flow":              features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest,
+    "feature.manifest_flow.black_box":              features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
+    "feature.bpdt_flow.black_box":                  features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest,
+    "feature.cpd_flow.black_box":                   features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest,
+    "feature.img_layout_tests_flow.ult":            features_tests.img_layout.img_layout_gdb_test.ImageLayoutGdbTest,
+    "feature.img_layout_tests_flow.full_flow":      features_tests.img_layout.img_layout_gdb_full_flow_test.ImageLayoutFullFlowTest,
+    "feature.fpf_flow.black_box":                   features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest,
+    "feature.ip_com_flow.black_box":                features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
+    "feature.heci_flow.black_box":                  features_tests.heci_tests.heci_test.HeciTest,
+    "feature.spdm_get_capabilities_flow.full_flow": features_tests.heci_tests.spdm_get_capabilities_test.SpdmGetCapabilitiesTest,
+    "feature.spdm_negotiate_algo_flow.full_flow":   features_tests.heci_tests.spdm_negotiate_algo_test.SpdmNegotiateAlgoTest,
+    "feature.spdm_get_measurements_flow.full_flow": features_tests.heci_tests.spdm_get_measurements_test.SpdmGetMeasurementsTest,
+    "feature.spdm_get_measurements_signed_flow.full_flow":  features_tests.heci_tests.spdm_get_measurements_signed_test.SpdmGetMeasurementsSignedTest,
+    "feature.storage_flow.full_flow":               features_tests.storage.storage_full_flow_test.StorageFullFlowTest,
+    "feature.oem_manifest_flow.full_flow":          features_tests.data_files.oem_km_test.OemKmTest,
+    "feature.osse_bpdt_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.osrt_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.ossr_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.ossr_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.osrt_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.oskm_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.oskm_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.layout_pointer_flow.full_flow":        features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
+    "feature.oem_debug_unlock_flow.full_flow":      features_tests.data_files.debug_unlock_test.DebugUnlockTest,
+    "feature.uep_flow.full_flow":                   features_tests.data_files.uep_test.UepTest,
 
     }
 
@@ -84,6 +88,10 @@ def import_all_test():
     import features_tests.ip_com.ip_com_bbox_test
     import features_tests.storage.storage_full_flow_test
     import features_tests.heci_tests.heci_test
+    import features_tests.heci_tests.spdm_get_capabilities_test
+    import features_tests.heci_tests.spdm_get_measurements_test
+    import features_tests.heci_tests.spdm_negotiate_algo_test
+    import features_tests.heci_tests.spdm_get_measurements_signed_test
     import features_tests.data_files.oem_km_test
     import features_tests.manifest_tests.cpd_fwu_test
     import features_tests.manifest_tests.bpdt_fwu_test
