@@ -47,6 +47,11 @@ class feature(Enum):
     oem_manifest = 17
     oem_debug_unlock = 18
     uep = 19
+    spdm_get_capabilities = 20
+    spdm_negotiate_algo = 21
+    spdm_get_measurements = 22
+    spdm_get_measurements_signed = 23
+
 
 class fuzzer_type(Enum): 
     peach_afl = 0
