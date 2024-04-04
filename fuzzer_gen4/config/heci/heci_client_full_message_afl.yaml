@@ -11,7 +11,7 @@ host_data:
     is_simics_feedback: true
     is_semi_smart: false
   strategy: random
-  data_model: HECI_CLIENT_FULL_MSG
+  data_model: HECI
   xml_path: data/heci/heci_client_full_msg.xml
   crack_path:
     - data/heci/heci_client_full_msg_request.bin
