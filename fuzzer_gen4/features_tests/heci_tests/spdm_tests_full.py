@@ -34,6 +34,31 @@ class SpdmFullFlowTests(AbstractTestClass):
         self.ese_log_path = self.monitor.ese_log
         self.SpdmFlow = None
         self.run_spdm_emu = False
+        
+        SPDM_REQUEST_CODE_GET_VERSION= [0x10,0x84, 0x0, 0x0]
+        SPDM_REQUEST_CODE_GET_CAPABILITIES = [0x12, 0xE1, 0x00, 0x00, 0x00, 0x11, 0x00, 0x00, 0xC6, 0xF3, 0x02, 0x00, 0x00, 0x10, 0x00, 0x0, 0x0, 0x10, 0x0, 0x0]
+        SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS = [0x12, 0xe3, 0x1,0x0, 0x24, 0x0, 0x1, 0x0, 0x80, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x4, 0x20, 0x80, 0x0]
+        SPDM_REQUEST_CODE_GET_MEASUREMENTS = [0x12, 0xE0, 0x0,0xFF]
+        SPDM_REQUEST_CODE_GET_MEASUREMENTS_SIGNED = [0x12,0xe0,0x01,0xff,0x62,0xa6,0x18,0xe5,0xe6,0x23,0xfb,0x06,0x4c,0xb0,0x07,0xea,0xf1,0x6d,0x69,0xb4,0x4c,0xa3,0x0b,0xf7,0x28,0x56,0xad,0x86,0x09,0x62,0x5e,0x97,0xa0,0x80,0x42,0x8d,0x00]
+        SPDM_REQUEST_CODE_GET_DIGEST = [0x12, 0x81, 0x0, 0x0]
+        SPDM_REQUEST_CODE_GET_CERTIFICATE = [0x12,0x82,0x0,0x0,0x0,0x0,0x0,0x4]
+
+        self.spdm_messages_to_fuzz_signed = {
+        Spdm_messages.get_version                    : SPDM_REQUEST_CODE_GET_VERSION, 
+        Spdm_messages.get_capabilities               : SPDM_REQUEST_CODE_GET_CAPABILITIES,
+        Spdm_messages.negotiate_algotithms           : SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS,
+        Spdm_messages.get_digest                     : SPDM_REQUEST_CODE_GET_DIGEST,
+        Spdm_messages.get_certificate                : SPDM_REQUEST_CODE_GET_CERTIFICATE,
+        Spdm_messages.get_measurements_signed        : SPDM_REQUEST_CODE_GET_MEASUREMENTS_SIGNED
+        }
+        self.spdm_messages_to_fuzz_unsigned = {
+        Spdm_messages.get_version                    : SPDM_REQUEST_CODE_GET_VERSION, 
+        Spdm_messages.get_capabilities               : SPDM_REQUEST_CODE_GET_CAPABILITIES,
+        Spdm_messages.negotiate_algotithms           : SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS,
+        Spdm_messages.get_measurements               : SPDM_REQUEST_CODE_GET_MEASUREMENTS,
+        }
+        self.messages_to_fuzz = [Spdm_messages.get_version]
+        self.flow_to_fuzz = self.spdm_messages_to_fuzz_unsigned
 
     def pre_test(self):
         
@@ -66,21 +91,20 @@ class SpdmFullFlowTests(AbstractTestClass):
         if(self.run_spdm_emu):
             self.SpdmFlow.spdm_setup(SPDM_EMU_PATH)
 
-        self.message_to_fuzz = Spdm_messages.get_version
-     
-
-    
     def execute_test(self):
-        add_info_message('[heci_Test] Starting execute SPDM test...')
+        add_info_message('[spdm_Test] Starting execute SPDM test...')
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
             
             data = self.simics_handler.verify_docker_alive_return_container_id() 
-            add_info_message(f'[heci_Test] data from verify_docker_alive_return_container_id: {data}')
+            add_info_message(f'[spdm_Test] data from verify_docker_alive_return_container_id: {data}')
             if data == "":
                 return TestStatus.TEST_ERROR
             
-            self.SpdmFlow.spdm_run(message_to_fuzz= self.message_to_fuzz, useSpdmEmu= self.run_spdm_emu)
+            message = random.choice(self.messages_to_fuzz) 
+            add_info_message(f'[spdm_Test] going to fuzz the spdm message = {Spdm_messages(message).name}')
+
+            self.SpdmFlow.spdm_run(flow_to_fuzz =self.flow_to_fuzz,message_to_fuzz= message, useSpdmEmu= self.run_spdm_emu)
 
             if self.monitor.is_crashed():
                 self.crash_flow()
@@ -131,24 +155,8 @@ class SpdmFlow:
         self.heci_exe = None
         self.spdm_emu_process = None
         self.data_gen = data_gen
-        SPDM_REQUEST_CODE_GET_VERSION= [0x10,0x84, 0x0, 0x0]
-        SPDM_REQUEST_CODE_GET_CAPABILITIES = [0x12, 0xE1, 0x00, 0x00, 0x00, 0x11, 0x00, 0x00, 0xC6, 0xF3, 0x02, 0x00, 0x00, 0x10, 0x00, 0x0, 0x0, 0x10, 0x0, 0x0]
-        SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS = [0x12, 0xe3, 0x1,0x0, 0x24, 0x0, 0x1, 0x0, 0x80, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x4, 0x20, 0x80, 0x0]
-        SPDM_REQUEST_CODE_GET_MEASUREMENTS = [0x12, 0xE0, 0x0,0xFF]
-        SPDM_REQUEST_CODE_GET_MEASUREMENTS_SIGNED = [0x12,0xe0,0x01,0xff,0x62,0xa6,0x18,0xe5,0xe6,0x23,0xfb,0x06,0x4c,0xb0,0x07,0xea,0xf1,0x6d,0x69,0xb4,0x4c,0xa3,0x0b,0xf7,0x28,0x56,0xad,0x86,0x09,0x62,0x5e,0x97,0xa0,0x80,0x42,0x8d,0x00]
-        SPDM_REQUEST_CODE_GET_DIGEST = [0x12, 0x81, 0x0, 0x0]
-        SPDM_REQUEST_CODE_GET_CERTIFICATE = [0x12,0x82,0x0,0x0,0x0,0x0,0x0,0x4]
 
-        self.spdm_messages_to_fuzz = {
-        Spdm_messages.get_version                    : SPDM_REQUEST_CODE_GET_VERSION, 
-        Spdm_messages.get_capabilities               : SPDM_REQUEST_CODE_GET_CAPABILITIES,
-        Spdm_messages.negotiate_algotithms           : SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS,
-        Spdm_messages.get_digest                     : SPDM_REQUEST_CODE_GET_DIGEST,
-        Spdm_messages.get_certificate                : SPDM_REQUEST_CODE_GET_CERTIFICATE,
-        Spdm_messages.get_measurements_signed        : SPDM_REQUEST_CODE_GET_MEASUREMENTS_SIGNED
-        }
-
-    def spdm_run(self, message_to_fuzz, useSpdmEmu = False, heci_host_id = SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):
+    def spdm_run(self, flow_to_fuzz, message_to_fuzz, useSpdmEmu = False, heci_host_id = SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):
 
         if(useSpdmEmu):
             spdm_req = self.tcp_server.receive_msg(SPDM_MSRMNT_HECI_MTU)
@@ -165,7 +173,7 @@ class SpdmFlow:
             self.tcp_server.send_msg(bytes(response.payload.val[:response.header.length]))
             add_info_message("4")
         else:
-            for req_name, spdm_req_data in self.spdm_messages_to_fuzz.items():
+            for req_name, spdm_req_data in flow_to_fuzz.items():
                 add_info_message(f"[SPDM TESTS] Going to send heci message => {req_name.name}")
                 full_msg = self.convert_req_to_heci_msg(bytes(spdm_req_data))
                 

@@ -9,7 +9,8 @@ class SpdmGetMeasurementsSignedTest(SpdmFullFlowTests):
 
     def pre_test(self):
         super().pre_test()
-        self.message_to_fuzz = Spdm_messages.get_measurements_signed
-    
+        self.messages_to_fuzz = [Spdm_messages.get_digest,Spdm_messages.get_certificate,Spdm_messages.get_measurements_signed]
+        self.flow_to_fuzz = self.spdm_messages_to_fuzz_signed
+
     
     

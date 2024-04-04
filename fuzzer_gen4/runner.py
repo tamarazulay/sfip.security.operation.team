@@ -48,9 +48,8 @@ def main(config_path, slave):
     "feature.fpf_flow.black_box":                   features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest,
     "feature.ip_com_flow.black_box":                features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
     "feature.heci_flow.black_box":                  features_tests.heci_tests.heci_test.HeciTest,
-    "feature.spdm_get_capabilities_flow.full_flow": features_tests.heci_tests.spdm_get_capabilities_test.SpdmGetCapabilitiesTest,
-    "feature.spdm_negotiate_algo_flow.full_flow":   features_tests.heci_tests.spdm_negotiate_algo_test.SpdmNegotiateAlgoTest,
-    "feature.spdm_get_measurements_flow.full_flow": features_tests.heci_tests.spdm_get_measurements_test.SpdmGetMeasurementsTest,
+    "feature.heci_client_full_message_flow.full_flow":   features_tests.heci_tests.heci_full_flow_test.HeciFullFlowTest,
+    "feature.spdm_get_measurements_unsigned_flow.full_flow": features_tests.heci_tests.spdm_get_measurements_unsigned_test.SpdmGetMeasurementsUnsignedTest,
     "feature.spdm_get_measurements_signed_flow.full_flow":  features_tests.heci_tests.spdm_get_measurements_signed_test.SpdmGetMeasurementsSignedTest,
     "feature.storage_flow.full_flow":               features_tests.storage.storage_full_flow_test.StorageFullFlowTest,
     "feature.oem_manifest_flow.full_flow":          features_tests.data_files.oem_km_test.OemKmTest,
@@ -88,9 +87,8 @@ def import_all_test():
     import features_tests.ip_com.ip_com_bbox_test
     import features_tests.storage.storage_full_flow_test
     import features_tests.heci_tests.heci_test
-    import features_tests.heci_tests.spdm_get_capabilities_test
-    import features_tests.heci_tests.spdm_get_measurements_test
-    import features_tests.heci_tests.spdm_negotiate_algo_test
+    import features_tests.heci_tests.heci_full_flow_test
+    import features_tests.heci_tests.spdm_get_measurements_unsigned_test
     import features_tests.heci_tests.spdm_get_measurements_signed_test
     import features_tests.data_files.oem_km_test
     import features_tests.manifest_tests.cpd_fwu_test
