@@ -49,9 +49,9 @@ class feature(Enum):
     uep = 19
     spdm_get_capabilities = 20
     spdm_negotiate_algo = 21
-    spdm_get_measurements = 22
+    spdm_get_measurements_unsigned = 22
     spdm_get_measurements_signed = 23
-
+    heci_client_full_message = 24
 
 class fuzzer_type(Enum): 
     peach_afl = 0

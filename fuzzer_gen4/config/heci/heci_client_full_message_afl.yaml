@@ -1,0 +1,17 @@
+feature: heci_client_full_message
+inject_method:
+  external: bb
+flow: full_flow
+project: lnl_m
+host_data:
+  is_peach: true # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: true
+    is_semi_smart: false
+  strategy: random
+  data_model: HECI_CLIENT_FULL_MSG
+  xml_path: data/heci/heci_client_full_msg.xml
+  crack_path:
+    - data/heci/heci_client_full_msg_request.bin
