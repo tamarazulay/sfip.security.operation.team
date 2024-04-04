@@ -88,7 +88,7 @@ class HeciUtils():
 
     def send_msg(self, full_msg, data):
         
-        #full_msg.val = (ctypes.c_uint8 * ctypes.sizeof(full_msg))(*data)
+        full_msg.val = (ctypes.c_uint8 * ctypes.sizeof(full_msg))(*data)
         full_msg.header.flags = 0
         # if(full_msg.header.host_id >= 100 or full_msg.header.host_id <= 114):
         #     full_msg.header.host_id = 115       

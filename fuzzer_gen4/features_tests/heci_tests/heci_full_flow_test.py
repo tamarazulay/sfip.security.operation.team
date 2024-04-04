@@ -19,6 +19,7 @@ class HeciFullFlowTest(AbstractTestClass):
 
         self.simics_handler.open_simics()
         time.sleep(30)
+        self.feedback_interface.clear_bitmap()
         self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
         self.simics_handler.write_message_to_simics("run-command-file ../core/fw/tests/heci_e2e/exerciser_cfg.simics")
         time.sleep(3)
