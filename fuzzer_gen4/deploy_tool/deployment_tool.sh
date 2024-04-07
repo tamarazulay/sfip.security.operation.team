@@ -1,0 +1,500 @@
+#!/bin/bash
+
+ESE_FOLDER_NAME="ese1"
+BASE_ESE_FOLDER="/home/secop/$ESE_FOLDER_NAME"
+STARTING_CWD=$(pwd)
+
+print() {
+    local message="$1"
+    local length=${#message}
+    local header_footer=$(printf '=%.0s' $(seq 1 $length))
+	
+	echo
+    echo "=====${header_footer}====="
+    echo "     $message     "
+    echo "=====${header_footer}====="
+	echo
+
+    cd "$STARTING_CWD"
+}
+
+copy_new_peach() {
+    print "Update Peach Fuzzer"
+
+    # Define the source directory within WSL
+    SOURCE_DIR="/home/secop/sfip.security.operation.team/Peach_ESE_fuzzer" # Replace with the actual path
+
+    # Define the destination directory on the C: drive in Windows
+    DEST_DIR="/mnt/c/Peach_ESE_fuzzer"
+
+    # Check if the destination directory already exists
+    if [ -d "$DEST_DIR" ]; then
+        # Prompt the user for action, defaulting to 'yes' if Enter is pressed
+        read -p "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " user_choice
+
+        # Default to 'yes' if the user presses Enter without any input
+        user_choice=${user_choice:-y}
+
+        # Convert the user input to lowercase
+        user_choice=$(echo "$user_choice" | tr '[:upper:]' '[:lower:]')
+
+        # If the user agrees, delete the existing directory
+        if [[ "$user_choice" == "y" || "$user_choice" == "yes" ]]; then
+            echo "Deleting existing folder..."
+            sudo rm -rf "$DEST_DIR"
+
+            # Check if the deletion was successful
+            if [ $? -eq 0 ]; then
+                echo "Deleted existing Peach successfully."
+            else
+                echo "Failed to delete the existing Peach folder. Copy operation aborted."
+                exit 1
+            fi
+        elif [[ "$user_choice" == "n" || "$user_choice" == "no" ]]; then
+            echo "Copy operation aborted by user."
+            return 1
+        fi
+    fi
+
+    # Copy the folder from WSL to the C: drive
+    echo "Copying $SOURCE_DIR ..."
+    cp -r "$SOURCE_DIR" "$DEST_DIR"
+
+    # Check if the copy operation was successful
+    if [ $? -eq 0 ]; then
+        echo "Copy operation completed successfully."
+    else
+        echo "Copy operation failed."
+    fi
+}
+
+chmod_sh() {
+	chmod +x download_ese.sh
+	chmod +x get_updated_fuzzer.sh
+	chmod +x clone_script.sh
+}
+
+check_pyyaml_installed() {
+    if pip show PyYAML > /dev/null; then
+        echo "PyYAML is installed."
+    else
+        echo "PyYAML is not installed. Installing now..."
+        pip install PyYAML
+        if [ $? -ne 0 ]; then
+            echo "Failed to install PyYAML. Please install it manually."
+            exit 1
+        fi
+    fi
+}
+
+download_ese() {
+	print "Download ESE"
+
+    default_manifest="efwm-core_ult-base.xml"
+
+    # Prompt the user for input with a default value
+    read -p "Enter manifest to download or press Enter for [$default_manifest]: " user_input_manifest
+
+    # Use the default value if no input was provided
+    user_input_manifest=${user_input_manifest:-$default_manifest}
+
+    echo "You entered: $user_input_manifest"
+
+    ./download_ese.sh $user_input_manifest
+}
+
+get_fuzzer() {
+	print "Download Fuzzer"
+    ./get_updated_fuzzer.sh
+	
+	print "Update Credentials"
+    
+	# Check if PyYAML is installed
+    check_pyyaml_installed
+
+    # Run the Python script to update the YAML file
+    python update_credentials.py
+
+    copy_new_peach
+}
+
+# List of default build commands
+declare -a build_commands=(
+    "./build.sh -c release -u aslr -r"
+    "./build.sh -c release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c release -u aslr -o build_no_instru -r"
+    "./build.sh -c simics_release -u aslr -r"
+    "./build.sh -c ult -u aslr -r"
+    "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
+    # Add more default build commands as needed
+)
+
+# Function to display build commands and prompt for user selection
+prompt_build_command() {
+    echo "Select a build command to run:"
+    local i=1
+    for cmd in "${build_commands[@]}"; do
+        echo "[$i] $cmd"
+        ((i++))
+    done
+    # echo "[c] Enter a custom build command"
+    read -p "Enter your choice (1-${#build_commands[@]} or 'c' for custom): " choice
+
+    if [[ "$choice" =~ ^[Cc]$ ]]; then
+        read -p "Enter your custom build command: " user_input_build_cmd
+    elif [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#build_commands[@]}" ]; then
+        user_input_build_cmd=${build_commands[$choice-1]}
+    else
+        echo "Invalid selection. Please try again."
+        prompt_build_command
+    fi
+}
+
+compile() {
+	print "Compile"
+	
+	local starting_cwd=$(pwd)
+    
+    cd $BASE_ESE_FOLDER
+
+
+    # Loop to allow re-compilation based on user input
+    while true; do
+        prompt_build_command        
+
+        echo "You selected: $user_input_build_cmd"
+
+        # Run the Docker command with the user's build command
+        docker run --pull=missing --rm -v "$BASE_ESE_FOLDER:/build:z" -v ~/.ssh:/home/builder/.ssh/:z -v "$BASE_ESE_FOLDER/.builder_history:/home/builder/.bash_history" -w /build/core --entrypoint /bin/bash --hostname "$BASE_ESE_FOLDER" ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 $user_input_build_cmd
+
+        # Ask the user if they want to compile again
+        read -p "Do you want to compile again? (y/n): " compile_again
+
+        # Check if the user input is 'n' or 'no' (case insensitive)
+        if [[ "$compile_again" =~ ^[Nn]o?$ ]]; then
+            break
+        fi
+    done
+
+	cd "$starting_cwd"
+}
+
+open_simics() {
+    print "Open Simics"
+    
+    echo "Run simics manually using:"
+    echo "python ese1/cicd/simics/start_simics_docker.py -s run_lnl_m.simics -p 1235"
+    echo "or"
+    echo "python ese1/cicd/simics/start_simics_docker.py -s run_ideal_standalone.simics -p 1235"
+    read -p "Press Enter to continue..."
+    # python open_simics.py
+}
+
+ask_for_num_of_instances() {
+    default_instances_num=1
+
+    # Prompt the user for input with a default value
+    read -p "Enter number of instances or press Enter for [$default_instances_num]: " input
+
+    # Use the default value if no input was provided
+    input=${input:-$default_instances_num}
+
+    # Check if the input is a valid number
+    if ! [[ "$input" =~ ^[0-9]+$ ]]; then
+        echo "Error: Please enter a valid number."
+        ask_for_num_of_instances  # Recursive call to ask again
+    else
+        num=$input
+    fi
+
+    num_of_instances=$num
+}
+
+clone() {
+	print "Clone"
+	
+    echo "If you have some manual changes to do in the code, this is the time!"
+
+    ask_for_num_of_instances
+
+    ./clone_script.sh $num_of_instances
+}
+
+choose_yaml_file() {
+    local base_dir="$HOME/ese1/core/fuzzer_gen4/config"
+    local yaml_files=($(find "$base_dir" -type f -name "*.yaml" ! -name "credentials.yaml" | sort))
+    local index=1
+    local choice
+    local selected_yaml
+    local previous_dir=""
+
+    echo "Available YAML configuration files:"
+    for yaml_file in "${yaml_files[@]}"; do
+        # Extract the relative path from the "config" subdirectory
+        local relative_path="${yaml_file#$base_dir/}"
+        # Get the directory name of the current file
+        local current_dir=$(dirname "$relative_path")
+
+        # If the current directory is different from the previous one, print a blank line
+        if [[ "$current_dir" != "$previous_dir" ]] && [[ "$previous_dir" != "" ]]; then
+            echo ""
+        fi
+        previous_dir="$current_dir"
+
+        echo "$index) $relative_path"
+        index=$((index+1))
+    done
+
+    read -p "Select a YAML file by number (1-${#yaml_files[@]}): " choice
+
+    # Validate the input
+    if [[ $choice =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#yaml_files[@]}" ]; then
+        selected_yaml="${yaml_files[$((choice-1))]}"
+        # Extract the relative path from the "config" subdirectory for the selected file
+        local selected_relative_path="${selected_yaml#$base_dir/}"
+        echo "You have selected: config/$selected_relative_path"
+    else
+        echo "Invalid selection. Exiting."
+        exit 1
+    fi
+
+    # Save the selected YAML file path in a variable, including the "config/" prefix
+    YAML_FILE_PATH="config/$selected_relative_path"
+}
+
+deploy() {
+	print "Deploy"
+
+    choose_yaml_file
+
+    # default_config_path="config/cpd/cpd_afl_random.yaml"
+
+    # # Prompt the user for input with a default value
+    # read -p "Enter config path to run or press Enter for [$default_config_path]: " user_input_config_path
+
+    # # Use the default value if no input was provided
+    # user_input_config_path=${user_input_config_path:-$default_config_path}
+
+    # echo "You entered: $user_input_config_path"
+
+    echo "Killing previously running EseFuzzer..."
+    powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
+    echo "EseFuzzer.exe Killed"
+
+    # Path to your PowerShell script
+    ps1_script_path="run_instances.ps1"
+
+    # Arguments to pass to the PowerShell script
+    start_number=1
+    end_number=$num_of_instances
+    config_file_path=$YAML_FILE_PATH
+
+	# Run the PowerShell script using Windows PowerShell and pass the arguments
+	# Construct the command
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\""
+
+    # Print the command
+    echo "Executing command: $command"
+
+    # Execute the command
+    eval $command
+}
+
+is_zabbix_agent_running() {
+    status=$(sudo service zabbix-agent status)
+    if echo "$status" | grep -q "running"; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+start_zabbix() {
+    print "Zabbix"
+
+    # Check if Zabbix agent is running
+    if ! is_zabbix_agent_running; then
+        echo "Zabbix agent is not running. Starting Zabbix agent..."
+        # Start the Zabbix agent service
+        sudo service zabbix-agent start
+
+        # Check if the Zabbix agent started successfully
+        if is_zabbix_agent_running; then
+            echo "Zabbix agent started successfully."
+        else
+            echo "Failed to start Zabbix agent."
+        fi
+    else
+        echo "Zabbix agent is already running."
+    fi
+}
+
+remove_directory() {
+    print "Remove existing ese1"
+
+    local DIR=$1
+    local MOUNT_POINT="$BASE_ESE_FOLDER/core/fuzzer_gen4"
+
+    # Unmount the filesystem
+    if mountpoint -q "$MOUNT_POINT"; then
+        echo "Unmounting $MOUNT_POINT"
+        sudo umount "$MOUNT_POINT"
+        if [ $? -eq 0 ]; then
+            echo "Unmounted successfully."
+        else
+            echo "Failed to unmount $MOUNT_POINT. Aborting removal of directory."
+            exit 1
+        fi
+    fi
+
+    # Check if the directory exists
+    if [ -d "$DIR" ]; then
+        echo "Removing directory: $DIR"
+        # Attempt to remove the directory and its contents
+        sudo rm -rf "$DIR"
+
+        # Check if the removal was successful
+        if [ ! -d "$DIR" ]; then
+            echo "Directory removed successfully."
+        else
+            echo "Failed to remove directory."
+        fi
+    else
+        echo "ese1 Directory does not exist or has already been removed."
+    fi
+}
+
+export_clang() {
+    print "Export CC=clang"
+
+    # Define the path to the build.sh file
+    BUILD_SH_FILE="$BASE_ESE_FOLDER/core/build.sh"
+
+    # Prompt the user to ask if they want to use clang as the compiler
+    read -p "Do you want to use clang as the compiler? (y/n): " use_clang
+
+    # Convert the user input to lowercase
+    use_clang=$(echo "$use_clang" | tr '[:upper:]' '[:lower:]')
+
+    # Default to 'no' if the user presses Enter without any input
+    use_clang=${use_clang:-n}
+
+    # If the user wants to use clang, modify the build.sh file
+    if [[ "$use_clang" == "y" || "$use_clang" == "yes" ]]; then
+        # Use sed to modify the CC line in build.sh to use clang
+        sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
+        if [ $? -ne 0 ]; then
+            echo "Failed to modify the compiler setting in build.sh."
+            exit 1
+        else
+            echo "Compiler set to clang in build.sh."
+        fi
+    fi
+}
+
+check_and_setup_repo() {
+    print "Check repo command exists"
+
+    if ! command -v repo &> /dev/null; then
+        echo "'repo' command not found. Running dev_tools.sh to set it up..."
+        cd /home/secop
+        ./dev_tools.sh
+        if [ $? -ne 0 ]; then
+            echo "Failed to set up 'repo' command."
+            return 1
+        fi
+        echo "'repo' command set up successfully."
+        source ~/.bashrc
+    else
+        echo "'repo' command is already installed."
+    fi
+
+    if ! command -v repo &> /dev/null; then
+        echo "Exiting. Open new terminal and run this tool again."
+        exit 1
+    fi
+}
+
+
+main_flow() {
+    check_and_setup_repo
+    start_zabbix
+    remove_directory "$BASE_ESE_FOLDER"
+    download_ese
+    get_fuzzer
+    export_clang
+    compile
+    open_simics
+    clone
+    deploy
+}
+
+subflow() {
+    check_and_setup_repo
+    start_zabbix
+    clone
+    deploy
+}
+
+only_deploy_flow() {
+    check_and_setup_repo
+    start_zabbix
+    ask_for_num_of_instances
+    deploy
+}
+
+only_clone_flow() {
+    clone
+}
+
+update_fuzzer_flow() {
+    get_fuzzer
+    print "Flow Completed, For deploy Rerun. ONLY ESE1 has been updated!"
+}
+
+only_compile_flow() {
+    export_clang
+    compile
+}
+
+main() {
+  print "Fuzzer Deployment Tool"
+    
+    chmod_sh
+    echo "Select the flow you want to run:"
+    echo "1) Main Flow, Download everything from scratch & Deploy"
+    echo "2) Clone & Deploy Flow, Clone existing ese1 & Deploy"
+    echo "3) ONLY Update Peach & Fuzzer"    
+    echo "4) ONLY Clone Flow"
+    echo "5) ONLY Deploy Flow"
+    echo "6) ONLY Compile Flow"
+
+    read -p "Enter your choice (1-6): " choice
+
+    case $choice in
+        1)
+            main_flow
+            ;;
+        2)
+            subflow
+            ;;
+        3)
+            update_fuzzer_flow
+            ;;
+        4)
+            only_clone_flow
+            ;;
+        5)
+            only_deploy_flow
+            ;;
+        6)
+            only_compile_flow
+            ;;
+        *)
+            echo "Invalid choice. Exiting."
+            exit 1
+            ;;
+    esac
+}
+
+main
