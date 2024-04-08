@@ -4,7 +4,7 @@ sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
 from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
 
 SPDM_MSRMNT_DEFAULT_HECI_HOST_ID = 7
-SPDM_MSRMNT_HECI_CLIENT_ID = 1
+SPDM_MSRMNT_HECI_CLIENT_ID = 2
 
 
 class HeciTest(AbstractTestClass):
