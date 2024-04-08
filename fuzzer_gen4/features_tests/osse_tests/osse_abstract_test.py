@@ -37,8 +37,12 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
         try:
             add_info_message(f"{'='*30}New Test Case{'='*30}")
             
-            self.black_box_utils.corrupt_data_fullflow(bin_file=self.spi_image_path,
-                                                       dict_from_map=self.data_to_corrupt)
+            status = self.black_box_utils.corrupt_data_fullflow(bin_file=self.spi_image_path,
+                                                                dict_from_map=self.data_to_corrupt)
+
+            if status == -1:
+                return TestStatus.TEST_PASSED
+
             time.sleep(2)
 
             self.simics_handler.open_simics()

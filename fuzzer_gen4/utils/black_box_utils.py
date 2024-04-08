@@ -93,15 +93,20 @@ class BlackBoxUtils:
         with open(bin_file, 'rb') as bin_file:
             original_data = bytearray(bin_file.read())
 
+        # Check if the test case data and size are the same as the original section
+        if len(new_corrupted_data) == data_size and original_data[offset1:offset1 + data_size] == new_corrupted_data:
+            add_info_message("[corrupt_data_fullflow] Test case is identical to the original section. Skipping.")
+            return -1
+
         # Replace the section with the test case data
         original_data[offset1:offset1 + data_size] = new_corrupted_data
         original_data[offset2:offset2 + data_size] = new_corrupted_data
         
         # Write the modified data back to the binary file
-        with open(bin_file, 'wb') as bin_file:
-            bin_file.write(original_data)        
+        with open(bin_file, 'wb') as f:
+            f.write(original_data)        
 
-        time.sleep(1)
+        return 0
 
     def trigger_secure_debug_get_token_data(self):
         cmd = f'@conf.esesbx.ese_bb.gsk_ipc.iface.ipc_bboxi.secure_debug_remote_get_token_data()'

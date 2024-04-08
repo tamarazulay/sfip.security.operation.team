@@ -40,6 +40,10 @@ copy_new_peach() {
 
         # If the user agrees, delete the existing directory
         if [[ "$user_choice" == "y" || "$user_choice" == "yes" ]]; then
+            echo "Killing previously running EseFuzzer..."
+            powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
+            echo "EseFuzzer.exe Killed"
+
             echo "Deleting existing folder..."
             sudo rm -rf "$DEST_DIR"
 
