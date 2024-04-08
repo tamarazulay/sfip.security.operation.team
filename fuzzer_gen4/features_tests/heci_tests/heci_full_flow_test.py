@@ -14,23 +14,23 @@ class HeciFullFlowTest(AbstractTestClass):
 
     def pre_test(self):
         
-        heci_pre_test()
+        heci_pre_test(new_port= self.single_port)
         super().pre_test()
 
-        self.simics_handler.open_simics()
+        self.simics_handler.open_simics(port = self.single_port)
         time.sleep(30)
         self.feedback_interface.clear_bitmap()
         self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
         self.simics_handler.write_message_to_simics("run-command-file ../core/fw/tests/heci_e2e/exerciser_cfg.simics")
         time.sleep(3)
-        self.simics_handler.write_message_to_simics("c", delay=50)
+        self.simics_handler.write_message_to_simics("c", delay=90)
 
         self.args = { "dram_space" :"$system.mb.south.ese.uma_dram_space",
                 "heci_dev_port": "$system.mb.south.host_ese_heci_f0->self_port",
                 "processor": "$system.mb.south.ese.processor0.core[0][0]",
                 "router": "$system.mb.south.gpsb_router",
                 "host": "127.0.0.1",
-                "port" : 2165 }
+                "port" : self.single_port }
         
         self.heci_exerciser = HECIExerciser(init=True,arguments = self.args)
         self.heci_utils = HeciUtils(self.heci_exerciser)
