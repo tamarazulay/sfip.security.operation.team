@@ -119,7 +119,10 @@ class PeachSmartFuzzer:
         
         if command_id == SmartFuzzerCommand.GET_TEST_CASE.value:
             data = self.parse_command_get_test_case(parsed_command)
-            add_info_message(f"[PeachSetup] TestCase: {data[:200]}{'...' if len(data) > 200 else ''}")
+            
+            add_info_message('[PeachSetup] TestCase:')
+            hex_string = ' '.join(map(lambda byte: format(byte, '02X'), data))
+            add_info_message(hex_string)
         
         else:
             self.parse_command_default(parsed_command)
