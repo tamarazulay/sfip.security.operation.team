@@ -72,24 +72,47 @@ class SpdmFullFlowTests(AbstractTestClass):
             source_file = source_path / file_name
             destination_file = destination_path / file_name
             shutil.copy(source_file, destination_file)
+        self.change_port_for_tcp_connection(path=source_path / 'simics-tcp-server.simics' ,  new_port= self.single_port)
 
         super().pre_test()
-        self.simics_handler.open_simics()
+        self.simics_handler.open_simics(port=self.single_port)
         time.sleep(30)
         self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
         self.simics_handler.write_message_to_simics("run-command-file ../core/fw/tests/heci_e2e/exerciser_cfg.simics")
 
         time.sleep(3)
-        self.simics_handler.write_message_to_simics("c", delay=50)
+        self.simics_handler.write_message_to_simics("c", delay=90)
         add_info_message(" spdm flow init:")
 
         self.SpdmFlow = SpdmFlow(self.data_generator)
         add_info_message(" spdm SpdmHeciExerciser init:")
         
-        self.SpdmFlow.heci_exe = SpdmHeciExerciser()
+        self.SpdmFlow.heci_exe = SpdmHeciExerciser(new_port = self.single_port)
         add_info_message(" completed pre test6!")
         if(self.run_spdm_emu):
             self.SpdmFlow.spdm_setup(SPDM_EMU_PATH)
+
+    def change_port_for_tcp_connection(self, path, new_port):
+
+    # Set the path to your simics file and the new port number
+        simics_file_path = path
+
+        # Read the .simics file
+        with open(simics_file_path, 'r') as file:
+            file_content = file.read()
+
+        # Define a regular expression pattern to find the port number line
+        # This is assuming the line looks something like "port_number = xxxx;"
+        # You will need to adjust the pattern based on the actual content of your file
+        port_pattern = re.compile(r'(port\s*=\s*)\d+')
+        # Replace the existing port number with the new port number
+        modified_content = port_pattern.sub(r'\g<1>{}'.format(new_port), file_content)
+
+        # Write the modified content back to the file (or to a new file if preferred)
+        with open(simics_file_path, 'w') as file:
+            file.write(modified_content)
+        print("complete change")
+
 
     def execute_test(self):
         add_info_message('[spdm_Test] Starting execute SPDM test...')
@@ -131,14 +154,14 @@ def construct_heci_message(payload_size=0):
 
 class SpdmHeciExerciser(HECIExerciser):
     
-    def __init__(self) -> None:
-
+    def __init__(self, new_port = 1235) -> None:
+        print("gggggggggggggggggggggggggggggg")
         args = { "dram_space" :"$system.mb.south.ese.uma_dram_space",
                 "heci_dev_port": "$system.mb.south.host_ese_heci_f0->self_port",
                 "processor": "$system.mb.south.ese.processor0.core[0][0]",
                 "router": "$system.mb.south.gpsb_router",
                 "host": "127.0.0.1",
-                "port" : 2165 }
+                "port" : new_port }
         super().__init__(True, True, arguments = args)        
     
     def send(self, req_msg, host_id = SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):

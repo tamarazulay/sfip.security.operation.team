@@ -31,9 +31,13 @@ class AbstractTestClass(ABC):
     def __init__(self, data):
         signal.signal(signal.SIGTSTP, self.exit_handler)
         signal.signal(signal.SIGINT, self.exit_handler)
-        
+        self.instance = str(os.path.basename(os.path.dirname(
+                                            os.path.dirname(
+                                                os.path.dirname(
+                                                    os.path.abspath(curr_dir))))))
+        self.instance_id = str(self.instance)[3:]
         self.create_monitor_file()
-        
+        self.single_port= 1235 + int(self.instance_id)
         self.data_from_test = data
         self.simics_handler = SimicsHandler()
         self.simics_handler.project = self.data_from_test.project

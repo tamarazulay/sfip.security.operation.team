@@ -16,7 +16,7 @@ class HeciTest(AbstractTestClass):
         self.heci_utils = None 
 
     def pre_test(self):
-        heci_pre_test()
+        heci_pre_test(new_port= self.single_port)
         super().pre_test()
         
         time.sleep(3)
@@ -98,16 +98,40 @@ class HeciUtils():
         self.heci_exerciser.update_dram_ctrl("host_to_fw_counter_wr")
         self.heci_exerciser.set_host_csr(H_IG=1)
 
-def heci_pre_test():
+def heci_pre_test(new_port):
     file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
 
     source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
     destination_path = root_dir / 'simics_logs'
-
+    
+    change_port_for_tcp_connection(path=source_path / 'simics-tcp-server.simics' ,  new_port= new_port)
+    
     for file_name in file_list:
         source_file = source_path / file_name
         destination_file = destination_path / file_name
         shutil.copy(source_file, destination_file)
+
+
+def change_port_for_tcp_connection(path, new_port):
+
+# Set the path to your simics file and the new port number
+    simics_file_path = path
+
+    # Read the .simics file
+    with open(simics_file_path, 'r') as file:
+        file_content = file.read()
+
+    # Define a regular expression pattern to find the port number line
+    # This is assuming the line looks something like "port_number = xxxx;"
+    # You will need to adjust the pattern based on the actual content of your file
+    port_pattern = re.compile(r'(port\s*=\s*)\d+')
+    # Replace the existing port number with the new port number
+    modified_content = port_pattern.sub(r'\g<1>{}'.format(new_port), file_content)
+
+    # Write the modified content back to the file (or to a new file if preferred)
+    with open(simics_file_path, 'w') as file:
+        file.write(modified_content)
+    print("complete change")
 
 class GetVersion(ctypes.Union):
     """

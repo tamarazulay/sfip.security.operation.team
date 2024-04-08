@@ -41,7 +41,7 @@ class SimicsHandler:
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None):
+    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None , port = 1235):
         add_info_message("[SimicsHandler] Going to open simics...")
         if spi_image is None:
             spi_image = self.spi_image_path
@@ -61,7 +61,7 @@ class SimicsHandler:
         script = ProjectConfig.project_to_simics_script[self.project]
         add_info_message(f"[SimicsHandler] Simics script: {script}")
         working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", "2165"]
+        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", str(port)]
         self.pty, self.tty = pty.openpty()
         self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
 
