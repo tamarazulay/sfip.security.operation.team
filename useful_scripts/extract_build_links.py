@@ -52,8 +52,11 @@ args = parser.parse_args()
 
 build_info = extract_data(args.log_file)
 
-for ind, (build_name, url) in enumerate(build_info.items()):
-    print(f'{ind+1}). Build Name: {build_name}\nURL: {url}\n')
+with open(f'output_{args.log_file}', 'w') as f:
+    for ind, (build_name, url) in enumerate(build_info.items()):
+        f.write(f'{ind+1}). Build Name: {build_name}\n\tURL: {url}\n\n')
+
+print('Output file created successfully')
 
 # data_info = fetch_and_extract_data(build_info)
 
