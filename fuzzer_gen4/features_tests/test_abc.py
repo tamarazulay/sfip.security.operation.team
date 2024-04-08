@@ -298,7 +298,7 @@ class AbstractTestClass(ABC):
     def create_monitor_file(self):
         # Create file for Zabbix to monitor this instance
         # Define the directory path
-        dir_path = Path.home() / "instances_running"
+        dir_path = Path("/mnt/c/instances_running")
 
         # Check if the directory exists, if not, create it
         dir_path.mkdir(parents=True, exist_ok=True)
