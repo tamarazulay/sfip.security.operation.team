@@ -1,19 +1,19 @@
 from utils.coverage_feedback_utils import *
 from utils.simics_coverage_utils import *
-from utils.utility import TestStatus
+from utils.utility import TestStatus, ProjectConfig
 
 class FeedbackInterface:
-    def __init__(self, config_data, abc) -> None:
-        
-        
+    def __init__(self, config_data) -> None:
         self.coverage = None
         self.simics_coverage = None
         
+        cpu_name = ProjectConfig.feedback_env_to_cpu[config_data.project]
+        
         if config_data.host_data.peach_configuration['is_feedback']:
-            self.coverage = Coverage_feedback_utils()
+            self.coverage = Coverage_feedback_utils(cpu_name=cpu_name)
         
         if config_data.host_data.peach_configuration['is_simics_feedback']:
-            self.simics_coverage = simics_coverage_utils()
+            self.simics_coverage = simics_coverage_utils(cpu_name=cpu_name)
 
     def clear_bitmap(self):
         # Clean the bitmap

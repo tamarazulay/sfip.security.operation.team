@@ -38,6 +38,13 @@ class ProjectConfig:
         "lnl_m"     : "lnl.ese.qemu.log",
         "lnl_osse"  : "lnl.osse.qemu.log"
     }
+    
+    feedback_env_to_cpu = {
+        "standalone": "esesbx.ese.processor0.core[0][0]",
+        "mtl"       : "esesbx.ese.processor0.core[0][0]",
+        "lnl_m"     : "esesbx.ese.processor0.core[0][0]",
+        "lnl_osse"  : "esesbx.ese.processor0.core[0][0]"
+    }
 
 
 class MyRandom:

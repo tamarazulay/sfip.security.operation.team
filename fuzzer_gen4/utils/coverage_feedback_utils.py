@@ -3,8 +3,9 @@ from .log_wrapper import *
 import os
 
 class Coverage_feedback_utils:
-    def __init__(self) -> None:
+    def __init__(self, cpu_name) -> None:
         self.simics_handler = SimicsHandler()
+        self.cpu_name = cpu_name
         self.is_coverage_initialized = False
         self.dump_bitmap_path = "../../simics_logs/dump_bitmap"
 
@@ -13,7 +14,7 @@ class Coverage_feedback_utils:
 
         add_info_message("[Feedback initiation]")
         self.simics_handler.write_message_to_simics("run-python-file filename = /workspace/core/fuzzer_gen4/utils/simics_scripts/extract_bitmap.py")
-        self.simics_handler.write_message_to_simics("@compute_afl_bitmap_address(conf.esesbx.ese.processor0.core[0][0],'/workspace/core/build/efw.elf')")
+        self.simics_handler.write_message_to_simics(f"@compute_afl_bitmap_address(conf.{self.cpu_name},'/workspace/core/build/efw.elf')")
         self.is_coverage_initialized = True
 
     def get_feedback(self):

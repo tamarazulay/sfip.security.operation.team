@@ -52,7 +52,7 @@ class AbstractTestClass(ABC):
 
         self.data_generator = None
         self.monitor = Monitor(ese_env=self.data_from_test.project)
-        self.feedback_interface = FeedbackInterface(self.data_from_test, self)
+        self.feedback_interface = FeedbackInterface(self.data_from_test)
 
     @abstractmethod
     def execute_test(self):
