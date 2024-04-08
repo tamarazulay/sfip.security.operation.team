@@ -90,8 +90,8 @@ class BlackBoxUtils:
             f.write(new_corrupted_data)
 
         # Read the content of the original binary file
-        with open(bin_file, 'rb') as bin_file:
-            original_data = bytearray(bin_file.read())
+        with open(bin_file, 'rb') as f:
+            original_data = bytearray(f.read())
 
         # Check if the test case data and size are the same as the original section
         if len(new_corrupted_data) == data_size and original_data[offset1:offset1 + data_size] == new_corrupted_data:
