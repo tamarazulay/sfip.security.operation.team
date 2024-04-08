@@ -76,11 +76,11 @@ class BlackBoxUtils:
         cmd = f'@conf.esesbx.{sender}.gsk_ipc.iface.ipc_bboxi.write_ipc_message_raw_with_db(bytes({raw_msg}), {db})'
         self.simics_handler.write_message_to_simics(cmd, delay=delay, encoded=True)
 
-    def corrupt_data_fullflow(self, bin_file, data):
-        metadata = extract_data_from_bin_file(bin_file=bin_file, data=data)
+    def corrupt_data_fullflow(self, bin_file, dict_from_map):
+        metadata = extract_data_from_bin_file(bin_file=bin_file, dict_from_map=dict_from_map)
         
-        offset1 = data.get("offset1", None)
-        offset2 = data.get("offset2", None)
+        offset1 = dict_from_map.get("offset1", None)
+        offset2 = dict_from_map.get("offset2", None)
         
         new_corrupted_data = self.data_generator.get_next_test_data(metadata)
 

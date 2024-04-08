@@ -75,6 +75,119 @@ class FlowToFuzz:
             self.args.append(Argument(arg.name,arg.type, arg.value_data_list))
 
 
+class BpdtHeader(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('signature', c_uint32),
+        ('descriptor_count', c_uint16),
+        ('version', c_uint8),
+        ('bpdt_config', c_uint8),
+        ('crc32', c_uint32),
+        ('ifwi_version', c_uint32),
+        ('reserved', c_uint32 * 2)
+    ]
+
+class BpdtEntry(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('type', c_uint32),
+        ('sub_partition_offset', c_uint32),
+        ('sub_partition_length', c_uint32)
+    ]
+
+class CpdHeader(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('header_marker', c_uint32),
+        ('num_of_entries', c_uint32),
+        ('header_version', c_uint8),
+        ('entry_version', c_uint8),
+        ('header_length', c_uint8),
+        ('rsvd', c_uint8),
+        ('partition_name', c_uint32),
+        ('crc32', c_uint32)
+    ]
+
+class CpdEntry(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('name', c_uint8 * 12),
+        ('offset', c_uint32),
+        ('length', c_uint32),
+        ('reserved', c_uint32)
+    ]
+
+class CpdExtHeader(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('version', c_uint32),
+        ('size', c_uint32),
+        ('num_of_extensions', c_uint32),
+        ('reserved', c_uint32),
+        ('reserved', c_uint8*8),
+        ('crc32', c_uint32)
+        
+    ]
+
+class CpdExtInfo(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('ext_type', c_uint32),
+        ('ext_size', c_uint32),
+        ('ip_version', c_uint64),
+        ('ip_svn', c_uint32),
+        ('device_id', c_uint64 * 16),
+        ('reserved', c_uint8 * 16)
+    ]
+
+class ManifestHdr(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('hdr_part1', c_uint8 * 24),
+        ('manifest_size', c_uint32),
+        ('hdr_part2', c_uint8 * 100),
+        ('rsa_pub_key', c_uint8 * 384),
+        ('exp', c_uint32),
+        ('sign', c_uint8 * 384)
+    ]
+
+class ManifestExt(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('extension_type', c_uint32),
+        ('extension_length', c_uint32),
+        ('package_name', c_uint32),
+        ('vcn', c_uint32),
+        ('svn', c_uint32),
+        ('partition_usage', c_uint8 ),
+        ('rsvd', c_uint8 ),
+        ('fw_type', c_uint8),
+        ('fw_sub_type', c_uint8),
+        ('num_of_modules', c_uint8),
+        ('reserved', c_uint8*15)
+    ]
+
+class ManifestExtModule(Structure):
+    '''structure'''
+    _pack_ = 1
+    _fields_ = [
+        ('name', c_uint8 * 12),
+        ('type', c_uint8),
+        ('hash_algo', c_uint8),
+        ('reserved', c_uint16),
+        ('metadata_size', c_uint32),
+        ('metadata_hash', c_uint8*48)
+    ]
+    
+
 def get_ese_image_from_spi_image(image_path):
     # Parse SPI_image file to get the ese region and save this as region as ese_image.bin file
     with open(image_path, 'rb') as spi_img:
@@ -94,121 +207,8 @@ def get_ese_image_from_spi_image(image_path):
 
     split_features_into_bin_files()
 
-
 def split_features_into_bin_files():    
     add_info_message("[split_features_into_bin_files] Creating bin files from the ese_image")
-    
-    class BpdtHeader(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('signature', c_uint32),
-            ('descriptor_count', c_uint16),
-            ('version', c_uint8),
-            ('bpdt_config', c_uint8),
-            ('crc32', c_uint32),
-            ('ifwi_version', c_uint32),
-            ('reserved', c_uint32 * 2)
-        ]
-
-    class BpdtEntry(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('type', c_uint32),
-            ('sub_partition_offset', c_uint32),
-            ('sub_partition_length', c_uint32)
-        ]
-    
-    class CpdHeader(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('header_marker', c_uint32),
-            ('num_of_entries', c_uint32),
-            ('header_version', c_uint8),
-            ('entry_version', c_uint8),
-            ('header_length', c_uint8),
-            ('rsvd', c_uint8),
-            ('partition_name', c_uint32),
-            ('crc32', c_uint32)
-        ]
-
-    class CpdEntry(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('name', c_uint8 * 12),
-            ('offset', c_uint32),
-            ('length', c_uint32),
-            ('reserved', c_uint32)
-        ]
-
-    class CpdExtHeader(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('version', c_uint32),
-            ('size', c_uint32),
-            ('num_of_extensions', c_uint32),
-            ('reserved', c_uint32),
-            ('reserved', c_uint8*8),
-            ('crc32', c_uint32)
-            
-        ]
-
-    class CpdExtInfo(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('ext_type', c_uint32),
-            ('ext_size', c_uint32),
-            ('ip_version', c_uint64),
-            ('ip_svn', c_uint32),
-            ('device_id', c_uint64 * 16),
-            ('reserved', c_uint8 * 16)
-        ]
-
-    class ManifestHdr(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('hdr_part1', c_uint8 * 24),
-            ('manifest_size', c_uint32),
-            ('hdr_part2', c_uint8 * 100),
-            ('rsa_pub_key', c_uint8 * 384),
-            ('exp', c_uint32),
-            ('sign', c_uint8 * 384)
-        ]
-    
-    class ManifestExt(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('extension_type', c_uint32),
-            ('extension_length', c_uint32),
-            ('package_name', c_uint32),
-            ('vcn', c_uint32),
-            ('svn', c_uint32),
-            ('partition_usage', c_uint8 ),
-            ('rsvd', c_uint8 ),
-            ('fw_type', c_uint8),
-            ('fw_sub_type', c_uint8),
-            ('num_of_modules', c_uint8),
-            ('reserved', c_uint8*15)
-        ]
-    
-    class ManifestExtModule(Structure):
-        '''structure'''
-        _pack_ = 1
-        _fields_ = [
-            ('name', c_uint8 * 12),
-            ('type', c_uint8),
-            ('hash_algo', c_uint8),
-            ('reserved', c_uint16),
-            ('metadata_size', c_uint32),
-            ('metadata_hash', c_uint8*48)
-        ]
     
     with open('ese_image.bin', 'rb+') as ese_img:
         bpdt_header = BpdtHeader()
@@ -341,9 +341,9 @@ class _manuf_cfg_header_t_with_data(Structure):
         except Exception as e:
             add_exception_message(f'[_manuf_cfg_header_t_with_data][bytes_to_struct] {e}')
 
-def extract_data_from_bin_file(bin_file, data):
-    offset1 = data.get("offset1", None)
-    data_size = data.get("data_size")
+def extract_data_from_bin_file(bin_file, dict_from_map):
+    offset1 = dict_from_map.get("offset1", None)
+    data_size = dict_from_map.get("data_size")
 
     with open(bin_file, 'rb+') as f_img:
         f_img.seek(offset1)
