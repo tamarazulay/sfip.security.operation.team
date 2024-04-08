@@ -1,7 +1,7 @@
 from ..test_abc import *
 from .heci_test import *
 SPDM_MSRMNT_DEFAULT_HECI_HOST_ID = 7
-SPDM_MSRMNT_HECI_CLIENT_ID = 1
+SPDM_MSRMNT_HECI_CLIENT_ID = 2
 
 
 class HeciFullFlowTest(AbstractTestClass):

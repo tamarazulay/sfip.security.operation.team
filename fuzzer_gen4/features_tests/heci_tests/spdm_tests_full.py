@@ -6,7 +6,7 @@ from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReady
 from spdm_msrmnt_tcp import TcpServer
 
 
-SPDM_MSRMNT_HECI_CLIENT_ID = 1
+SPDM_MSRMNT_HECI_CLIENT_ID = 2
 SIZE_1K = 1024
 SPDM_MSRMNT_HECI_MTU = 4 * SIZE_1K
 SPDM_MSRMNT_DEFAULT_HECI_HOST_ID = 7
