@@ -1,4 +1,0 @@
-feature: manifest
-inject_method:
-  external: file
-flow: full_flow
