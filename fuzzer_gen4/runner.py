@@ -43,8 +43,6 @@ def main(config_path, slave):
     "feature.manifest_flow.black_box":              features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
     "feature.bpdt_flow.black_box":                  features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest,
     "feature.cpd_flow.black_box":                   features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest,
-    "feature.img_layout_tests_flow.ult":            features_tests.img_layout.img_layout_gdb_test.ImageLayoutGdbTest,
-    "feature.img_layout_tests_flow.full_flow":      features_tests.img_layout.img_layout_gdb_full_flow_test.ImageLayoutFullFlowTest,
     "feature.fpf_flow.black_box":                   features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest,
     "feature.ip_com_flow.black_box":                features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
     "feature.heci_flow.black_box":                  features_tests.heci_tests.heci_test.HeciTest,
@@ -81,8 +79,6 @@ def import_all_test():
     """
     import features_tests.manifest_tests.manifest_fwu_test as   manifest_fwu_test   
     import features_tests.manifest_tests.manifest_fwu_full_flow_test 
-    import features_tests.img_layout.img_layout_gdb_test
-    import features_tests.img_layout.img_layout_gdb_full_flow_test
     import features_tests.fpf_tests.fpf_bbox_test
     import features_tests.ip_com.ip_com_bbox_test
     import features_tests.storage.storage_full_flow_test
@@ -98,23 +94,7 @@ def import_all_test():
     import features_tests.data_files.uep_test
 
 
-def load_self_in_gdb():
-    """
-    reload script with gdb in scope
-    """
-    log.add_debug_message("[runner:load_self_in_gdb]")
-    cmd_list = ["gdb", "-batch", "-ex", f"python saved_args = {sys.argv[1:]!r}", "-ex", f'source {__file__}', "../build/efw.elf"]
-    log.add_debug_message(f"[runner:load_self_in_gdb] cmd_list = {cmd_list}")
-    os.execvp("gdb", cmd_list)
-
-
 if __name__ == '__main__':
     config_path, slave = parse_args()
-    # reconsider: load gdb scope already here? or wait for main and load only if needed for test?
-    try:
-        import gdb
-        import_all_test()
-        
-        main(config_path, slave)
-    except ImportError:
-        load_self_in_gdb()
+    import_all_test()
+    main(config_path, slave)
