@@ -227,6 +227,8 @@ ask_for_num_of_instances() {
 clone() {
 	print "Clone"
 	
+    sudo chown -R secop:secop "$BASE_ESE_FOLDER"
+
     echo "If you have some manual changes to do in the code, this is the time!"
 
     ask_for_num_of_instances
