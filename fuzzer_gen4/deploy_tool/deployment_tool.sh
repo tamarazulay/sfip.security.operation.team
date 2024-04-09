@@ -94,17 +94,27 @@ check_pyyaml_installed() {
 download_ese() {
 	print "Download ESE"
 
-    default_manifest="efwm-core_ult-base.xml"
+    # Define a list of available manifests
+    manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml" "Other")
 
-    # Prompt the user for input with a default value
-    read -p "Enter manifest to download or press Enter for [$default_manifest]: " user_input_manifest
+    echo "Please select a manifest to download:"
+    select user_input_manifest in "${manifests[@]}"; do
+        # If the user selects "Other", prompt for manual input
+        if [[ "$user_input_manifest" == "Other" ]]; then
+            read -p "Enter the custom manifest name: " user_input_manifest
+        fi
 
-    # Use the default value if no input was provided
-    user_input_manifest=${user_input_manifest:-$default_manifest}
+        # Check if the user_input_manifest is not empty
+        if [[ -n "$user_input_manifest" ]]; then
+            break
+        else
+            echo "Invalid selection. Please try again."
+        fi
+    done
 
-    echo "You entered: $user_input_manifest"
+    echo "You selected: $user_input_manifest"
 
-    ./download_ese.sh $user_input_manifest
+    ./download_ese.sh "$user_input_manifest"
 }
 
 get_fuzzer() {
