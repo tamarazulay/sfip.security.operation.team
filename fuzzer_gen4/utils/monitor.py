@@ -76,13 +76,15 @@ class Monitor:
         while True:
             elapsed_time = time.time() - start_time
             if elapsed_time >= timeout:
-                print("Timeout reached. Exiting.")
+                add_info_message("Timeout reached. Exiting.")
                 break
 
             found_lines = self.read_log(requested_string)
             if len(found_lines) >= expected_num_of_strings:
-                print(f"len(found_lines) = {len(found_lines)}")
+                add_info_message(f"[wait_for_log] Found expected string - {requested_string}")
+                self.last_line_number = 1
                 return True
             else:
                 time.sleep(1)  # Wait for 1 second before retrying
+        self.last_line_number = 1
         return False

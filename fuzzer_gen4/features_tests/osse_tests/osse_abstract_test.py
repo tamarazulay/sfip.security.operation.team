@@ -47,11 +47,13 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
 
             self.simics_handler.open_simics()
             time.sleep(30)
-            self.simics_handler.continue_simics(delay=90)
+            self.simics_handler.continue_simics()
             
             time.sleep(5)
             
-            if self.monitor.is_crashed() or not self.monitor.is_halt():
+            found_halt = self.monitor.wait_for_log(self.expected_print[0], timeout=120)
+            
+            if self.monitor.is_crashed() or not found_halt:
                 self.crash_flow()
                 add_info_message('[manifest_fwu_test] Exiting execute test')
                 return TestStatus.TEST_FAILED
