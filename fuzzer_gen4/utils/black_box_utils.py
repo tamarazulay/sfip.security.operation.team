@@ -78,12 +78,17 @@ class BlackBoxUtils:
 
     def corrupt_data_fullflow(self, bin_file, dict_from_map):
         metadata = extract_data_from_bin_file(bin_file=bin_file, dict_from_map=dict_from_map)
-        
+
         offset1 =   dict_from_map.get("offset1", None)
         offset2 =   dict_from_map.get("offset2", None)
         data_size = dict_from_map.get("data_size", None)
-        
+
         new_corrupted_data = self.data_generator.get_next_test_data(metadata)
+
+        # If new_corrupted_data is smaller than data_size, pad it with zeros
+        if len(new_corrupted_data) < data_size:
+            padding = b'\x00' * (data_size - len(new_corrupted_data))
+            new_corrupted_data += padding
 
         # Save testcase for debug use
         with open('last_test_case.bin', 'wb') as f:
@@ -98,13 +103,13 @@ class BlackBoxUtils:
             add_info_message("[corrupt_data_fullflow] Test case is identical to the original section. Skipping.")
             return -1
 
-        # Replace the section with the test case data
-        original_data[offset1:offset1 + data_size] = new_corrupted_data
-        original_data[offset2:offset2 + data_size] = new_corrupted_data
-        
-        # Write the modified data back to the binary file
-        with open(bin_file, 'wb') as f:
-            f.write(original_data)        
+        # Write the new_corrupted_data to the file at the specified offsets
+        with open(bin_file, "rb+") as f:
+            f.seek(offset1)
+            f.write(new_corrupted_data)
+
+            f.seek(offset2)
+            f.write(new_corrupted_data)
 
         return 0
 
