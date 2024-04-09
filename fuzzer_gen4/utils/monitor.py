@@ -59,7 +59,6 @@ class Monitor:
         new_last_number =  self.last_line_number + len(tail_output)
         if new_last_number > self.last_line_number:
             self.last_line_number = new_last_number
-            add_info_message(f"the last line number = {self.last_line_number}")
         
         # Process the new lines
         for line in tail_output:
