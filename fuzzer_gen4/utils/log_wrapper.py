@@ -4,35 +4,47 @@
 import sys
 import logging
 
+# Log file configuration
 log_file = 'fuzzer.log'
-logging.basicConfig(filename=log_file, filemode='w',
-                    format='%(levelname)s - %(message)s',
-                    level=logging.DEBUG)
-status = True
+
+# Create a custom logger
+logger = logging.getLogger('fuzzer')
+logger.setLevel(logging.DEBUG)  # Sets debug level
+
+# Create handlers
+file_handler = logging.FileHandler(log_file, mode='w')
+stream_handler = logging.StreamHandler()
+
+# Create formatters and add it to handlers
+file_format = logging.Formatter('%(levelname)s - %(message)s')
+stream_format = logging.Formatter('%(levelname)s - %(message)s')
+
+file_handler.setFormatter(file_format)
+stream_handler.setFormatter(stream_format)
+
+# Add handlers to the logger
+logger.addHandler(file_handler)
+logger.addHandler(stream_handler)
 
 
 def add_error_message(msg):
-    logging.error(msg)
-    print(msg)
+    logger.error(msg)
     global status
     status = False
 
 
 def add_exception_message(msg):
-    logging.exception(msg)
-    print(msg)
+    logger.exception(msg)
     global status
     status = False
 
 
 def add_debug_message(msg):
-    logging.debug(msg)
+    logger.debug(msg)
 
 
 def add_info_message(msg):
-    logging.info(msg)
-    print(msg)
-
+    logger.info(msg)
 
 def raise_exit_code():
     global status
