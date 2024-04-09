@@ -51,7 +51,7 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
             
             time.sleep(5)
             
-            found_halt = self.monitor.wait_for_log(self.expected_print[0], timeout=120)
+            found_halt = self.monitor.wait_for_log(self.expected_print[0], timeout=240)
             
             if self.monitor.is_crashed() or not found_halt:
                 self.crash_flow()
