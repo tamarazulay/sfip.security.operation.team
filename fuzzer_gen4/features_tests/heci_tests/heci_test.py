@@ -1,7 +1,10 @@
-print('tamar')
 from ..test_abc import *
-sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
-from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
+
+try:
+    sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
+    from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
+except:
+    pass
 
 SPDM_MSRMNT_DEFAULT_HECI_HOST_ID = 7
 SPDM_MSRMNT_HECI_CLIENT_ID = 2
