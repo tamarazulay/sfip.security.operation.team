@@ -155,6 +155,12 @@ public class AFLHandler : BaseHandler
                     if (data_model_name == "IPCOM_HDR_DM") original_bin_size = 1000;
                     System.Array.Resize(ref testCase, original_bin_size);
                 }
+                if(data_model_name == "HECI" && testCase.Length > (1 * 1024))
+                {
+                    LogLine("[HandleGetTestCase] resizing data! from: " + testCase.Length + " to:" + 1*1024, file: true, console: true);
+
+                    System.Array.Resize(ref testCase, 1 * 1024);
+                }
 
                 uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;
 
