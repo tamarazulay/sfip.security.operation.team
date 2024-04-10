@@ -28,7 +28,7 @@ class Coverage_feedback_utils:
         if os.path.exists(self.dump_bitmap_path):
             os.remove(self.dump_bitmap_path)
 
-        self.simics_handler.write_message_to_simics("@get_covergae(conf.esesbx.ese.processor0.mem[0][0], 'dump_bitmap')", delay=2)
+        self.simics_handler.write_message_to_simics(f"@get_covergae({self.cpu_name}, 'dump_bitmap')", delay=2)
         with open(self.dump_bitmap_path, "rb") as f:
             bitmap= f.read()
 
