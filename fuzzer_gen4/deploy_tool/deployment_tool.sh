@@ -18,6 +18,21 @@ print() {
     cd "$STARTING_CWD"
 }
 
+# Define ANSI color codes
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+print_error() {
+    local msg="$1"
+    echo -e "${RED}Error: ${msg}${NC}"
+}
+
+print_warning() {
+    local msg="$1"
+    echo -e "${YELLOW}Warning: ${msg}${NC}"
+}
+
 copy_new_peach() {
     print "Update Peach Fuzzer"
 
@@ -51,7 +66,7 @@ copy_new_peach() {
             if [ $? -eq 0 ]; then
                 echo "Deleted existing Peach successfully."
             else
-                echo "Failed to delete the existing Peach folder. Copy operation aborted."
+                print_error "Failed to delete the existing Peach folder. Copy operation aborted."
                 exit 1
             fi
         elif [[ "$user_choice" == "n" || "$user_choice" == "no" ]]; then
@@ -68,7 +83,7 @@ copy_new_peach() {
     if [ $? -eq 0 ]; then
         echo "Copy operation completed successfully."
     else
-        echo "Copy operation failed."
+        print_error "Copy operation failed."
     fi
 }
 
@@ -85,7 +100,7 @@ check_pyyaml_installed() {
         echo "PyYAML is not installed. Installing now..."
         pip install PyYAML
         if [ $? -ne 0 ]; then
-            echo "Failed to install PyYAML. Please install it manually."
+            print_error "Failed to install PyYAML. Please install it manually."
             exit 1
         fi
     fi
@@ -108,7 +123,7 @@ download_ese() {
         if [[ -n "$user_input_manifest" ]]; then
             break
         else
-            echo "Invalid selection. Please try again."
+            print_warning "Invalid selection. Please try again."
         fi
     done
 
@@ -159,7 +174,7 @@ prompt_build_command() {
     elif [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#build_commands[@]}" ]; then
         user_input_build_cmd=${build_commands[$choice-1]}
     else
-        echo "Invalid selection. Please try again."
+        print_warning "Invalid selection. Please try again."
         prompt_build_command
     fi
 }
@@ -170,7 +185,6 @@ compile() {
 	local starting_cwd=$(pwd)
     
     cd $BASE_ESE_FOLDER
-
 
     # Loop to allow re-compilation based on user input
     while true; do
@@ -215,7 +229,7 @@ ask_for_num_of_instances() {
 
     # Check if the input is a valid number
     if ! [[ "$input" =~ ^[0-9]+$ ]]; then
-        echo "Error: Please enter a valid number."
+        print_warning "Error: Please enter a valid number."
         ask_for_num_of_instances  # Recursive call to ask again
     else
         num=$input
@@ -229,7 +243,7 @@ clone() {
 	
     sudo chown -R secop:secop "$BASE_ESE_FOLDER"
 
-    echo "If you have some manual changes to do in the code, this is the time!"
+    print_warning "If you have some manual changes to do in the code, this is the time!"
 
     ask_for_num_of_instances
 
@@ -270,7 +284,7 @@ choose_yaml_file() {
         local selected_relative_path="${selected_yaml#$base_dir/}"
         echo "You have selected: config/$selected_relative_path"
     else
-        echo "Invalid selection. Exiting."
+        print_error "Invalid selection. Exiting."
         exit 1
     fi
 
@@ -338,7 +352,7 @@ start_zabbix() {
         if is_zabbix_agent_running; then
             echo "Zabbix agent started successfully."
         else
-            echo "Failed to start Zabbix agent."
+            print_warning "Failed to start Zabbix agent."
         fi
     else
         echo "Zabbix agent is already running."
@@ -358,7 +372,7 @@ remove_directory() {
         if [ $? -eq 0 ]; then
             echo "Unmounted successfully."
         else
-            echo "Failed to unmount $MOUNT_POINT. Aborting removal of directory."
+            print_error "Failed to unmount $MOUNT_POINT. Aborting removal of directory."
             exit 1
         fi
     fi
@@ -400,7 +414,7 @@ export_clang() {
         # Use sed to modify the CC line in build.sh to use clang
         sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
         if [ $? -ne 0 ]; then
-            echo "Failed to modify the compiler setting in build.sh."
+            print_error "Failed to modify the compiler setting in build.sh."
             exit 1
         else
             echo "Compiler set to clang in build.sh."
@@ -430,7 +444,6 @@ check_and_setup_repo() {
         exit 1
     fi
 }
-
 
 main_flow() {
     check_and_setup_repo
@@ -507,7 +520,7 @@ main() {
             only_compile_flow
             ;;
         *)
-            echo "Invalid choice. Exiting."
+            print_error "Invalid choice. Exiting."
             exit 1
             ;;
     esac
