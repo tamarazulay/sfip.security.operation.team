@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="UEP_DM" mutable="true">
+		<Blob name="data" length="776" valueType="hex"  mutable="true" />
+	</DataModel>
+
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="UEP_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>

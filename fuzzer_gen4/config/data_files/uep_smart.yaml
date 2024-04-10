@@ -1,0 +1,19 @@
+feature: uep
+inject_method:
+  external: bb
+flow: full_flow
+project: lnl_osse # TODO
+
+host_data:
+  is_peach: true # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: true
+    is_feedback: false
+    is_simics_feedback: false
+    is_semi_smart: false
+
+  data_model: UEP_DM
+  xml_path: data/data_files/uep.xml
+  crack_path:
+    - data/data_files/uep.bin
+  strategy: shuffle

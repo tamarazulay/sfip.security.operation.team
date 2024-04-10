@@ -37,7 +37,11 @@ class AbstractTestClass(ABC):
                                                     os.path.abspath(curr_dir))))))
         self.instance_id = str(self.instance)[3:]
         self.create_monitor_file()
-        self.single_port= 1235 + int(self.instance_id)
+        try:
+            port_offset = int(self.instance_id)
+        except:
+            port_offset = 0
+        self.single_port = 1235 + port_offset
         self.data_from_test = data
         self.simics_handler = SimicsHandler()
         self.simics_handler.project = self.data_from_test.project
