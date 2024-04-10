@@ -42,8 +42,8 @@ class ProjectConfig:
     feedback_env_to_cpu = {
         "standalone": "esesbx.ese.processor0.core[0][0]",
         "mtl"       : "esesbx.ese.processor0.core[0][0]",
-        "lnl_m"     : "esesbx.ese.processor0.core[0][0]",
-        "lnl_osse"  : "esesbx.ese.processor0.core[0][0]"
+        "lnl_m"     : "lnl.mb.south.ese.processor0.core[0][0]",
+        "lnl_osse"  : "lnl.mb.south.osse.processor0.core[0][0]"
     }
 
 

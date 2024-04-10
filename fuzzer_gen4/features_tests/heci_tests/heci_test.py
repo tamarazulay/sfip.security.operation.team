@@ -88,13 +88,12 @@ class HeciUtils():
 
     def send_msg(self, full_msg, data):
         
-        full_msg.val = (ctypes.c_uint8 * ctypes.sizeof(full_msg))(*data)
-        full_msg.header.flags = 0
-        # if(full_msg.header.host_id >= 100 or full_msg.header.host_id <= 114):
-        #     full_msg.header.host_id = 115       
-        
-        HeciAux.print_ctypes_obj(full_msg, True)
-        self.heci_exerciser.heci_simics_drv.dram_send(full_msg.val)
+        data_new= bytearray(data)
+        data_new[8] = 0x0
+        data_new[9] = 0x0
+        data_new[10] = 0x0
+        data_new[11] = 0x0
+        self.heci_exerciser.heci_simics_drv.dram_send(bytes(data_new))
         self.heci_exerciser.update_dram_ctrl("host_to_fw_counter_wr")
         self.heci_exerciser.set_host_csr(H_IG=1)
 
