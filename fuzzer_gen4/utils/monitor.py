@@ -59,6 +59,7 @@ class Monitor:
         new_last_number =  self.last_line_number + len(tail_output)
         if new_last_number > self.last_line_number:
             self.last_line_number = new_last_number
+            self.last_lines_numbers.append(self.last_line_number)
         
         # Process the new lines
         for line in tail_output:
@@ -71,11 +72,12 @@ class Monitor:
     
     def wait_for_log(self, requested_string, expected_num_of_strings = 1, timeout = 30):
         start_time = time.time()
-
+        self.last_lines_numbers = []
+        
         while True:
             elapsed_time = time.time() - start_time
             if elapsed_time >= timeout:
-                add_info_message("Timeout reached. Exiting.")
+                add_info_message("[wait_for_log] Timeout reached. Exiting.")
                 break
 
             found_lines = self.read_log(requested_string)
@@ -85,5 +87,7 @@ class Monitor:
                 return True
             else:
                 time.sleep(1)  # Wait for 1 second before retrying
+        
         self.last_line_number = 1
+        add_info_message(f'[wait_for_log] Last Lines: {self.last_lines_numbers}')
         return False
