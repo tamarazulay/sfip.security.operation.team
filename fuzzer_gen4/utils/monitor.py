@@ -55,8 +55,15 @@ class Monitor:
         tail_process = subprocess.Popen(['tail', '-n', '+' + str(self.last_line_number), self.ese_log], stdout=subprocess.PIPE)
         tail_output = tail_process.communicate()[0].decode().splitlines()
 
+        new_lines = len(tail_output)
+        if  new_lines == 0:
+            tail_process.stdout.close()
+            tail_process.kill()
+            tail_process = subprocess.Popen(['tail', '-n', 10, self.ese_log], stdout=subprocess.PIPE)
+            tail_output = tail_process.communicate()[0].decode().splitlines()
+        
         # Update the last line number
-        new_last_number =  self.last_line_number + len(tail_output)
+        new_last_number =  self.last_line_number + new_lines
         if new_last_number > self.last_line_number:
             self.last_line_number = new_last_number
             self.last_lines_numbers.append(self.last_line_number)
