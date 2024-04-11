@@ -59,7 +59,7 @@ class Monitor:
         if  new_lines == 0:
             tail_process.stdout.close()
             tail_process.kill()
-            tail_process = subprocess.Popen(['tail', '-n', 10, self.ese_log], stdout=subprocess.PIPE)
+            tail_process = subprocess.Popen(['tail', '-n', str(10), self.ese_log], stdout=subprocess.PIPE)
             tail_output = tail_process.communicate()[0].decode().splitlines()
         
         # Update the last line number
