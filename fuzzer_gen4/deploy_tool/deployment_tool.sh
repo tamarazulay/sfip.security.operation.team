@@ -155,6 +155,7 @@ declare -a build_commands=(
     "./build.sh -c simics_release -u aslr -r"
     "./build.sh -c ult -u aslr -r"
     "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c e2e2"
     # Add more default build commands as needed
 )
 
