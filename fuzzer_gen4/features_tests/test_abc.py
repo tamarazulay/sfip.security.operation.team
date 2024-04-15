@@ -8,6 +8,7 @@ import signal
 import struct
 import shutil
 import ctypes
+import hashlib
 from pathlib import Path
 
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))

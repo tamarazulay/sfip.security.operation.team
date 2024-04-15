@@ -53,10 +53,14 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
             
             found_halt = self.monitor.wait_for_log(self.expected_print[0], timeout=240)
             
-            if self.monitor.is_crashed() or not found_halt:
+            if self.monitor.is_crashed():
                 self.crash_flow()
-                add_info_message('[manifest_fwu_test] Exiting execute test')
+                add_info_message('[OsseMfstFullFlowAbstractTest] Exiting execute test')
                 return TestStatus.TEST_FAILED
+
+            if not found_halt:
+                self.save_buffer()
+                add_info_message('[OsseMfstFullFlowAbstractTest] Simics has booted with the fuzzed testcase. Saved it for later review')
 
             data = self.simics_handler.verify_docker_alive_return_container_id()
             while data != "":
@@ -64,7 +68,7 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
                 self.simics_handler.quit_simics()
                 data = self.simics_handler.verify_docker_alive_return_container_id()
 
-            shutil.copy(self.spi_image_backup_path, self.spi_image_path,)
+            shutil.copy(self.spi_image_backup_path, self.spi_image_path)
 
             time.sleep(3)
             return TestStatus.TEST_PASSED
@@ -72,3 +76,23 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
         except Exception as err:
             add_exception_message(f"[OsseMfstFullFlowAbstractTest] Exception in execute_test!!!\n {err}")
             return TestStatus.TEST_ERROR
+
+    def save_buffer(self):
+        try:
+            dst_folder = Path('/mnt/c/boot_buffers')
+            buffer_src = Path('last_test_case.bin')
+            
+            # Read the contents of the file and compute the SHA-256 hash
+            with open(buffer_src, 'rb') as f:
+                file_contents = f.read()
+                file_hash = hashlib.sha256(file_contents).hexdigest()
+
+            # Use hash for unique naming
+            new_file_name = f"{file_hash}{buffer_src.suffix}"
+            
+            dst_folder.mkdir(parents=True, exist_ok=True)
+            dst_file = dst_folder / new_file_name
+            shutil.copy2(buffer_src, dst_file)
+            
+        except Exception as e:
+            add_info_message(f'[save_buffer] Something got wrong while saving buffer.\n{e}')

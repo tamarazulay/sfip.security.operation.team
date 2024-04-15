@@ -99,7 +99,10 @@ class BlackBoxUtils:
             original_data = bytearray(f.read())
 
         # Check if the test case data and size are the same as the original section
-        if len(new_corrupted_data) == data_size and original_data[offset1:offset1 + data_size] == new_corrupted_data:
+        is_same_buffer = len(new_corrupted_data) == data_size and original_data[offset1:offset1 + data_size] == new_corrupted_data
+        is_same_until_data_size = original_data[offset1:offset1 + data_size] == new_corrupted_data[:data_size]
+        
+        if is_same_buffer or is_same_until_data_size:
             add_info_message("[corrupt_data_fullflow] Test case is identical to the original section. Skipping.")
             return -1
 
