@@ -814,6 +814,11 @@ namespace Peach.Core.Dom
 
 					return _value;
 				}
+				catch(Exception e)
+				{
+					Console.Write(e.Message);
+					return new BitStream();
+				}
 				finally
 				{
 					// Restore values

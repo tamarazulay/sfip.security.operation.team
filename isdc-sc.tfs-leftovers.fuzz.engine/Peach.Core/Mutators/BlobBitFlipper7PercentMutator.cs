@@ -56,7 +56,7 @@ namespace Peach.Core.Mutators
             length = obj.Value.LengthBits;
             name = "BlobBitFlipper7PercentMutator";
             //according to Coupon collector's problem - statistical number of option to cover all buffer option is n*log(n)
-            countMax = 500000;
+            countMax = 1;
 
         }
 
