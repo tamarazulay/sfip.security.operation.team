@@ -423,6 +423,42 @@ export_clang() {
     fi
 }
 
+enable_ubsan() {
+    print "UBSAN Enablement"
+
+    # Define the CMake file path
+    CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
+
+    # Define the pattern to search for
+    PATTERN="efw_config(SANITIZER_HALT   ubsan"
+
+    # Extract the current value (ON or OFF)
+    CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
+
+    # Check if the current value was found
+    if [ -z "$CURRENT_VALUE" ]; then
+        print_error "The UBSAN enablement pattern was not found in the CMake file."
+        return
+    fi
+
+    # Ask the user if they want to change the value
+    echo "The current value for UBSAN SANITIZE is $CURRENT_VALUE."
+    read -p "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " user_response
+
+    # Determine the new value based on user input
+    NEW_VALUE="OFF"
+    if [ -z "$user_response" ] || [[ "$user_response" =~ ^[Yy]$ ]]; then
+        NEW_VALUE="ON"
+    fi
+
+    # Replace the value in the CMake file
+    sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
+
+    # Inform the user of the change
+    echo "The value for UBSAN SANITIZE is now $NEW_VALUE."
+
+}
+
 check_and_setup_repo() {
     print "Check repo command exists"
 
@@ -452,6 +488,7 @@ main_flow() {
     remove_directory "$BASE_ESE_FOLDER"
     download_ese
     get_fuzzer
+    enable_ubsan
     export_clang
     compile
     open_simics
@@ -483,6 +520,7 @@ update_fuzzer_flow() {
 }
 
 only_compile_flow() {
+    enable_ubsan
     export_clang
     compile
 }
