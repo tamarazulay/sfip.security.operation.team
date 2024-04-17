@@ -1,13 +1,14 @@
-from pathlib import Path
 import os
 import inspect
 import sys
+import argparse
+import importlib
+
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 sys.path.append(curr_dir)
-import argparse
-import utils.log_wrapper as log
-import features_tests
 
+import utils.log_wrapper as log
+import utils.config_parser as pars
 # ====================== functions ======================
 
 def parse_args(): 
@@ -18,83 +19,78 @@ def parse_args():
     parser.add_argument("--config_path", default="fuzz_config.yaml", type=str, 
                         help="path to yaml configuration file")
     parser.add_argument('--slave', action='store_true', help='Trigger slave mode. Default: master')
-    
+    parser.add_argument('--seed', type=int, help='An optional number argument.', required=False)
+    parser.add_argument('--iter_number', type=int, help='An optional number argument.', required=False)
+
     args = None
     args = parser.parse_args(sys.argv[1:])
-       
-    if len(sys.argv) > 1: 
-        args = parser.parse_args(sys.argv[1:])
-    try:    # if reloaded with gdb scope, original argv is passed via saved_args variable
-        if len(saved_args) >= 1:
-            args = parser.parse_args(saved_args) 
-    except NameError:
-        pass
 
-    global config_path
-    # if not hasattr(args, 'config_path'):
-    #     raise Exception('Missing config path')
-
-    return args.config_path, args.slave
+    return args
 
 
-def main(config_path, slave):
+def main():
     config_to_test_case = {
-    "feature.manifest_flow.full_flow":              features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest,
-    "feature.manifest_flow.black_box":              features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest,
-    "feature.bpdt_flow.black_box":                  features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest,
-    "feature.cpd_flow.black_box":                   features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest,
-    "feature.fpf_flow.black_box":                   features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest,
-    "feature.ip_com_flow.black_box":                features_tests.ip_com.ip_com_bbox_test.IpComBboxTest,
-    "feature.heci_flow.black_box":                  features_tests.heci_tests.heci_test.HeciTest,
-    "feature.heci_client_full_message_flow.full_flow":   features_tests.heci_tests.heci_full_flow_test.HeciFullFlowTest,
-    "feature.spdm_get_measurements_unsigned_flow.full_flow": features_tests.heci_tests.spdm_get_measurements_unsigned_test.SpdmGetMeasurementsUnsignedTest,
-    "feature.spdm_get_measurements_signed_flow.full_flow":  features_tests.heci_tests.spdm_get_measurements_signed_test.SpdmGetMeasurementsSignedTest,
-    "feature.storage_flow.full_flow":               features_tests.storage.storage_full_flow_test.StorageFullFlowTest,
-    "feature.oem_manifest_flow.full_flow":          features_tests.data_files.oem_km_test.OemKmTest,
-    "feature.osse_bpdt_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.osrt_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.ossr_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.ossr_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.osrt_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oskm_cpd_flow.full_flow":              features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oskm_mfst_flow.full_flow":             features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.layout_pointer_flow.full_flow":        features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest,
-    "feature.oem_debug_unlock_flow.full_flow":      features_tests.data_files.debug_unlock_test.DebugUnlockTest,
-    "feature.uep_flow.full_flow":                   features_tests.data_files.uep_test.UepTest,
-
+    "feature.manifest_flow.full_flow":              "features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest",
+    "feature.manifest_flow.black_box":              "features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest",
+    "feature.bpdt_flow.black_box":                  "features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest",
+    "feature.cpd_flow.black_box":                   "features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest",
+    "feature.fpf_flow.black_box":                   "features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest",
+    "feature.ip_com_flow.black_box":                "features_tests.ip_com.ip_com_bbox_test.IpComBboxTest",
+    "feature.heci_flow.black_box":                  "features_tests.heci_tests.heci_test.HeciTest",
+    "feature.heci_client_full_message_flow.full_flow":   "features_tests.heci_tests.heci_full_flow_test.HeciFullFlowTest",
+    "feature.spdm_get_measurements_unsigned_flow.full_flow": "features_tests.heci_tests.spdm_get_measurements_unsigned_test.SpdmGetMeasurementsUnsignedTest",
+    "feature.spdm_get_measurements_signed_flow.full_flow":  "features_tests.heci_tests.spdm_get_measurements_signed_test.SpdmGetMeasurementsSignedTest",
+    "feature.storage_flow.full_flow":               "features_tests.storage.storage_full_flow_test.StorageFullFlowTest",
+    "feature.oem_manifest_flow.full_flow":          "features_tests.data_files.oem_km_test.OemKmTest",
+    "feature.osse_bpdt_flow.full_flow":             "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.osrt_cpd_flow.full_flow":              "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.ossr_cpd_flow.full_flow":              "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.ossr_mfst_flow.full_flow":             "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.osrt_mfst_flow.full_flow":             "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.oskm_cpd_flow.full_flow":              "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.oskm_mfst_flow.full_flow":             "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.layout_pointer_flow.full_flow":        "features_tests.osse_tests.osse_abstract_test.OsseMfstFullFlowAbstractTest",
+    "feature.oem_debug_unlock_flow.full_flow":      "features_tests.data_files.debug_unlock_test.DebugUnlockTest",
+    "feature.uep_flow.full_flow":                   "features_tests.data_files.uep_test.UepTest",
     }
 
-    import utils.config_parser as pars
-    config = pars.parse_config(config_path, slave)
-    test_case = f"{config.feature}_{config.flow}"
-    if(test_case == "heci"):
-       pass#
-    log.add_info_message(f"[runner] Test to run: {test_case}")
-    config_to_test_case[f'{test_case}'](config).run_test()
+    args = parse_args()
 
+    # Parse the configuration file
+    config = pars.parse_config(args.config_path, args.slave)
+    test_case_key = f"{config.feature}_{config.flow}"
 
-def import_all_test():
-    """
-    import all test cases 
-    """
-    import features_tests.manifest_tests.manifest_fwu_test as   manifest_fwu_test   
-    import features_tests.manifest_tests.manifest_fwu_full_flow_test 
-    import features_tests.fpf_tests.fpf_bbox_test
-    import features_tests.ip_com.ip_com_bbox_test
-    import features_tests.storage.storage_full_flow_test
-    import features_tests.heci_tests.heci_test
-    import features_tests.heci_tests.heci_full_flow_test
-    import features_tests.heci_tests.spdm_get_measurements_unsigned_test
-    import features_tests.heci_tests.spdm_get_measurements_signed_test
-    import features_tests.data_files.oem_km_test
-    import features_tests.manifest_tests.cpd_fwu_test
-    import features_tests.manifest_tests.bpdt_fwu_test
-    import features_tests.osse_tests.osse_abstract_test
-    import features_tests.data_files.debug_unlock_test
-    import features_tests.data_files.uep_test
+    if args.seed:
+        config.host_data.seed = args.seed
+
+    if args.iter_number:
+        config.host_data.iter_number = args.iter_number    
+
+    # Log the test case to run
+    print(f"[runner] Test to run: {test_case_key}")
+
+    # Get the test case class from the configuration mapping
+    test_case_class_path = config_to_test_case.get(test_case_key)
+    if not test_case_class_path:
+        print(f"[runner] Test case not found for key: {test_case_key}")
+        return
+
+    # Dynamically import the test case class
+    module_name, class_name = test_case_class_path.rsplit('.', 1)
+    print(f'[runner] module_name: {module_name}')
+    print(f'[runner] class_name: {class_name}')
+
+    try:
+        test_module = importlib.import_module(module_name)
+        test_class = getattr(test_module, class_name)
+    except (ImportError, AttributeError) as e:
+        print(f"[runner] Error importing test case: {e}")
+        return
+
+    # Instantiate and run the test case
+    test_instance = test_class(config)
+    test_instance.run_test()
 
 
 if __name__ == '__main__':
-    config_path, slave = parse_args()
-    import_all_test()
-    main(config_path, slave)
+    main()
