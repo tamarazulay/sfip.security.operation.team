@@ -461,6 +461,8 @@ namespace DataModelTestController
                 try
                 {
                     mutator.sequentialMutation(dataElement);
+                    //make sure peach successfully created the data mutation serialized
+                    DMUtils.GetSerializedData(dataModel);
                     //Console.WriteLine(  System.Text.Encoding.Default.GetString(DMUtils.GetSerializedData(dataModel)));
                     fuzzed_element_by_mutator.Add(new Elem_And_Mutator(dataElement.name, dataElement.fullName, mutator.name));
                 }
