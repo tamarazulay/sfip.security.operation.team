@@ -288,7 +288,7 @@ class AbstractTestClass(ABC):
 
     def crash_flow(self):
         add_info_message('[TestABC] Starting Flow In Crash...')
-        send_mail_in_exception(fuzzer_dir)
+        send_mail_in_exception(self.instance)
         add_info_message('[TestABC] Flow In Crash Completed')
 
     def rerun(self):
