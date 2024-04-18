@@ -50,7 +50,7 @@ public class SmartHandler : BaseHandler
         LogLine("File created successfully.");
     }
 
-    protected override byte[] HandleGenerateModel()
+    protected override byte[] HandleGenerateModel(byte[] buff_msg)
     {
         //in the generate we will get id in the  buffer and check if need to create a new one or not
         try

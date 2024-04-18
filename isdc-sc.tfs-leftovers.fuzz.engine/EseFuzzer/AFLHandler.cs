@@ -15,6 +15,7 @@ using EseFuzzer;
 using Peach.Core.Mutators;
 using static EseFuzzer.CommandDataStruct;
 using Peach.Core.IO;
+using System.Xml.Schema;
 
 public class AFLHandler : BaseHandler
 {
@@ -25,7 +26,7 @@ public class AFLHandler : BaseHandler
     string outdir = @"AFL\Output_{0}";
     IDictionary<string, byte[]> tests = new Dictionary<string, byte[]>();
     private Dictionary<uint, AFLTestController> AFLTestControllerDict = new Dictionary<uint, AFLTestController>();
-
+    private uint max_data_len = 0;
 
     public AFLHandler(string data_model_name, string ip, int seed = 0, int iteration_number = 0)
     {
@@ -64,11 +65,12 @@ public class AFLHandler : BaseHandler
         File.WriteAllBytes(filePath, bin_data);
         LogLine("File created successfully.");
     }
-    protected override byte[] HandleGenerateModel()
+    protected override byte[] HandleGenerateModel(byte[] buff_msg)
     {
         //in the generate we will get id in the  buffer and check if need to create a new one or not
         try
         {
+            max_data_len = (uint)BitConverter.ToInt32(buff_msg.Skip(8).Take(4).ToArray(), 0);
             //string crack_bin_file = string.Format(crack_bin_base_name, i);
             if (AFLTestControllerDict.Count < IDList.Count)
             {
@@ -147,19 +149,14 @@ public class AFLHandler : BaseHandler
 
                 if (testCase == null)
                     return GenerateResponseToClient(command: FuzzerCommand.GET_TEST_CASE, status: FuzzerStatus.Success, data: null).ToByteArray(); //no more test cases left. exit the "do-while" and continue the application.
-
-                if ((data_model_name == "ESE_MANIFEST_DM" && testCase.Length > original_bin_size) ||
-                    data_model_name == "IPCOM_HDR_DM" && testCase.Length > 1000)
+                if(testCase.Length > max_data_len && max_data_len !=0 )
                 {
-                    LogLine("[HandleGetTestCase] resizing data! from: " + testCase.Length + " to:" +original_bin_size, file: true, console: true);
-                    if (data_model_name == "IPCOM_HDR_DM") original_bin_size = 1000;
-                    System.Array.Resize(ref testCase, original_bin_size);
+                    LogLine("[HandleGetTestCase] resizing data! from: " + testCase.Length + " to:" + max_data_len, file: true, console: true);
+                    System.Array.Resize(ref testCase, (int)max_data_len);
                 }
-                if(data_model_name == "HECI" && testCase.Length > (1 * 1024))
+                else
                 {
-                    LogLine("[HandleGetTestCase] resizing data! from: " + testCase.Length + " to:" + 1*1024, file: true, console: true);
-
-                    System.Array.Resize(ref testCase, 1 * 1024);
+                    LogLine("[HandleGetTestCase] no need to resize the data! len = : " + testCase.Length, file: true, console: true);
                 }
 
                 uint test_case_id = AFLTestControllerDict.FirstOrDefault(x => x.Value == current_AFL_TestController).Key;

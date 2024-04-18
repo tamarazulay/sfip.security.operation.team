@@ -54,7 +54,7 @@ class AbstractTestClass(ABC):
         self.rc = None
         self.ids = None
         self.is_post_test_done = False
-
+        self.max_data_size = 0
         self.data_generator = None
         self.monitor = Monitor(ese_env=self.data_from_test.project)
         self.feedback_interface = FeedbackInterface(self.data_from_test)
@@ -165,7 +165,7 @@ class AbstractTestClass(ABC):
 
                 if self.data_from_test.host_data.strategy:
                     self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
-                self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc)
+                self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc , self.max_data_size)
             
         except Exception as e:
             add_exception_message(f"[TestABC] Exception in pre_test\n{e}")

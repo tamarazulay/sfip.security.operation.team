@@ -39,7 +39,6 @@ namespace EseFuzzer
         protected DMTestController.TestStrategy fuzzStrategy = DMTestController.TestStrategy.Shuffle;
         protected List<uint> IDList = new List<uint>();
         private const int MAX_SAVED_FILES = 2000;
-        protected int original_bin_size = 0;
 
         public enum FuzzerCommand : uint
         {
@@ -163,7 +162,7 @@ namespace EseFuzzer
                     case FuzzerCommand.SET_BITMAP:
                         return HandleSetBitMap(buff_msg);
                     case FuzzerCommand.GENERATE_MODEL:
-                        return HandleGenerateModel();
+                        return HandleGenerateModel(buff_msg);
                     default: return null;
 
                 }
@@ -197,8 +196,6 @@ namespace EseFuzzer
             try
             {
                 var bin_data = buff_msg.Skip(8).Take(size - 8).ToArray();
-                if (bin_data.Length > original_bin_size)
-                    original_bin_size = bin_data.Length;
                 using (SHA256 sha256 = SHA256.Create())
                 {
                     // Compute hash from the byte array
@@ -283,7 +280,7 @@ namespace EseFuzzer
 
         protected abstract byte[] HandleSetBitMap(byte[] buff_msg);
 
-        protected abstract byte[] HandleGenerateModel();
+        protected abstract byte[] HandleGenerateModel(byte[] buff_msg);
 
         protected CommandStruct GenerateResponseToClient(FuzzerCommand command, FuzzerStatus status, byte[] data)
         {

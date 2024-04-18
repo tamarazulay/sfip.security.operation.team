@@ -13,7 +13,9 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
         # The next field is the only change between all OSSE tests. Every test will fill this field with its own data.
         self.data_for_all_tests = get_all_osse_info('../build')
         self.data_to_corrupt = self.data_for_all_tests[self.data_from_test.feature]
-        print(self.data_to_corrupt)
+        self.max_data_size = self.data_to_corrupt.get("max_length")
+        print(f'data:\n {self.data_to_corrupt}')
+        print(f'max_data_size:\n {(self.max_data_size)}')
         
     def pre_test(self):
         self.extracted_osse = extract_data_from_bin_file(bin_file=self.spi_image_path,

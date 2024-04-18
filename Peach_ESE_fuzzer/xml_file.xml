@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+  <DataModel name="BPDT_DM" >
+    <Number name="Signature" size="32" signed="false" valueType="hex"/>
+    <Number name="DescriptorCount" size="16" signed="false" valueType="hex" endian="little">
+      <Relation of="Entries" type="count"/>
+    </Number>
+    <Number name="Version" size="8" signed="false" valueType="hex" />
+    <Number name="BpdtConfig" size="8" signed="false" valueType="hex" />
+
+    <Number name="Crc32" size="32"  signed="false"  valueType="hex" /> <!--IMPORTANT! crc check should be commented in fw code-->
+     <Number name="IfwiVersion" size="32"  signed="false" valueType="hex" />
+    <Blob name="Reserved" length="8" valueType="hex" />
+
+    <Block name="Entries" minOccurs="1" >
+      <Block name="entry" >
+					<Number name="Type" size="32"  signed="false" valueType="hex" />
+					<Number name="Sub_partition_offset" size="32" signed="false" valueType="hex" />
+					<Number name="Sub_partition_length" size="32"  signed="false" valueType="hex" />
+      </Block>
+    </Block>
+  </DataModel>
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="BPDT_DM"/> 
+
+			</Action> 
+		</State> 
+	</StateModel>
+<!-- <StateModel name="TheState" initialState="Initial"> -->
+		<!-- <State name="Initial"> -->
+			<!-- <Action type="output"> -->
+				<!-- <DataModel ref="ESE_MANIFEST_DM"/> -->
+			<!-- </Action> -->
+		<!-- </State> -->
+	<!-- </StateModel> -->
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+
+	
+	</Test>
+
+
+</Peach>

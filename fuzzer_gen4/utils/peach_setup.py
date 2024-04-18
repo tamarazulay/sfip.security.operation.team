@@ -238,10 +238,10 @@ class PeachSmartFuzzer:
         add_info_message('[PeachSetup] Done Sending Strategy to server')
         print()
 
-    def send_smart_fuzzer_generate_model(self, soc):
+    def send_smart_fuzzer_generate_model(self, soc , max_data_size = 0):
         print()
         add_info_message('[PeachSetup] Sending generate model to server')
-        msg = pack("<ii", int(SmartFuzzerCommand.GENERATE_MODEL.value),int(8))
+        msg = pack("<iii", int(SmartFuzzerCommand.GENERATE_MODEL.value),int(12), max_data_size)
         data = self.send_and_receive_data(soc, msg, non_blocking=True)
         add_info_message('[PeachSetup] Done Sending generate model')
         print()
