@@ -39,9 +39,23 @@ def parse_spi_image_map(map_file):
 
     return area_dicts
 
+def get_max_len(map_data , key, start):
+    temp = list(map_data) 
+    try: 
+        map_value = map_data.get(temp[temp.index(key) + 1],[])[0] 
+        next_address_start = int(map_value['Start'], 16)
+        res = next_address_start - start
+    except (ValueError, IndexError): 
+        res = None
+    if(res is None or res > int(map_value['Length'],16)):
+        res = int(map_value['Length'],16)
+    return res
+
 def get_image_layout_info(map_data, spi_image_path):
     layout_table = map_data.get("OSSE Layout Table", [])[0]
     layout_table_copy = map_data.get("OSSE Layout Table copy", [])[0]
+    layout_table_len = get_max_len(map_data= map_data, key = "OSSE Layout Table", start=int(layout_table['Start'], 16)) or layout_table['Length']
+   
     
     # Read data_size from spi_image.bin at offset1
     with open(spi_image_path, 'rb') as spi_image:
@@ -53,27 +67,33 @@ def get_image_layout_info(map_data, spi_image_path):
         "name": "image_layout",
         "offset1": int(layout_table['Start'], 16),
         "offset2": int(layout_table_copy['Start'], 16),
-        "data_size": data_size
+        "data_size": data_size,
+        "max_length": layout_table_len
     }
 
 def get_osse_bpdt_info(map_data, spi_image_path):
+    bpdt_max_len = get_max_len(map_data= map_data, key = "OSSE Boot Partition 1", start=int(map_data['OSSE Boot Partition 1'][0]['Start'], 16)) or int(map_data['OSSE Boot Partition 1'][0]['Length'], 16)
+
     res = {
         "name": "bpdt",
         "offset1": int(map_data['OSSE Boot Partition 1'][0]['Start'], 16),
         "offset2": int(map_data['OSSE Boot Partition 2'][0]['Start'], 16),
+        "max_length": bpdt_max_len
     }
     res["data_size"] = parse_osse_bpdt(spi_image_path, res['offset1'])
     return res
 
 def get_cpd_mfst_info(map_data, spi_image_path, fullname, shortname):
     NAME_IN_MAP = fullname
-    
+    max_len = get_max_len(map_data= map_data, key = NAME_IN_MAP, start=int(map_data[NAME_IN_MAP][0]['Start'], 16)) or int(map_data[NAME_IN_MAP][0]['Length'], 16)
+
     res_cpd = {
         "name": "cpd",
         "offset1": int(map_data[NAME_IN_MAP][0]['Start'], 16),
         "offset2": int(map_data[NAME_IN_MAP][1]['Start'], 16),
+        "max_length": max_len
     }
-    
+
     parsed_cpd = parse_cpd(spi_image_path, res_cpd['offset1'], shortname)
     
     res_cpd['data_size'] = parsed_cpd['cpd_size']
@@ -82,7 +102,8 @@ def get_cpd_mfst_info(map_data, spi_image_path, fullname, shortname):
         "name": "mfst",
         "offset1": res_cpd['offset1'] + parsed_cpd['mfst_offset'],
         "offset2": res_cpd['offset2'] + parsed_cpd['mfst_offset'],
-        "data_size": parsed_cpd['mfst_size']
+        "data_size": parsed_cpd['mfst_size'],
+        "max_length": max_len - parsed_cpd['mfst_offset']
     }
     
     return res_cpd, res_mfst

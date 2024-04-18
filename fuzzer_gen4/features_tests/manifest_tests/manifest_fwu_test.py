@@ -14,7 +14,8 @@ class ManifestFwuTest(AbstractTestClass):
         self.dict_offset = {}
     def pre_test(self):
         #TODO: Dynimically get the ese_image from BBox
-        self.get_ese_image()
+        ese_size = self.get_ese_image()
+        self.max_data_size = ese_size
         super().pre_test()
         self.dict_offset = split_features_into_bin_files()
         self.offset = self.dict_offset["MANIFEST_DM"].get('offset')
@@ -94,3 +95,5 @@ class ManifestFwuTest(AbstractTestClass):
             spi_img.seek(ese_bpdt_address_in_file)
             with open('ese_image.bin', 'wb') as ese_img:
                 ese_img.write(spi_img.read(bpdt1_size))
+        return os.path.getsize('ese_image.bin')
+

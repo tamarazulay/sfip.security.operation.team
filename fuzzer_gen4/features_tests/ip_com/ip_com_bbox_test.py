@@ -5,7 +5,8 @@ class IpComBboxTest(AbstractTestClass):
         super().__init__(data)
         self.ese_log_path = self.monitor.ese_log
         self.data = data
-
+        self.max_data_size = 1000
+        
     def execute_test(self):
         add_info_message('[ip_com_bbox_test] Starting execute test...')
         try:

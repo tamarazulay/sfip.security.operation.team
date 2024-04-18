@@ -35,7 +35,7 @@ public class SemiSmartHandler : BaseHandler
         _ = StartServerAsync(ip, 8080);
     }
 
-    protected override byte[] HandleGenerateModel()
+    protected override byte[] HandleGenerateModel(byte[] buff_msg)
     {
         //generating Semi Smart Data Model
         try

@@ -11,7 +11,8 @@ class HeciFullFlowTest(AbstractTestClass):
         self.ese_log_path = self.monitor.ese_log
         self.heci_exerciser = None
         self.heci_utils = None 
-
+        self.max_data_size = 1024
+        
     def pre_test(self):
         
         heci_pre_test(new_port= self.single_port)

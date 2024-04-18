@@ -1,14 +1,12 @@
 import array
 from ..test_abc import *
-
+sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
+sys.path.append(os.path.join(curr_dir,'../../../core_ext/tests/utils/spdm_msrmnt'))
 try:
-    sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
-    sys.path.append(os.path.join(curr_dir,'../../../core_ext/tests/utils/spdm_msrmnt'))
     from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
     from spdm_msrmnt_tcp import TcpServer
-except:
+except Exception as err:
     pass
-
 
 SPDM_MSRMNT_HECI_CLIENT_ID = 2
 SIZE_1K = 1024
