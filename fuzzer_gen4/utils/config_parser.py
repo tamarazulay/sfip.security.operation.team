@@ -148,7 +148,7 @@ def verify_config():
     """
     return True
 
-def parse_config(config_file_path, slave): 
+def parse_config(args): 
     """
     Open the YAML file. Parse the file and set the config class accordingly. 
     No validation of settings correctness.  
@@ -156,7 +156,7 @@ def parse_config(config_file_path, slave):
     log.add_info_message('[ConfigParser] Starting to parse Yaml Configuration file')
     # ===== Open & Read YAML Configuration File =====
     try: 
-        with open(config_file_path, "r") as stream:
+        with open(args.config_path, "r") as stream:
             global yaml_data
             yaml_data = yaml.safe_load(stream)
 
@@ -224,7 +224,7 @@ def parse_config(config_file_path, slave):
     if data:
         host_data = HostData()
         
-        host_data.is_master = not slave
+        host_data.is_master = not args.slave
         host_data.peach_configuration = data.get('peach_configuration')
         host_data.is_peach = data.get('is_peach')
         host_data.data_model = data.get('data_model')
@@ -237,7 +237,15 @@ def parse_config(config_file_path, slave):
             host_data.seed = str(random.randint(0, (2**31)-1))
         else:
             host_data.seed = str(host_data.seed)
+
+        if args.seed:
+            host_data.seed = str(args.seed)
+
         host_data.iter_number = str(data.get('iter_number', 0))
+        
+        if args.iter_number:
+            host_data.iter_number = str(args.iter_number)
+
         temp_strategy = data.get('strategy')
         if temp_strategy and temp_strategy not in [s.name for s in strategy]:
             log_add_exception_and_exit(f"[ConfigParser] Could not translate strategy {temp_strategy} from YAML")

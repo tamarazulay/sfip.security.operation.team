@@ -293,10 +293,39 @@ choose_yaml_file() {
     YAML_FILE_PATH="config/$selected_relative_path"
 }
 
+inject_seed_or_iter_num() {
+    echo
+
+    # Prompt the user for a seed value
+    read -p "Enter a seed value (or press Enter to skip): " seed
+
+    # Check if the seed was provided
+    if [[ -n "$seed" ]]; then
+        echo "Seed provided: $seed"
+
+        # Prompt the user for an iteration number
+        read -p "Enter an iteration number (or press Enter to skip): " iteration_number
+
+        # Check if the iteration number was provided
+        if [[ -n "$iteration_number" ]]; then
+            if ! [[ "$iteration_number" =~ ^[0-9]+$ ]]; then
+                echo "Error: Iteration number must be a positive integer."
+                exit 1
+            fi
+            echo "Iteration number provided: $iteration_number"
+        else
+            echo "No iteration number provided. Continuing without an iteration number."
+        fi
+    else
+        echo "No seed provided. Continuing without a seed."
+    fi
+}
+
 deploy() {
 	print "Deploy"
 
     choose_yaml_file
+    inject_seed_or_iter_num
 
     # default_config_path="config/cpd/cpd_afl_random.yaml"
 
@@ -323,6 +352,16 @@ deploy() {
 	# Run the PowerShell script using Windows PowerShell and pass the arguments
 	# Construct the command
     command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\""
+
+    # Append the seed to the command if provided
+    if [[ -n "$seed" ]]; then
+        command+=" \"$seed\""
+    fi
+
+    # Append the iteration number to the command if provided
+    if [[ -n "$iteration_number" ]]; then
+        command+=" \"$iteration_number\""
+    fi
 
     # Print the command
     echo "Executing command: $command"

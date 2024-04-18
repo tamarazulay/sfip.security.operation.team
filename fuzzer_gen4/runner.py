@@ -57,14 +57,8 @@ def main():
     args = parse_args()
 
     # Parse the configuration file
-    config = pars.parse_config(args.config_path, args.slave)
+    config = pars.parse_config(args)
     test_case_key = f"{config.feature}_{config.flow}"
-
-    if args.seed:
-        config.host_data.seed = args.seed
-
-    if args.iter_number:
-        config.host_data.iter_number = args.iter_number    
 
     # Log the test case to run
     print(f"[runner] Test to run: {test_case_key}")
