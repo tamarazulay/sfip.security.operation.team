@@ -14,6 +14,9 @@ jobs:
   check-release-notes:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v2 # or @v3 for the latest version
+
       - name: Check if release_notes.txt is updated
         run: |
           git fetch origin main:main
