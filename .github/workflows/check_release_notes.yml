@@ -8,7 +8,7 @@ on:
 
 env:
   HTTP_PROXY: http://proxy-chain.intel.com:911
-  HTTPS_PROXY: http://proxy-chain.intel.com:911
+  HTTPS_PROXY: https://proxy-chain.intel.com:911
 
 jobs:
   check-release-notes:
