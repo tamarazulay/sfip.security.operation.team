@@ -6,6 +6,10 @@ on:
       - 'fuzzer_gen4/**'
       - '!fuzzer_gen4/release_notes.txt' # Exclude PRs that only modify the release notes
 
+env:
+  HTTP_PROXY: http://proxy-chain.intel.com:911
+  HTTPS_PROXY: http://proxy-chain.intel.com:911
+
 jobs:
   check-release-notes:
     runs-on: ubuntu-latest
