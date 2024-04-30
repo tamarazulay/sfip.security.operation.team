@@ -1,0 +1,25 @@
+name: Check Release Notes Update
+
+on:
+  pull_request:
+    paths:
+      - 'fuzzer_gen4/**'
+      - '!fuzzer_gen4/release_notes.txt' # Exclude PRs that only modify the release notes
+
+jobs:
+  check-release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Check if release_notes.txt is updated
+        run: |
+          git fetch origin main:main
+          DIFF=$(git diff --name-only main...HEAD -- fuzzer_gen4/)
+          if [[ "$DIFF" == *"release_notes.txt"* ]]; then
+            echo "Release notes updated."
+          else
+            echo "Error: Please update fuzzer_gen4/release_notes.txt with the new version number."
+            exit 1
+          fi
