@@ -1,0 +1,19 @@
+feature: osrt_mfst
+inject_method:
+  external: file
+flow: full_flow
+project: lnl_osse
+
+host_data:
+  is_peach: true # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: true
+    is_semi_smart: false
+
+  data_model: ESE_MANIFEST_DM
+  xml_path: data/osse/osrt_ossr_mfst.xml
+  crack_path: 
+    - extracted_osse.bin
+  strategy: shuffle

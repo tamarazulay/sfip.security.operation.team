@@ -1,0 +1,18 @@
+feature: storage
+inject_method:
+  external: file
+flow: full_flow
+project: lnl_m
+
+host_data:
+  is_peach: true # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: true
+    is_semi_smart: false
+
+  data_model: OEM_NVAR_TABLE_HEADER_DM
+  xml_path: data/storage/sphy.xml
+  # crack_path:   # The crack path is given dynamically in the test
+  strategy: shuffle
