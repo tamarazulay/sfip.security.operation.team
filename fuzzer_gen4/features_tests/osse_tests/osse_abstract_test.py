@@ -66,6 +66,7 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
                 add_info_message('[OsseMfstFullFlowAbstractTest] Simics has booted with the fuzzed testcase. Saved it for later review')
 
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+            self.feedback_interface.clear_bitmap()
 
             data = self.simics_handler.verify_docker_alive_return_container_id()
             while data != "":

@@ -31,7 +31,8 @@ class CorruptDataFiles(AbstractTestClass):
             add_info_message('[Corrupt_data_files] Finish - FW in GO IDLE')
             
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
-            
+            self.feedback_interface.clear_bitmap()
+
             self.simics_handler.quit_simics()
             
             return status

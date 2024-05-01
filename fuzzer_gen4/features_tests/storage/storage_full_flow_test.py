@@ -115,6 +115,7 @@ class StorageFullFlowTest(AbstractTestClass):
                 return TestStatus.TEST_FAILED
 
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+            self.feedback_interface.clear_bitmap()
 
             self.simics_handler.quit_simics()
             
