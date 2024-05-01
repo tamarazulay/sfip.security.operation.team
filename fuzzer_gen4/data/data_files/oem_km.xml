@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="MANIFEST_HEADER_RSA">
+		<Number name="header_type" size="32" signed="false" />
+		<Number name="header_size_dw" size="32" signed="false" endian="little" />
+		<Number name="header_version" size="32"  signed="false" />
+		<Flags name ="flags" size="32">
+			<Flag name ="pv_bit" position="0" size="1" />
+			<Flag name="reserved" position="1" size="30" />
+			<Flag name="debug_bit" position="31" size="1" />
+		</Flags>
+		<Number name="vendor" size="32" signed="false" />
+		<Number name="date" size="32" signed="false" />
+		<Number name="mfst_size_dw" size="32" signed="false" />
+		<Number name="header_id" size="32" signed="false" />
+		<Blob name="reserved1" length="4" mutable="false"/>
+		
+		<Number name="major" size="16" signed="false" />
+		<Number name="minor" size="16" signed="false" />
+		<Number name="hotfix" size="16" signed="false" />
+		<Number name="build" size="16" signed="false" />
+
+		<Number name="svn" size="32" signed="false" />
+		<Blob name="meu_kit_version" length="8" valueType="hex"  />
+		<Number name="meu_manifest_version" size="32" signed="false" />
+		<Number name="general_data" size="32" signed="false" />
+		<Blob name="reserved2" length="56" valueType="hex" mutable="false" />
+		<Number name="modulus_size_dw" size="32" signed="false" />
+		<Number name="exponent_size_dw" size="32" signed="false" />
+
+		<Blob name="public_key" length="384" valueType="hex" />
+		<Number name="exponent" size="32" signed="false" />
+		<Blob name="signature" length="384" valueType="hex" />
+	</DataModel>
+
+	<DataModel name="mfst_key_extension">
+		<Block name = "mfst_key_extension_block" >
+			<Number name="extension_type" size="32" signed="false"  />
+			<Number name="extension_length" size="32" signed="false" >
+				<Relation of="mfst_key_extension_block" type="size"/>
+			</Number>
+			<Number name="key_man_type" size="32" valueType="hex" />
+			<Number name="oem_id" size="16" valueType="hex" />
+			<Number name="key_man_id" size="8" signed="false" />
+			<Blob name="rsrvd" length="12" valueType="hex" mutable="false"/>
+			<Number name="num_of_keys" size="8" valueType="hex" >
+				<Relation of="key" type="count"/>
+			</Number>
+
+			<Block name="key" minOccurs="0">
+				<Number name="partition_id" size="16" signed="false"  />
+				<Number name="policy" size="8" signed="false"  />
+				<Number name="hash_algo" size="8" signed="false"  />
+				<Number name="osv_binding_id" size="32" signed="false"  />
+				<Blob name="key_hash" length="48" valueType="hex"  />
+			</Block>
+		</Block>
+	</DataModel>
+
+	<DataModel name="mfst_key_extension_sign"  >
+		<Block name = "mfst_key_extension_sign_block" >
+			<Number name="type" size="32" valueType="hex" />
+			<Number name="length" size="32" signed="false" endian="little">
+				<Relation of="mfst_key_extension_sign_block" type="size"/>
+			</Number>
+			<Number name="key_man_type" size="32" valueType="hex" />
+			<Number name="vcn" size="32" signed="false" />
+			<Number name="svn" size="32" signed="false" />
+			<Number name="part_id" size="8" valueType="hex" />
+			<Number name="rsrvd" size="8" valueType="hex" mutable="false"/>
+			<Number name="fw_type" size="8" valueType="hex" />
+			<Number name="fw_sub_type" size="8" valueType="hex" />
+			<Number name="num_of_modules" size="8" valueType="hex" />
+			<Blob name="rsrvd1" length="15" valueType="hex" mutable="false"/>
+		</Block>
+	</DataModel>
+	
+	<DataModel name="mfst_ifwi_part_extension"  >
+		<Block name = "mfst_ifwi_part_extension_block" >
+			<Number name="extension_type" size="32" signed="false"  />
+			<Number name="extension_length" size="32" signed="false" endian="little" >
+				<Relation of="mfst_ifwi_part_extension_block" type="size"/>
+			</Number>
+			<Number name="partition_name" size="32" valueType="hex" />
+			<Number name="complete_partition_length" size="32" valueType="hex" />
+			<Number name="partition_version_minor" size="16" valueType="hex" />
+			<Number name="partition_version_major" size="16" signed="false" />
+			<Number name="data_format_version" size="32" signed="false" />
+			<Number name="instance_id" size="32" valueType="hex" />
+			<Number name="partition_flags" size="32" valueType="hex" />
+			<Number name="hash_algo" size="8" valueType="hex" />
+			<Blob name="hash_size" length="3" valueType="hex" />
+			<Blob name="complete_partition_hash" length="48" valueType="hex" />
+			<Number name="partition_flags_private" size="32" valueType="hex" />
+		<Blob name="reserved" length="16" valueType="hex" mutable="false"/>
+		</Block>
+	</DataModel>
+
+	<DataModel name="OEM_KM_DM">
+		<Block name="manifest_header" ref="MANIFEST_HEADER_RSA" mutable="false"/>
+		<Blob name="rsvd" length="8" mutable="false" />
+		<Block name="manifest_header2" ref="MANIFEST_HEADER_RSA"/>
+		<Block name="manifest_ext" ref="mfst_key_extension_sign" />
+		<Block name="mfst_ifwi_part_ext" ref="mfst_ifwi_part_extension" />
+		<Block name="mfst_key_extension" ref="mfst_key_extension" />
+		
+	</DataModel>
+
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="OEM_KM_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
