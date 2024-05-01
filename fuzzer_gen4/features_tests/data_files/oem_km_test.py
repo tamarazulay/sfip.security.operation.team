@@ -9,5 +9,7 @@ class OemKmTest(CorruptDataFiles):
         self.valid_file_name = data_files_folder / 'file_2_valid_oem_km.bin'
         self.corrupted_file_name = data_files_folder / 'file_2.bin'
 
+        self.crack_bin = [self.valid_file_name]
+
     def execute_commands(self):
         pass

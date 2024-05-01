@@ -9,5 +9,7 @@ class DebugUnlockTest(CorruptDataFiles):
         self.valid_file_name = data_files_folder / 'file_3_oem_token.bin'
         self.corrupted_file_name = data_files_folder / 'file_3.bin'
 
+        self.crack_bin = [self.valid_file_name]
+
     def execute_commands(self):
         self.black_box_utils.trigger_secure_debug_get_token_data()
