@@ -43,5 +43,6 @@ class FeedbackInterface:
             
             return TestStatus.TEST_PASSED
 
-        except:
+        except Exception as e:
+            add_info_message(f'[FeedbackInterface] An error occured in after_test.\n{e}')
             return TestStatus.TEST_ERROR

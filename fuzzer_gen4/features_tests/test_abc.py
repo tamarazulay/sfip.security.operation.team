@@ -206,7 +206,9 @@ class AbstractTestClass(ABC):
                 status = self.execute_test()
                 
                 if status == TestStatus.TEST_PASSED:
-                    status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+                    if self.data_from_test.flow != flow.full_flow:
+                        # in full flow tests, the after_test feedback is inside the tests before closing simics
+                        status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
                     if status == TestStatus.TEST_PASSED:
                         add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
                         continue

@@ -64,6 +64,8 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
                 self.save_buffer()
                 add_info_message('[OsseMfstFullFlowAbstractTest] Simics has booted with the fuzzed testcase. Saved it for later review')
 
+            status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+
             data = self.simics_handler.verify_docker_alive_return_container_id()
             while data != "":
                 add_info_message(f'************trying to quit simics!***********')
@@ -73,7 +75,7 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
             shutil.copy(self.spi_image_backup_path, self.spi_image_path)
 
             time.sleep(3)
-            return TestStatus.TEST_PASSED
+            return status
 
         except Exception as err:
             add_exception_message(f"[OsseMfstFullFlowAbstractTest] Exception in execute_test!!!\n {err}")

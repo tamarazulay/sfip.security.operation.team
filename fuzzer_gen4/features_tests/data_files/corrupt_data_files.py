@@ -29,9 +29,12 @@ class CorruptDataFiles(AbstractTestClass):
                 return TestStatus.TEST_FAILED
             
             add_info_message('[Corrupt_data_files] Finish - FW in GO IDLE')
+            
+            status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+            
             self.simics_handler.quit_simics()
             
-            return TestStatus.TEST_PASSED
+            return status
 
         except Exception as err:
             add_exception_message(f"[Corrupt_data_files] Exception in execute_test!!!\n {err}")
