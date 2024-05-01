@@ -50,8 +50,9 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
             self.simics_handler.open_simics()
             time.sleep(30)
             self.simics_handler.continue_simics()
-            
             time.sleep(5)
+            
+            self.feedback_interface.before_test()
             
             found_halt = self.monitor.wait_for_log(self.expected_print[0], timeout=240)
             

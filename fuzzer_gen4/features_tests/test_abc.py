@@ -201,7 +201,9 @@ class AbstractTestClass(ABC):
             while True:
                 tests_counter += 1
 
-                self.feedback_interface.before_test()
+                if self.data_from_test.flow != flow.full_flow:
+                    # in full flow tests, the before_test feedback is inside the tests after opening simics
+                    self.feedback_interface.before_test()
                 
                 status = self.execute_test()
                 

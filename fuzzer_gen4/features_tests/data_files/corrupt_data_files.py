@@ -60,6 +60,8 @@ class CorruptDataFiles(AbstractTestClass):
         self.simics_handler.continue_simics()
         time.sleep(8)
 
+        self.feedback_interface.before_test()
+
         counter = 0
         while not os.path.exists(self.monitor.ese_log) and counter < 10:
             time.sleep(3)
