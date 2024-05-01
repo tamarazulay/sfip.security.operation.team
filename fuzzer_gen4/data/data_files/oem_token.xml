@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="MANIFEST_HEADER_RSA">
+		<Number name="header_type" size="32" signed="false" />
+		<Number name="header_size_dw" size="32" signed="false" endian="little" />
+		<Number name="header_version" size="32"  signed="false" />
+		<Flags name ="flags" size="32">
+			<Flag name ="pv_bit" position="0" size="1" />
+			<Flag name="reserved" position="1" size="30" />
+			<Flag name="debug_bit" position="31" size="1" />
+		</Flags>
+		<Number name="vendor" size="32" signed="false" />
+		<Number name="date" size="32" signed="false" />
+		<Number name="mfst_size_dw" size="32" signed="false" />
+		<Number name="header_id" size="32" signed="false" />
+		<Blob name="reserved1" length="4" mutable="false"/>
+		
+		<Number name="major" size="16" signed="false" />
+		<Number name="minor" size="16" signed="false" />
+		<Number name="hotfix" size="16" signed="false" />
+		<Number name="build" size="16" signed="false" />
+
+		<Number name="svn" size="32" signed="false" />
+		<Blob name="meu_kit_version" length="8" valueType="hex"  />
+		<Number name="meu_manifest_version" size="32" signed="false" />
+		<Number name="general_data" size="32" signed="false" />
+		<Blob name="reserved2" length="56" valueType="hex" mutable="false" />
+		<Number name="modulus_size_dw" size="32" signed="false" />
+		<Number name="exponent_size_dw" size="32" signed="false" />
+
+		<Blob name="public_key" length="384" valueType="hex" />
+		<Number name="exponent" size="32" signed="false" />
+		<Blob name="signature" length="384" valueType="hex" />
+	</DataModel>
+
+	<DataModel name="mfst_debug_ext"  >
+		<Block name = "mfst_debug_ext_block"  >
+			<Number name="extension_type" size="32" signed="false"  />
+			<Number name="extension_length" size="32" signed="false" >
+				<Relation of="mfst_debug_ext_block" type="size"/>
+			</Number>
+			<Number name="token_version" size="32" valueType="hex" />
+			<Number name="payload_version" size="32" valueType="hex" />
+			<Number name="num_part_ids" size="32" signed="false" endian="little">
+				<Relation of="mfst_debug_token_pid_entry" type="count"/>
+			</Number>
+			<Number name="token_id" size="32" valueType="hex" />
+			<Flags name ="flags" size="32"  >
+				<Flag name ="is_single_boot" position="0" size="1" />
+				<Flag name ="global" position="1" size="1" />
+				<Flag name="check_anti_replay" position="2" size="1" />
+				<Flag name="check_expiration" position="3" size="1" />
+				<Flag name="manuf_restriction" position="4" size="1" />
+				<Flag name="part_id_type" position="5" size="1" />
+				<Flag name="reserved" position="6" size="26" />
+			</Flags>
+			<Number name="validity_period" size="32" signed="false" />
+			<Number name="manufacturing_lot" size="32" valueType="hex" />
+			<Blob name="reserved" length="16" valueType="hex" mutable="false"/>
+			<Block name = "mfst_debug_token_pid_entry" minOccurs="0" >
+				<Blob name="reserved" length="12" valueType="hex" mutable="false"/>
+				<Number name="nonce" size="32" signed="false" />
+				<Number name="time_base" size="32" signed="false" />
+			</Block>
+			<Blob name="blob" valueType="hex" />
+		</Block>
+	</DataModel>
+
+
+	<DataModel name="OEM_DEBUG_TOKEN_DM">
+		<Block name="manifest_header" ref="MANIFEST_HEADER_RSA" />
+		<Block name="manifest_debug_ext" ref="mfst_debug_ext"  />
+	</DataModel>
+
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="OEM_DEBUG_TOKEN_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
