@@ -104,16 +104,21 @@ class StorageFullFlowTest(AbstractTestClass):
 
             self.simics_handler.open_simics(spi_image="spi_image_corrupted")
             time.sleep(60)
-            self.simics_handler.write_message_to_simics("c", delay=120)
-
+            self.simics_handler.continue_simics()
+            time.sleep(120)
+            
+            self.feedback_interface.before_test()
+            
             if self.monitor.is_crashed():
                 self.crash_flow()
                 add_info_message('[storage_full_flow_test] Exiting execute test')
                 return TestStatus.TEST_FAILED
 
+            status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+
             self.simics_handler.quit_simics()
             
-            return TestStatus.TEST_PASSED
+            return status
 
         except Exception as err:
             add_exception_message(f'[storage_full_flow_test] Exception in execute_test\n{err}')
