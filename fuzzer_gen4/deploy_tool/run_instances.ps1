@@ -43,6 +43,26 @@ for ($i = $start; $i -le $end; $i++) {
     Invoke-Expression $command
 
     # Wait for 5 seconds before the next iteration for slaves, 30 seconds for master
-    $sleepDuration = if ($i -ge 2) { 5 } else { 30 }
-    Start-Sleep -Seconds $sleepDuration
+    # If iterationNumber is provided, add (iterationNumber / 1000 * 3) to the master's sleep duration
+    $sleepDuration = if ($i -ge 2) {
+        5
+    } else {
+        if ($null -ne $iterationNumber) {
+            30 + ($iterationNumber / 1000 * 3)
+        } else {
+            30
+        }
+    }
+
+    # Print the number of seconds to wait
+    Write-Host "Waiting for $sleepDuration seconds..."
+
+    # Wait with a countdown on the same line
+    for ($countdown = $sleepDuration; $countdown -gt 0; $countdown--) {
+        Write-Host -NoNewline "`rRemaining wait time: $countdown second(s)...    "
+        Start-Sleep -Seconds 1
+    }
+
+    # Clear the line after the countdown is complete
+    Write-Host -NoNewline "`r" + (' ' * 50) + "`r"
 }

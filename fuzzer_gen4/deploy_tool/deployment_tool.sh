@@ -1,5 +1,7 @@
 #!/bin/bash
 
+VERSION=1.0.2
+
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="/home/secop/$ESE_FOLDER_NAME"
 STARTING_CWD=$(pwd)
@@ -155,8 +157,10 @@ declare -a build_commands=(
     "./build.sh -c simics_release -u aslr -r"
     "./build.sh -c ult -u aslr -r"
     "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c release -u aslr -r"
     "./build.sh -c e2e2 -r"
     "./build.sh -c e2e2 -d ubsan_sanitize -r"
+    "./build.sh -c simics_release -u aslr -d asan -r"
     # Add more default build commands as needed
 )
 
@@ -447,8 +451,8 @@ export_clang() {
     # Convert the user input to lowercase
     use_clang=$(echo "$use_clang" | tr '[:upper:]' '[:lower:]')
 
-    # Default to 'no' if the user presses Enter without any input
-    use_clang=${use_clang:-n}
+    # Default to 'yes' if the user presses Enter without any input
+    use_clang=${use_clang:-y}
 
     # If the user wants to use clang, modify the build.sh file
     if [[ "$use_clang" == "y" || "$use_clang" == "yes" ]]; then
@@ -496,7 +500,41 @@ enable_ubsan() {
 
     # Inform the user of the change
     echo "The value for UBSAN SANITIZE is now $NEW_VALUE."
+}
 
+enable_asan() {
+    print "ASAN Enablement"
+
+    # Define the CMake file path
+    CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
+
+    # Define the pattern to search for
+    PATTERN="efw_config(ASAN_HALT   asan"
+
+    # Extract the current value (ON or OFF)
+    CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
+
+    # Check if the current value was found
+    if [ -z "$CURRENT_VALUE" ]; then
+        print_error "The ASAN enablement pattern was not found in the CMake file."
+        return
+    fi
+
+    # Ask the user if they want to change the value
+    echo "The current value for ASAN HALT is $CURRENT_VALUE."
+    read -p "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " user_response
+
+    # Determine the new value based on user input
+    NEW_VALUE="OFF"
+    if [ -z "$user_response" ] || [[ "$user_response" =~ ^[Yy]$ ]]; then
+        NEW_VALUE="ON"
+    fi
+
+    # Replace the value in the CMake file
+    sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
+
+    # Inform the user of the change
+    echo "The value for ASAN HALT is now $NEW_VALUE."
 }
 
 check_and_setup_repo() {
@@ -529,6 +567,7 @@ main_flow() {
     download_ese
     get_fuzzer
     enable_ubsan
+    enable_asan
     export_clang
     compile
     open_simics
@@ -561,12 +600,15 @@ update_fuzzer_flow() {
 
 only_compile_flow() {
     enable_ubsan
+    enable_asan
     export_clang
     compile
 }
 
 main() {
   print "Fuzzer Deployment Tool"
+  echo "===== Version: ${VERSION} ====="
+  echo
     
     chmod_sh
     echo "Select the flow you want to run:"
