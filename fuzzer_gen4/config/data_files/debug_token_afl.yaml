@@ -7,9 +7,9 @@ project: standalone
 host_data:
   is_peach: true # if is_peach = false we will run local bit flipping
   peach_configuration:
-    is_smart: true
+    is_smart: false
     is_feedback: false
-    is_simics_feedback: false
+    is_simics_feedback: true
     is_semi_smart: false
 
   data_model: OEM_DEBUG_TOKEN_DM
