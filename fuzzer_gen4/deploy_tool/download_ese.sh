@@ -13,8 +13,8 @@ MANIFEST_NAME=$1
 git config --global credential.https://ubit-artifactory-il.intel.com.helper store
 
 # Create a new directory and enter it
-mkdir -p ~/ese1
-cd ~/ese1
+mkdir -p $HOME/ese1
+cd $HOME/ese1
 
 # Initialize the repo with the given manifest name
 repo init -u https://github.com/intel-restricted/firmware.security.ese.manifest -m "$MANIFEST_NAME"
@@ -42,7 +42,7 @@ if [ "$asan_mode" == "y" ]; then
     fi
 
     # Checkout to the specified branch in ~/ese1/core
-    cd ~/ese1/core
+    cd $HOME/ese1/core
     git checkout "$BRANCH_NAME"
     cd ..
 
@@ -51,7 +51,7 @@ if [ "$asan_mode" == "y" ]; then
 
     if [ "$run_mode" == "lnl" ]; then
         # Modify the file ~/ese1/cicd/simics/run_lnl_m.simics
-        SIMICS_FILE=~/ese1/cicd/simics/run_lnl_m.simics
+        SIMICS_FILE=$HOME/ese1/cicd/simics/run_lnl_m.simics
         # Add the line at the top of the file
         if sed -i '1s/^/$ese_mia_sram_size=128*1024*32\n/' "$SIMICS_FILE"; then
             echo "Successfully updated $SIMICS_FILE."

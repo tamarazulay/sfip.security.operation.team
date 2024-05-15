@@ -11,16 +11,17 @@ import utils.log_wrapper as log
 import utils.config_parser as pars
 # ====================== functions ======================
 
-def parse_args(): 
+def parse_args():
     """
     parse command line arguments 
     """
     parser = argparse.ArgumentParser(description="the intel ese® fuzzer runner script")
-    parser.add_argument("--config_path", default="fuzz_config.yaml", type=str, 
+    parser.add_argument("--config_path", default="fuzz_config.yaml", type=str,
                         help="path to yaml configuration file")
     parser.add_argument('--slave', action='store_true', help='Trigger slave mode. Default: master')
     parser.add_argument('--seed', type=int, help='An optional number argument.', required=False)
     parser.add_argument('--iter_number', type=int, help='An optional number argument.', required=False)
+    parser.add_argument('--instrument', type=str, help='An optional number argument.', required=False)
 
     args = None
     args = parser.parse_args(sys.argv[1:])

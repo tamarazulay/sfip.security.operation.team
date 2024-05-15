@@ -1,6 +1,6 @@
 #!/bin/bash
 
-cd ~
+cd $HOME
 
 # Define the folder name and the Git repository URL
 FOLDER_NAME="sfip.security.operation.team"
@@ -17,5 +17,5 @@ else
     git clone "$GIT_REPO_URL"
 fi
 
-sudo cp -r ~/$FOLDER_NAME/fuzzer_gen4 ~/ese1/core/
-sudo chmod 777 /home/secop/ese1/core/fuzzer_gen4/config/credentials.yaml
+sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
+sudo chmod 777 $HOME/ese1/core/fuzzer_gen4/config/credentials.yaml
