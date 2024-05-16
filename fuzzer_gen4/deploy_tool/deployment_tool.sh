@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=1.0.3
+VERSION=1.0.4
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="/home/secop/$ESE_FOLDER_NAME"
@@ -161,24 +161,58 @@ declare -a build_commands=(
     "./build.sh -c e2e2 -u aslr -r"
     "./build.sh -c e2e2 -u aslr -d ubsan_sanitize -r"
     "./build.sh -c simics_release -u aslr -d asan -r"
+	"./build.sh -c e2e2 -u aslr -d asan -r"
     # Add more default build commands as needed
 )
 
-# Function to display build commands and prompt for user selection
+# Function to display build commands in sections and prompt for user selection
 prompt_build_command() {
     echo "Select a build command to run:"
-    local i=1
-    for cmd in "${build_commands[@]}"; do
-        echo "[$i] $cmd"
-        ((i++))
-    done
-    # echo "[c] Enter a custom build command"
-    read -p "Enter your choice (1-${#build_commands[@]} or 'c' for custom): " choice
 
-    if [[ "$choice" =~ ^[Cc]$ ]]; then
-        read -p "Enter your custom build command: " user_input_build_cmd
-    elif [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#build_commands[@]}" ]; then
-        user_input_build_cmd=${build_commands[$choice-1]}
+    # Arrays to hold commands for each sanitizer category
+    local no_sanitizer_commands=()
+    local ubsan_commands=()
+    local asan_commands=()
+
+    # Populate the arrays based on the presence of sanitizer flags
+    for cmd in "${build_commands[@]}"; do
+        if [[ "$cmd" == *"-d ubsan_sanitize"* ]]; then
+            ubsan_commands+=("$cmd")
+        elif [[ "$cmd" == *"-d asan"* ]]; then
+            asan_commands+=("$cmd")
+        else
+            no_sanitizer_commands+=("$cmd")
+        fi
+    done
+
+    # Display the commands in sections with numbers
+    local index=1
+    echo "No Sanitizers:"
+    for cmd in "${no_sanitizer_commands[@]}"; do
+        echo "[$index] $cmd"
+        ((index++))
+    done
+
+    echo "UBSan:"
+    for cmd in "${ubsan_commands[@]}"; do
+        echo "[$index] $cmd"
+        ((index++))
+    done
+
+    echo "ASan:"
+    for cmd in "${asan_commands[@]}"; do
+        echo "[$index] $cmd"
+        ((index++))
+    done
+
+    # Prompt for user selection
+    read -p "Enter the number of the command you wish to run: " choice
+
+    # Flatten the arrays for easy indexing
+    local all_commands=("${no_sanitizer_commands[@]}" "${ubsan_commands[@]}" "${asan_commands[@]}")
+
+    if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#all_commands[@]}" ]; then
+        user_input_build_cmd=${all_commands[$choice-1]}
     else
         print_warning "Invalid selection. Please try again."
         prompt_build_command
