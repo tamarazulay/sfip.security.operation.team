@@ -44,6 +44,7 @@ if [ "$asan_mode" == "y" ]; then
     # Checkout to the specified branch in ~/ese1/core
     cd ~/ese1/core
     git checkout "$BRANCH_NAME"
+    git lfs pull
     cd ..
 
     # Ask the user if they run LNL or standalone
