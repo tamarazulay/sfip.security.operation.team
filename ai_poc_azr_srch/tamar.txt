@@ -1,0 +1,1029 @@
+*******
+Please find all the instances where the ipc_mmio_read_32 function is called in my code. 
+            
+*******
+create_index() local
+*******
+The `ipc_mmio_read_32` function is called in the following instances within the provided code:
+
+1. In the `ipc_drv_handle_csr` function:
+   ```c
+   is_reg.value = ipc_mmio_read_32(endpoint->cfg->is_reg_addr);
+   csr_in.value = ipc_mmio_read_32(endpoint->cfg->in_csr_addr);
+   ```
+
+2. In the `ipc_drv_is_message_available` function:
+   ```c
+   is_reg.value = ipc_mmio_read_32(endpoint->cfg->is_reg_addr);
+   ```
+
+3. In the `ipc_drv_receive_message` function:
+   ```c
+   dbm.value = ipc_mmio_read_32(ctx->cfg->out_db_addr);
+   ```
+
+4. In the `ipc_drv_send_message` function:
+   ```c
+   dbm.value = ipc_mmio_read_32(ctx->cfg->out_db_addr);
+   in_csr.value = ipc_mmio_read_32(ctx->cfg->in_csr_addr);
+   ```
+
+5. In the `ipc_drv_is_endpoint_notified` function:
+   ```c
+   is_reg.value = ipc_mmio_read_32(get_ipc_endpoint(endpoint)->is_reg_addr);
+   ie_reg.value = ipc_mmio_read_32(get_ipc_endpoint(endpoint)->ie_reg_addr);
+   ```
+
+6. In the `ipc_drv_handle_doorbell` function:
+   ```c
+   is.value = ipc_mmio_read_32(endpoint->cfg->is_reg_addr);
+   db->value = ipc_mmio_read_32(endpoint->cfg->in_db_addr);
+   ```
+
+7. In the `ipc_drv_request_validity` function:
+   ```c
+   in_csr.value = ipc_mmio_read_32(ctx->cfg->in_csr_addr);
+   ```
+
+These are all the instances where `ipc_mmio_read_32` is invoked in the provided code snippets.
+*******
+citation [1]: {'id': 'ipc_drv_hw_cfg_c-1', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv_hw_cfg.c', 'title': 'ipc_drv_hw_cfg_c-1', 'line': 1}
+/*
+ * INTEL CONFIDENTIAL
+ *
+ * Copyright (C) 2020-2022 Intel Corporation
+ *
+ * This software and the related documents are Intel copyrighted materials,
+ * and your use of them is governed by the express license under which
+ * they were provided to you ("License").
+ * Unless the License provides otherwise, you may not use, modify, copy,
+ * publish, distribute, disclose or transmit this software or the related
+ * documents without Intel's prior written permission.
+ *
+ * This software and the related documents are provided as is,
+ * with no express or implied warranties,
+ * other than those that are expressly stated in the License.
+ */
+#include <std/stdint.h>
+#include <std/defs.h>
+#include "ipc_drv_cfg.h"
+#include <cfg/ipc/ipc_drv_cfg.c>
+
+citation [2]: {'id': 'ipc_drv_c-277', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-277', 'line': 277}
+
+static bool
+ipc_drv_is_endpoint_in_reset(struct ipc_endpoint_ctx *ctx)
+{
+    /* check if a reset indication set for client,
+     * if so then this means client not received and handled a reset.
+     * the distinction is important for a scenario where client did
+     * not handle the reset and we want to distinguish between new and old
+     * reset.
+     */
+
+    return ctx->client.reset_occurred;
+}
+
+/* handle the endpoint clients data and hw msg buffers
+ * as a result of an endpoint reset */
+static void
+ipc_drv_reset_endpoint_client(struct ipc_endpoint_ctx *endpoint)
+{
+    union ipc_drv_in_db_reg         db = { 0 };
+    union ipc_drv_hw_int_status_reg is = { 0 };
+
+    /* clear message indications for all clients */
+
+    if (endpoint->client.enabled) {
+        /* reset indication is relevant only a link
+         * has been already established in the
+         * the current FW lifetime */
+        if (endpoint->link_established) {
+            endpoint->client.reset_occurred = 1;
+        }
+    }
+
+    /* set in doorbell busy to insure mirror register sync
+     * on 'Failing Edge' of upcoming 0 write */
+    db.value     = 0;
+    db.bits.busy = 1;
+    ipc_mmio_write_32(endpoint->cfg->in_db_addr, db.value);
+
+    /* clear busy bit in doorbell and drop any
+     * message in current buffer */
+    ipc_mmio_write_32(endpoint->cfg->in_db_addr, 0x0);
+
+    /**
+     * Below step is optional & done as W/A for post silicon ROM bug
+     * But since it no harm remained without feature flag ifdef
+     */
+    /* clear out doorbell to unblock send messages */
+    ipc_mmio_write_32(endpoint->cfg->out_db_addr, 0x0);
+
+    /* clear pending db interrupt status */
+    is.value               = 0;
+    is.bits.corex2ese_dbis = 1;
+    ipc_mmio_write_32(endpoint->cfg->is_reg_addr, is.value);
+}
+
+citation [3]: {'id': 'ipc_drv_c-462', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-462', 'line': 462}
+
+/* handle CSR indications like IPC reset handshakes */
+/**
+* @ingroup module_ipc_drv_internal
+* @implements{IMPL-IPC-HANDLE-CSR, REQ-FAS-CIPC.4
+*                                  REQ-HLD-CIPC.4}
+*/
+static void
+ipc_drv_handle_csr(struct ipc_endpoint_ctx *endpoint)
+{
+    union ipc_drv_hw_int_status_reg is_reg     = { 0 };
+    union ipc_drv_hw_csr_reg        csr_in     = { 0 };
+    uint32_t                        new_csr_in = 0;
+    uint32_t                        csr_out    = 0;
+    struct ipc_client_ctx *         client     = NULL;
+
+    /*  as long as there are no registered clients
+        no need to handle */
+    if (endpoint->client.enabled == 0) {
+        return;
+    }
+
+    do {
+        /* check if interrupt status is set for CSR */
+        is_reg.value = ipc_mmio_read_32(endpoint->cfg->is_reg_addr);
+        if (!is_reg.bits.corex2ese_csris) {
+            break;
+        }
+
+        /* clear CSE interrupt status */
+        is_reg.value                = 0;
+        is_reg.bits.corex2ese_csris = 1;
+        ipc_mmio_write_32(endpoint->cfg->is_reg_addr, is_reg.value);
+
+        csr_in.value = ipc_mmio_read_32(endpoint->cfg->in_csr_addr);
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_22, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_handle_csr() entry, endpoint %d, csr 0x%x, state %d", endpoint->id,
+                     csr_in.value,
+                     endpoint->cfg->role == IPC_ROLE_FOLLOWER ? endpoint->follower_state :
+                                                                endpoint->leader_state);
+        int i = 0;
+        while (i<5000000)
+        {
+            i++;
+        }
+        if (endpoint->cfg->role == IPC_ROLE_FOLLOWER && endpoint->cfg->reset_support) {
+            ipc_drv_follower_sm(endpoint, csr_in, &csr_out, &new_csr_in);
+        } else if (endpoint->cfg->role == IPC_ROLE_LEADER && endpoint->cfg->reset_support) {
+            ipc_drv_leader_sm(endpoint, csr_in, &csr_out, &new_csr_in);
+        }
+
+        /* further CSR bits handling is done here
+         * prior clearing the interrupt status */
+
+        /* handle validity requests */
+        if (endpoint->follower_state == FOLLOWER_CONNECTED ||
+            endpoint->leader_state == LEADER_CONNECTED) {
+            /* handle ack as a result of validity request originated by ESE */
+            if (csr_in.bits.validity_ack) {
+                endpoint->peer_validity_set = 1;
+                new_csr_in |= IPC_DRV_HW_CSR_VALIDITY_ACK;
+            }
+
+            if (csr_in.bits.validity_rq) {
+                TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_4, TRACE_SEVERITY_DEBUG,
+                             "ipc_drv_handle_csr, endpoint %d, got validity request", endpoint->id);
+
+                endpoint->validity_requested_by_peer = 1;
+                /* Block PG */
+                sys_pg_block(PG_BLOCKER_IPC_DRV, true, endpoint->id);
+
+                new_csr_in |= IPC_DRV_HW_CSR_VALIDITY_REQ_ASSERT |
+                              IPC_DRV_HW_CSR_VALIDITY_REQ_DEASSERT;
+                csr_out |= IPC_DRV_HW_CSR_VALIDITY_ACK;
+            } else if (csr_in.bits.validity_rq_cancel) {
+                TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_13, TRACE_SEVERITY_DEBUG,
+                             "ipc_drv_handle_csr, endpoint %d, got validity cancel", endpoint->id);
+                new_csr_in |= IPC_DRV_HW_CSR_VALIDITY_REQ_DEASSERT;
+
+                /* Unblock PG */
+                sys_pg_block(PG_BLOCKER_IPC_DRV, false, endpoint->id);
+                endpoint->validity_requested_by_peer = 0;
+            } else if (endpoint->cfg->notify_supported && csr_in.bits.gen_notify) {
+                TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_59, TRACE_SEVERITY_DEBUG,
+                             "ipc_drv_handle_csr, endpoint %d, got notify", endpoint->id);
+
+                client = ipc_drv_get_client(endpoint, 0);
+                fatal_if(client == NULL, IPC_DRIVER_TRACE_MSG_61,
+                         "ipc_drv_handle_csr, client not expected to be null");
+                client->gen_notify = 1;
+
+                new_csr_in |= IPC_DRV_HW_CSR_GEN_NOTIFY;
+            }
+        }
+
+        /* write new csr_in value */
+        if (new_csr_in) {
+            ipc_mmio_write_32(endpoint->cfg->in_csr_addr, new_csr_in);
+        }
+        i=0;
+        while (i<5000000)
+        {
+            i++;
+        }
+        /* write csr out value */
+        if (csr_out) {
+            ipc_mmio_write_32(endpoint->cfg->out_csr_addr, csr_out);
+        }
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_44, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_handle_csr() exit,state %d, new_csr_in 0x%x , out_csr 0x%x",
+                     endpoint->cfg->role == IPC_ROLE_FOLLOWER ? endpoint->follower_state :
+                                                                endpoint->leader_state,
+                     new_csr_in, csr_out);
+    } while (0);
+}
+
+citation [4]: {'id': 'ipc_drv_c-1093', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-1093', 'line': 1093}
+
+bool
+ipc_drv_is_message_available(struct ipc_drv_ctxt *ipc_ctx, uint32_t handle)
+{
+    union ipc_drv_in_db_reg  in_db     = { 0 };
+    struct ipc_client_ctx *  client    = NULL;
+    bool                     result    = false;
+    uint32_t                 client_id = handle;
+    uint32_t                 status    = IPC_DRV_STATUS_FAILURE;
+    struct ipc_endpoint_ctx *ctx       = (struct ipc_endpoint_ctx *)ipc_ctx;
+
+    do {
+        if (ctx == NULL || client_id > IPC_DRV_MAX_CLIENT_ID) {
+            fatal(IPC_DRIVER_TRACE_MSG_35, "ipc_drv_is_message_available(): invalid handle");
+        }
+
+        /* check the client is really registered*/
+        client = ipc_drv_get_client(ctx, client_id);
+
+        if (client == NULL) {
+            fatal(IPC_DRIVER_TRACE_MSG_36, "ipc_drv_is_message_available(): client not registered");
+        }
+
+        ipc_drv_handle_csr(ctx);
+        status = ipc_drv_handle_doorbell(ctx, &in_db);
+        ipc_drv_clear_msi_mask();
+
+        /* account also for reset indication so when the caller
+         * shall call ipc_drv_receive_message it will get the indication that
+         * a reset took place and handle it accordingly
+         */
+        result = (status == IPC_DRV_STATUS_SUCCESS) || client->reset_occurred;
+        if (ctx->cfg->notify_supported) {
+            result |= client->gen_notify;
+            /* Clear the state since client consume it */
+            client->gen_notify = 0;
+        }
+    } while (0);
+
+    return result;
+}
+
+citation [5]: {'id': 'ipc_drv_c-41', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-41', 'line': 41}
+* @implements{IMPL-IPC-DRV-ENDPOINTS, REQ-FAS-CIPC.3}
+*/
+
+#define IPC_MAX_DATA_LENGTH_IN_DWORDS (IPC_DRV_MTU / 4)
+
+#define IPC_DRV_MAX_CLIENT_ID    63
+
+/* Convert seconds to microseconds (us) */
+#define SECONDS_TO_US(seconds) ((seconds) * (1000 * 1000))
+
+/* make sure ipc-endpoint can be use as an index on PG block\unblock */
+C_ASSERT(IPC_ENDPOINT_MAX <= PG_BLOCK_MAX_INDEX);
+
+/*  CSR register - write 1 sets the bit, write 0 - no effect.
+    on the receiving side - clear by 1 */
+#define IPC_DRV_HW_CSR_RESET_ENTRY           0x00000001
+#define IPC_DRV_HW_CSR_RESET_EXIT            0x00000002
+#define IPC_DRV_HW_CSR_RESET_PHASE_QUERY     0x00000004
+#define IPC_DRV_HW_CSR_VALIDITY_REQ_ASSERT   0x00000008
+#define IPC_DRV_HW_CSR_VALIDITY_ACK          0x00000010
+
+citation [6]: {'id': 'ipc_drv_c-987', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-987', 'line': 987}
+
+uint32_t
+ipc_drv_receive_message(struct ipc_drv_ctxt *ipc_ctx,
+                        uint32_t             handle,
+                        uint8_t *            buffer,
+                        uint32_t *           buffer_length,
+                        uint32_t *           db)
+
+{
+    uint32_t                        status    = IPC_DRV_STATUS_FAILURE;
+    uint32_t                        client_id = handle;
+    struct ipc_endpoint_ctx *       ctx       = (struct ipc_endpoint_ctx *)ipc_ctx;
+    union ipc_drv_in_db_reg         in_db     = { 0 };
+    union ipc_drv_out_db_reg        rsp_db    = { 0 };
+    union ipc_drv_hw_int_status_reg new_is    = { 0 };
+    uint64_t                        ts_start  = 0;
+    bool                            timeout   = false;
+
+    if (ctx == NULL || client_id > IPC_DRV_MAX_CLIENT_ID || buffer == NULL ||
+        buffer_length == NULL || *buffer_length < IPC_DRV_MTU) {
+        fatal(IPC_DRIVER_TRACE_MSG_32, "ipc_drv_receive_message(): invalid handle");
+    }
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_8, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_receive_message(), endpoint %d, client %d", ctx->id, client_id);
+
+    do {
+        /* check the client is really registered */
+        struct ipc_client_ctx *client = ipc_drv_get_client(ctx, client_id);
+
+        if (client == NULL) {
+            fatal(IPC_DRIVER_TRACE_MSG_33, "ipc_drv_receive_message(): client not registered");
+            break;
+        }
+
+        /* wait until a link is established
+         * and handle the endpoint in case the peer
+         * requested reset via the CSR.
+         */
+        ts_start = timer_get_time();
+        do {
+            ipc_drv_handle_csr(ctx);
+            timeout = ipc_drv_timeout(ts_start, SECONDS_TO_US(ctx->cfg->timout_seconds)) ||
+                      ipc_drv_force_disconnect(ctx->id);
+        } while ((ipc_drv_is_link_available(ipc_ctx) == false) && (timeout == false));
+
+        if (timeout) {
+            status = IPC_DRV_STATUS_NO_LINK;
+            break;
+        }
+
+        /* if IPC reset took place then indicate to the client
+         * as a response instead of waiting for incoming data as
+         * the data was dropped as part of reset handling
+         */
+        if (client->reset_occurred) {
+            client->reset_occurred = 0;
+            status                 = IPC_DRV_STATUS_CONNECTION_RESET;
+            break;
+        }
+
+        status = ipc_drv_handle_doorbell(ctx, &in_db);
+
+        if (status != IPC_DRV_STATUS_SUCCESS) {
+            break;
+        }
+
+        /* copy to client buffer, the buffer length is checked
+         * to be valid upon doorbell handling.
+         */
+        *buffer_length = in_db.bits.payload_size;
+        ipc_mmio_read_block(buffer, ctx->cfg->in_msg_reg_base_addr, *buffer_length);
+
+        /* copy db value if requested */
+        if (db) {
+            *db = in_db.value;
+        }
+
+        if (ctx->cfg->skip_validity_cancel) {
+            /* message was readen, remove pg override before clearing db busy bit*/
+            sys_pg_block(PG_BLOCKER_IPC_DRV, false, ctx->id);
+            ctx->validity_requested_by_peer = 0;
+        }
+
+        /*  Clear the DB interrupt status bits */
+        new_is.bits.corex2ese_dbis = 1;
+        ipc_mmio_write_32(ctx->cfg->is_reg_addr, new_is.value);
+
+        /* Clear the BUSY bit to indicate the source core that the message
+         * has been processed
+         */
+        rsp_db.bits.status = IPC_DB_STATUS_SUCCESS;
+        ipc_mmio_write_32(ctx->cfg->in_db_addr, rsp_db.value);
+
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_9, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_receive_message(), message provided, %d bytes", *buffer_length);
+        status = IPC_DRV_STATUS_SUCCESS;
+    } while (0);
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_10, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_receive_message(), exit, status 0x%x", status);
+
+    ipc_drv_clear_msi_mask();
+
+    return status;
+}
+
+citation [7]: {'id': 'ipc_drv_c-236', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-236', 'line': 236}
+{
+    bool force_disconnect = pwr_transition_in_progress();
+#ifndef EFW_CFG_PMC_LTR_OVER_CHASSIS
+    /* If current endpoint is PMC - communication needed for power flow support */
+    force_disconnect = force_disconnect && (id != IPC_ENDPOINT_PMC);
+#endif
+
+    return force_disconnect;
+}
+
+static void
+ipc_drv_clear_msi_mask(void)
+{
+    HW_REG_IPC_BAR5_IPC_MM mm = { 0 };
+    /* Clear msi mask to allow interrupts generation, cleared by write 1. */
+    mm.value = 0;
+    mm.MM    = 1;
+    ipc_bar5_mmio_write_32(HW_OFFS_IPC_BAR5_IPC_MM, mm.value);
+}
+
+
+citation [8]: {'id': 'ipc_drv_c-696', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-696', 'line': 696}
+
+static bool
+ipc_drv_is_endpoint_notified(enum ipc_endpoint endpoint)
+{
+    union ipc_drv_hw_int_status_reg is_reg = { 0 };
+    union ipc_drv_hw_int_enable_reg ie_reg = { 0 };
+
+    fatal_if((0 > endpoint || endpoint >= IPC_ENDPOINT_MAX), IPC_DRIVER_TRACE_MSG_39,
+             "Incorrect end point ID provided: %d", endpoint);
+
+    is_reg.value = ipc_mmio_read_32(get_ipc_endpoint(endpoint)->is_reg_addr);
+    ie_reg.value = ipc_mmio_read_32(get_ipc_endpoint(endpoint)->ie_reg_addr);
+
+    return ((is_reg.value & ie_reg.value) != 0);
+}
+
+/*  -------------------------  IPC Driver API layer ------------------------*/
+
+/* Set no mask for ipc_notify event */
+EVENT_Q_SET_EVENT_DATA_MASK(ipc_notify, EVENT_Q_NO_DATA_MASK);
+
+citation [9]: {'id': 'ipc_drv_c-61', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-61', 'line': 61}
+#define IPC_DRV_HW_CSR_VALIDITY_REQ_DEASSERT 0x00000020
+#define IPC_DRV_HW_CSR_PG_CAPABLE            0x00000040
+#define IPC_DRV_HW_CSR_GEN_NOTIFY            0x00000100 /* In use by PMC channel only */
+
+#define IPC_DRV_HW_CSR_RESET_MASK (IPC_DRV_HW_CSR_RESET_EXIT | IPC_DRV_HW_CSR_RESET_ENTRY)
+#define IPC_DRV_DEFAULT_INIT_CSR_BITS                                                              \
+    (IPC_DRV_HW_CSR_RESET_ENTRY | IPC_DRV_HW_CSR_RESET_EXIT | IPC_DRV_HW_CSR_VALIDITY_REQ_ASSERT | \
+     IPC_DRV_HW_CSR_VALIDITY_REQ_DEASSERT | IPC_DRV_HW_CSR_VALIDITY_ACK |                          \
+     IPC_DRV_HW_CSR_PG_CAPABLE)
+enum ipc_leader_state {
+    LEADER_INIT,
+    LEADER_FIRST_STATE,
+    LEADER_WAIT_REMOTE_RESET_ENTRY = LEADER_FIRST_STATE,
+    LEADER_WAIT_REMOTE_RESET_EXIT,
+    LEADER_CONNECTED,
+    LEADER_LAST_STATE = LEADER_CONNECTED
+};
+
+enum ipc_follower_state {
+    FOLLOWER_INIT,
+    FOLLOWER_FIRST_STATE,
+    FOLLOWER_WAIT_REMOTE_RESET_EXIT = FOLLOWER_FIRST_STATE,
+    FOLLOWER_CONNECTED,
+    FOLLOWER_LAST_STATE = FOLLOWER_CONNECTED
+};
+
+citation [10]: {'id': 'ipc_drv_c-770', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-770', 'line': 770}
+
+void
+ipc_drv_register_client(struct ipc_drv_ctxt *ipc_ctx, uint8_t client_id, uint32_t *handle)
+{
+    union ipc_drv_hw_int_enable_reg ie  = { 0 };
+    struct ipc_endpoint_ctx *       ctx = (struct ipc_endpoint_ctx *)ipc_ctx;
+
+    if (ctx == NULL || client_id > IPC_DRV_MAX_CLIENT_ID || handle == NULL) {
+        fatal(IPC_DRIVER_TRACE_MSG_24, "ipc_drv_register_client(): invalid parameter");
+    }
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_2, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_register_client(), endpoint %d client %d", ctx->id, client_id);
+
+    do {
+        /* check the client is not already registered */
+        struct ipc_client_ctx *client = ipc_drv_get_client(ctx, client_id);
+
+        if (client != NULL || ctx->client.enabled) {
+            fatal(IPC_DRIVER_TRACE_MSG_25, "ipc_drv_register_client(): client already registered");
+            break;
+        }
+
+        /* enable interrupts */
+        ie.value                = 0;
+        ie.bits.corex2ese_dbie  = 1;
+        ie.bits.corex2ese_csrie = 1;
+        ipc_mmio_write_32(ctx->cfg->ie_reg_addr, ie.value);
+
+        /* initiate link reset */
+        ipc_drv_initiate_link_reset(ctx);
+
+        client            = &ctx->client;
+        client->client_id = client_id;
+        client->enabled   = 1;
+        *handle           = client_id;
+
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_3, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_register_client(), client registered");
+    } while (0);
+}
+
+citation [11]: {'id': 'ipc_drv_c-332', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-332', 'line': 332}
+
+static void
+ipc_drv_initiate_link_reset(struct ipc_endpoint_ctx *endpoint)
+{
+    /* if reset is not supported by the endpoint
+     * the state is initialized to connected by default
+     */
+    if (!endpoint->cfg->reset_support) {
+        endpoint->follower_state = FOLLOWER_CONNECTED;
+        endpoint->leader_state   = LEADER_CONNECTED;
+        return;
+    }
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_19, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_initiate_link_reset(), endpoint %d", endpoint->id);
+    endpoint->follower_state = FOLLOWER_INIT;
+    endpoint->leader_state   = LEADER_WAIT_REMOTE_RESET_ENTRY;
+    ipc_mmio_write_32(endpoint->cfg->out_csr_addr, IPC_DRV_HW_CSR_RESET_ENTRY);
+}
+
+
+citation [12]: {'id': 'ipc_drv_c-868', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-868', 'line': 868}
+
+uint32_t
+ipc_drv_send_message(struct ipc_drv_ctxt *ipc_ctx,
+                     uint32_t             handle,
+                     const uint8_t *      buffer,
+                     uint32_t             buffer_length)
+{
+    union ipc_drv_in_db_reg  dbm       = { 0 };
+    union ipc_drv_hw_csr_reg in_csr    = { 0 };
+    uint32_t                 i         = 0;
+    uint32_t                 status    = IPC_DRV_STATUS_FAILURE;
+    uint32_t                 client_id = handle;
+    struct ipc_endpoint_ctx *ctx       = (struct ipc_endpoint_ctx *)ipc_ctx;
+    uint64_t                 ts_start  = 0;
+    bool                     timeout   = false;
+
+    if (ctx == NULL || client_id > IPC_DRV_MAX_CLIENT_ID || buffer_length > IPC_DRV_MTU ||
+        buffer == NULL || buffer_length == 0) {
+        fatal(IPC_DRIVER_TRACE_MSG_30, "ipc_drv_send_message(): invalid parameters");
+    }
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_6, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_send_message(), endpoint %d, client %d, length %d", ctx->id, client_id,
+                 buffer_length);
+
+    do {
+        /* check the client is really registered */
+        struct ipc_client_ctx *client = ipc_drv_get_client(ctx, client_id);
+
+        if (client == NULL) {
+            fatal(IPC_DRIVER_TRACE_MSG_31, "ipc_drv_send_message(): client not registered");
+            break;
+        }
+
+        /* wait until a link is established and out doorbell is cleared
+         * and handle the endpoint in case the peer
+         * requested reset via the CSR.
+         */
+        ts_start = timer_get_time();
+        do {
+            dbm.value = ipc_mmio_read_32(ctx->cfg->out_db_addr);
+
+            ipc_drv_handle_csr(ctx);
+            ipc_drv_clear_msi_mask();
+
+            timeout = ipc_drv_timeout(ts_start, SECONDS_TO_US(ctx->cfg->timout_seconds)) ||
+                      ipc_drv_force_disconnect(ctx->id);
+        } while (((ipc_drv_is_link_available(ipc_ctx) == false) || dbm.bits.busy) &&
+                 (timeout == false));
+
+        if (timeout) {
+            if (!ipc_drv_is_link_available(ipc_ctx)) {
+                status = IPC_DRV_STATUS_NO_LINK;
+            } else {
+                status = IPC_DRV_STATUS_PEER_BUSY;
+            }
+            break;
+        }
+
+        /* if IPC reset took place then indicate to the client
+         * as a response instead of sending the data, it is up to the
+         * caller to decide whether to resend or take other action
+         */
+        if (client->reset_occurred) {
+            client->reset_occurred = 0;
+            status                 = IPC_DRV_STATUS_CONNECTION_RESET;
+            break;
+        }
+
+        if (ctx->cfg->validity_required) {
+            in_csr.value = ipc_mmio_read_32(ctx->cfg->in_csr_addr);
+
+            if (in_csr.bits.pg_capable) {
+                status = ipc_drv_request_validity(ipc_ctx);
+                if (status != IPC_DRV_STATUS_SUCCESS) {
+                    break;
+                }
+            }
+        }
+
+        /* if data is requested then copy data to the message buffer */
+        if (buffer != NULL && buffer_length > 0) {
+            uint32_t tmp_buf[IPC_MAX_DATA_LENGTH_IN_DWORDS];
+            uint32_t dwords_to_write = ROUND_UP(buffer_length, 4) / sizeof(uint32_t);
+
+            /* Use aux buffer as writes to IPC HW to be done in DWORDS
+             * reset last dword to avoid data leak in case of non dword
+             * aligned buffer
+             */
+            tmp_buf[dwords_to_write - 1] = 0x0;
+            memcpy_s((uint8_t *)&tmp_buf, sizeof(tmp_buf), buffer, buffer_length);
+
+            for (i = 0; i < dwords_to_write; i++) {
+                ipc_mmio_write_32(ctx->cfg->out_msg_reg_base_addr + i * 4, tmp_buf[i]);
+            }
+        }
+
+        /* Set the command and the BUSY bit to
+         *  trigger the interrupt to the target core
+         */
+        dbm.value                   = 0;
+        dbm.bits.payload_size       = buffer_length;
+        dbm.bits.client_id          = client_id;
+        dbm.bits.long_format_ver    = 0;
+        dbm.bits.flow_ctrl_info_req = 0;
+        dbm.bits.short_format       = 0;
+        dbm.bits.custom_format      = 0;
+        dbm.bits.busy               = 1;
+
+        ipc_mmio_write_32(ctx->cfg->out_db_addr, dbm.value);
+
+        status = IPC_DRV_STATUS_SUCCESS;
+    } while (0);
+
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_7, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_send_message(), exit status 0x%x", status);
+
+    return status;
+}
+
+citation [13]: {'id': 'ipc_drv_hw_cfg_c-21', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv_hw_cfg.c', 'title': 'ipc_drv_hw_cfg_c-21', 'line': 21}
+#include <autogen_hw_ipc.h>
+#include "ipc_drv_trace_ids.h"
+
+C_ASSERT(IPC_ENDPOINT_MAX == NUM_ELEMENTS(g_ipc_drv_endpoints_cfg))
+
+static void
+ipc_drv_att_config(void)
+{
+    uint32_t                       i;
+    const struct ipc_endpoint_cfg *ep_cfg;
+
+    for (i = 0; i < NUM_ELEMENTS(g_ipc_drv_endpoints_cfg); i++) {
+        ep_cfg = &g_ipc_drv_endpoints_cfg[i];
+
+        /*  Initialize mapping registers */
+        ipc_mmio_write_32(ep_cfg->att_in_dbm_reg_addr, ep_cfg->att_in_dbm_val);
+        ipc_mmio_write_32(ep_cfg->att_out_db_reg_addr, ep_cfg->att_out_db_val);
+        ipc_mmio_write_32(ep_cfg->att_out_csr_reg_addr, ep_cfg->att_out_csr_val);
+        ipc_mmio_write_32(ep_cfg->att_out_msg_reg_addr, ep_cfg->att_out_msg_val);
+    }
+}
+
+citation [14]: {'id': 'ipc_drv_att_domain_c-1', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv_att_domain.c', 'title': 'ipc_drv_att_domain_c-1', 'line': 1}
+/*
+ * INTEL CONFIDENTIAL
+ *
+ * Copyright (C) 2020-2022 Intel Corporation
+ *
+ * This software and the related documents are Intel copyrighted materials,
+ * and your use of them is governed by the express license under which
+ * they were provided to you ("License").
+ * Unless the License provides otherwise, you may not use, modify, copy,
+ * publish, distribute, disclose or transmit this software or the related
+ * documents without Intel's prior written permission.
+ *
+ * This software and the related documents are provided as is,
+ * with no express or implied warranties,
+ * other than those that are expressly stated in the License.
+ */
+
+#include <std/defs.h>
+#include <syscall/sec_domain.h>
+#include <syscall/syscall.h>
+
+citation [15]: {'id': 'ipc_drv_c-134', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-134', 'line': 134}
+
+union ipc_drv_hw_int_status_reg {
+    uint32_t value;
+    struct {
+        uint32_t corex2ese_dbis : 1;
+        uint32_t rsvd_14_1 : 14;
+        uint32_t corex2ese_csris : 1;
+        uint32_t ese2corex_dbis : 1;
+        uint32_t rsvd_31_17 : 15;
+    } bits;
+};
+
+union ipc_drv_hw_int_enable_reg {
+    uint32_t value;
+    struct {
+        uint32_t corex2ese_dbie : 1;
+        uint32_t rsvd_14_1 : 14;
+        uint32_t corex2ese_csrie : 1;
+        uint32_t ese2corex_dbie : 1;
+        uint32_t rsvd_31_17 : 15;
+    } bits;
+};
+
+citation [16]: {'id': 'ipc_drv_c-1', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-1', 'line': 1}
+/*
+ * INTEL CONFIDENTIAL
+ *
+ * Copyright (C) 2020-2022 Intel Corporation
+ *
+ * This software and the related documents are Intel copyrighted materials,
+ * and your use of them is governed by the express license under which
+ * they were provided to you ("License").
+ * Unless the License provides otherwise, you may not use, modify, copy,
+ * publish, distribute, disclose or transmit this software or the related
+ * documents without Intel's prior written permission.
+ *
+ * This software and the related documents are provided as is,
+ * with no express or implied warranties,
+ * other than those that are expressly stated in the License.
+ */
+#include <std/stdint.h>
+#include <std/std.h>
+#include <std/defs.h>
+#include <std/stdbool.h>
+
+citation [17]: {'id': 'ipc_drv_c-86', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-86', 'line': 86}
+enum ipc_reset_state { RESET_EXIT = 1, RESET_ENTRY = 2 };
+
+#pragma pack(push, 1)
+union ipc_drv_hw_csr_reg {
+    uint32_t value;
+    struct {
+        uint32_t rst_entry : 1;
+        uint32_t rst_exit : 1;
+        uint32_t rsvd : 1;
+        uint32_t validity_rq : 1;
+        uint32_t validity_ack : 1;
+        uint32_t validity_rq_cancel : 1;
+        uint32_t pg_capable : 1;
+        uint32_t rsvd2 : 1;
+        uint32_t gen_notify : 1;
+        uint32_t reserved : 20;
+        uint32_t ip_custom : 3;
+    } bits;
+};
+
+
+citation [18]: {'id': 'ipc_drv_c-577', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-577', 'line': 577}
+
+/**
+* @ingroup module_ipc_drv_internal
+* @implements{IMPL-IPC-HANDLE-DOORBELL, REQ-HLD-CIPC.4
+*                                       REQ-HLD-CIPC.14
+*                                       REQ-HLD-CIPC.15
+*                                       REQ-HLD-CIPC.16}
+* @return status of the doorbell handling
+*/
+static uint32_t
+ipc_drv_handle_doorbell(struct ipc_endpoint_ctx *endpoint, union ipc_drv_in_db_reg *db)
+{
+    union ipc_drv_out_db_reg        rsp_db      = { 0 };
+    union ipc_drv_hw_int_status_reg is          = { 0 };
+    union ipc_drv_hw_int_status_reg new_is      = { 0 };
+    bool                            ack_msg     = true;
+    bool                            msg_present = false;
+    uint32_t                        status      = IPC_DRV_STATUS_NO_MESSAGE;
+
+    struct ipc_client_ctx *client = NULL;
+
+    /* skip handling if there is no link yet */
+    if (ipc_drv_is_link_available((struct ipc_drv_ctxt *)endpoint) == false) {
+        return IPC_DRV_STATUS_NO_LINK;
+    }
+
+    do {
+        rsp_db.bits.status = IPC_DB_STATUS_UNSPEC_ERROR;
+
+        /* Check interrupt status for doorbell */
+        is.value = ipc_mmio_read_32(endpoint->cfg->is_reg_addr);
+
+        /* There are 2 types of DB related interrupt status bit
+         * 1 - indicates incoming message from peer to handle
+         * 2 - indicates the peer cleared its DB busy bit, there
+         *     is nothing to do except clearing the status bit
+         *     (done at the end of the flow)
+         */
+        new_is.value               = 0;
+        new_is.bits.ese2corex_dbis = is.bits.ese2corex_dbis;
+
+        /* Read the doorbell for further processing */
+        db->value = ipc_mmio_read_32(endpoint->cfg->in_db_addr);
+        /* sanity check, should not happen since
+         * it is tied to interrupt status
+         */
+        if (!db->bits.busy) {
+            ack_msg = false;
+            break;
+        }
+
+        msg_present = true;
+
+        /* check if the target client is present */
+        client = ipc_drv_get_client(endpoint, db->bits.client_id);
+
+        if (client == NULL) {
+            rsp_db.bits.status = IPC_DB_STATUS_DYN_CLIENT_NOT_REGISTERED;
+            break;
+        }
+
+        /*  check the payload does not exceed maximum IPC buffer size */
+        if (db->bits.payload_size > IPC_DRV_MTU) {
+            rsp_db.bits.status = IPC_DB_STATUS_TOO_LONG;
+            break;
+        }
+
+        if (db->bits.custom_format) {
+            rsp_db.bits.status = IPC_DB_STATUS_UNSUPPORTED_CUSTOM_MSG;
+            break;
+        }
+
+        if (db->bits.short_format) {
+            rsp_db.bits.status = IPC_DB_STATUS_UNSUPPORTED_SHORT_MSG;
+            break;
+        }
+
+        if (db->bits.flow_ctrl_info_req) {
+            rsp_db.bits.status = IPC_DB_STATUS_INVALID_CMD;
+            break;
+        }
+
+        if (db->bits.long_format_ver != 0) {
+            rsp_db.bits.status = IPC_DB_STATUS_UNSUPPORTED_VER;
+            break;
+        }
+
+        /* update client context with message related data */
+        ack_msg = false;
+        rsp_db.bits.status = IPC_DB_STATUS_SUCCESS;
+        status             = IPC_DRV_STATUS_SUCCESS;
+
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_11, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_handle_doorbell, endpoint %d, client %d, msg size %d", endpoint->id,
+                     client->client_id, db->bits.payload_size);
+    } while (0);
+
+    /* log errors internally */
+    if (msg_present && (rsp_db.bits.status != IPC_DB_STATUS_SUCCESS)) {
+        endpoint->receive_error        = 1;
+        endpoint->receive_error_status = rsp_db.bits.status;
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_12, TRACE_SEVERITY_ERROR,
+                     "ipc_drv_handle_doorbell, endpoint %d ack with error 0x%x", endpoint->id,
+                     rsp_db.bits.status);
+    }
+
+    /* Mark In DBIS to be cleared as message proceeded locally */
+    new_is.bits.corex2ese_dbis = ack_msg ? 1 : 0;
+    /*  Clear the relevant DB interrupt status bits */
+    ipc_mmio_write_32(endpoint->cfg->is_reg_addr, new_is.value);
+
+    if (ack_msg) {
+        /*  Clear the BUSY bit to indicate the source core that the message
+            has been processed */
+        ipc_mmio_write_32(endpoint->cfg->in_db_addr, rsp_db.value);
+    }
+
+    return status;
+}
+
+citation [19]: {'id': 'ipc_drv_hw_cfg_c-42', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv_hw_cfg.c', 'title': 'ipc_drv_hw_cfg_c-42', 'line': 42}
+
+static void
+ipc_drv_disable_not_in_use_channels(void)
+{
+    uint32_t num_element = NUM_ELEMENTS(g_ipc_drv_disable_channels);
+
+    for (uint8_t i = 0; i < num_element; i++) {
+        ipc_mmio_write_32(g_ipc_drv_disable_channels[i], 1);
+    }
+}
+
+void
+ipc_drv_hw_cfg_init(void)
+{
+    ipc_drv_att_config();
+    ipc_drv_disable_not_in_use_channels();
+}
+
+const struct ipc_endpoint_cfg *
+get_ipc_endpoint(enum ipc_endpoint ipc_endpoint)
+
+citation [20]: {'id': 'ipc_drv_c-1134', 'source': '../../../ese_ult_new/core/fw/src/modules/ipc_drv//ipc_drv.c', 'title': 'ipc_drv_c-1134', 'line': 1134}
+
+uint32_t
+ipc_drv_request_validity(struct ipc_drv_ctxt *ipc_ctx)
+{
+    uint32_t                 status   = IPC_DRV_STATUS_FAILURE;
+    struct ipc_endpoint_ctx *ctx      = (struct ipc_endpoint_ctx *)ipc_ctx;
+    uint64_t                 ts_start = 0;
+    bool                     timeout  = false;
+
+    do {
+        if (ctx == NULL) {
+            fatal(IPC_DRIVER_TRACE_MSG_15, "ipc_drv_request_validity(): invalid handle");
+        }
+
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_16, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_request_validity(), endpoint %d", ctx->id);
+
+        /* ignore the request if validity protocol is not supported */
+        if (ctx->cfg->validity_support == 0) {
+            status = IPC_DRV_STATUS_FAILURE;
+            break;
+        }
+
+        ctx->peer_validity_set = 0;
+
+        /* validity can be requested/cancelled only if link is up */
+        ts_start = timer_get_time();
+        do {
+            ipc_drv_handle_csr(ctx);
+            ipc_drv_clear_msi_mask();
+
+            timeout = ipc_drv_timeout(ts_start, SECONDS_TO_US(ctx->cfg->timout_seconds)) ||
+                      ipc_drv_force_disconnect(ctx->id);
+        } while (ipc_drv_is_link_available((struct ipc_drv_ctxt *)ctx) == false &&
+                 (timeout == false));
+
+        if (timeout) {
+            status = IPC_DRV_STATUS_NO_LINK;
+            break;
+        }
+
+        /* if a link reset occurred during wait for link up
+         * then return with connection reset indication
+         */
+        if (ipc_drv_is_endpoint_in_reset(ctx)) {
+            status = IPC_DRV_STATUS_CONNECTION_RESET;
+            break;
+        }
+
+        /* set validity request */
+        ipc_mmio_write_32(ctx->cfg->out_csr_addr, IPC_DRV_HW_CSR_VALIDITY_REQ_ASSERT);
+        TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_17, TRACE_SEVERITY_DEBUG,
+                     "ipc_drv_request_validity(), endpoint %d validity set", ctx->id);
+
+        /* wait until validity is acked
+         * ipc_handle_csr is called to handle possible
+         * scenario where a link reset request comes during this wait
+         * in this case the validity request is canceled
+         */
+        ts_start = timer_get_time();
+        do {
+            ipc_drv_handle_csr(ctx);
+            ipc_drv_clear_msi_mask();
+
+            timeout = ipc_drv_timeout(ts_start, SECONDS_TO_US(ctx->cfg->timout_seconds)) ||
+                      ipc_drv_force_disconnect(ctx->id);
+        } while (ctx->peer_validity_set == 0 && !ipc_drv_is_endpoint_in_reset(ctx) &&
+                 (timeout == false));
+
+        /* if link resets occurred during waiting for validity ack
+            * then return with connection reset indication
+            */
+        if (ipc_drv_is_endpoint_in_reset(ctx)) {
+            status = IPC_DRV_STATUS_CONNECTION_RESET;
+            break;
+        }
+
+        if (timeout) {
+            if (!ipc_drv_is_link_available(ipc_ctx)) {
+                status = IPC_DRV_STATUS_NO_LINK;
+            } else {
+                status = IPC_DRV_STATUS_PEER_BUSY;
+            }
+            break;
+        }
+
+        /* clear ack */
+        ipc_mmio_write_32(ctx->cfg->in_csr_addr, IPC_DRV_HW_CSR_VALIDITY_ACK);
+
+        status = IPC_DRV_STATUS_SUCCESS;
+    } while (0);
+    TRACE_PRINTF(IPC_DRIVER_TRACE_MSG_27, TRACE_SEVERITY_DEBUG,
+                 "ipc_drv_request_validity(), exit with status %d", status);
+    return status;
+}
+
+create_index() local

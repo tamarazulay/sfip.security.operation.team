@@ -1,0 +1,8 @@
+What values of the argument usage does the function btg_commit_svn expect?
+Which BTG_TRACE_MSG is used in btg_timer_expired()?
+What is the highest value in the enum btg_status?
+which function is using the struct btg_protocol_ctx and is it initialized?
+which function is calling btg_fuse_read_and_validate_pending()?
+what is btg_is_btg_owned_fuse used for and where?
+what are the btg timer types?
+how many BTG TRACE MSG are defined in the source file btg_trace_ids.h?

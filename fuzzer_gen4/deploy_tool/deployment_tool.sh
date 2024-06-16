@@ -175,8 +175,8 @@ declare -a build_commands=(
     # Add more default build commands as needed
 )
 
-# Function to display build commands in sections and prompt for user selection
 prompt_build_command() {
+    # Function to display build commands in sections and prompt for user selection
     echo "Select a build command to run:"
 
     # Arrays to hold commands for each sanitizer category

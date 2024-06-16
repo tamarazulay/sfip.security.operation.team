@@ -1,0 +1,41 @@
+===============================================================================
+langchain and azure openai integration samples
+integration with azure ai search as RAG data source
+===============================================================================
+Using the following intel app: https://iapm.intel.com/#/app/40448
+Azure Subscription name: SFIP AI POC
+resource group: sfip_ai_poc_03
+vnet: sfip-ai-poc-vnet-01
+FQDN: sfip-ai-poc.openai.azure.com
+    (openai.api_base = "https://sfip-ai-poc.openai.azure.com/")
+
+installation:
+> pip --proxy http://proxy-dmz.intel.com:912 install -r requirements.txt
+OR (if outside intel network):
+> pip install -r requirements.txt
+
+requires the following env vars to be set:
+AZ_OPENAI_API_BASE=https://sfip-ai-poc.openai.azure.com/
+AZ_OPENAI_API_KEY: get it from sys admin
+AZ_OPENAI_LLM: name of the chat model deployment:
+    something like: <user>-<uuid>-gpt-35-turbo
+AZ_OPENAI_EMB: name of the embedding model deployment:
+    something like: <user>-<uuid>-ada-002
+AZ_OPENAI_SEARCH_BASE=https://sfip-ai-poc-ai-search-01.search.windows.net
+AZ_OPENAI_SEARCH_KEY: get it from sys admin
+in some cases proxy related env vars are needed:
+HTTP_PROXY=http://proxy-dmz.intel.com:911
+HTTPS_PROXY=http://proxy-dmz.intel.com:912
+NO_PROXY=.openai.azure.com, 10.*
+
+
+usage:
+> python main.py [-h] {<action-name>}
+use -h option to see the options for <action-name>
+'index' to add data, 'query' to ask LLM questions about it
+'search' is to directly use ai search to retrieve relevant citations
+
+there's also a simple chat GUI app that can be run like this:
+> streamlit run app.py
+(requires pip install streamlit)
+===============================================================================
