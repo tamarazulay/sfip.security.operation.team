@@ -1,9 +1,9 @@
 #!/bin/bash
 
-VERSION=1.0.5
+VERSION=1.1.0
 
 ESE_FOLDER_NAME="ese1"
-BASE_ESE_FOLDER="/home/secop/$ESE_FOLDER_NAME"
+BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
 STARTING_CWD=$(pwd)
 
 print() {
@@ -22,7 +22,12 @@ print() {
 
 # Define ANSI color codes
 RED='\033[0;31m'
+GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+MAGENTA='\033[0;35m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
 NC='\033[0m' # No Color
 
 print_error() {
@@ -35,11 +40,16 @@ print_warning() {
     echo -e "${YELLOW}Warning: ${msg}${NC}"
 }
 
+print_attention() {
+    local msg="$1"
+    echo -e "${GREEN}Warning: ${msg}${NC}"
+}
+
 copy_new_peach() {
     print "Update Peach Fuzzer"
 
     # Define the source directory within WSL
-    SOURCE_DIR="/home/secop/sfip.security.operation.team/Peach_ESE_fuzzer" # Replace with the actual path
+    SOURCE_DIR="$HOME/sfip.security.operation.team/Peach_ESE_fuzzer"
 
     # Define the destination directory on the C: drive in Windows
     DEST_DIR="/mnt/c/Peach_ESE_fuzzer"
@@ -144,7 +154,7 @@ get_fuzzer() {
     check_pyyaml_installed
 
     # Run the Python script to update the YAML file
-    python update_credentials.py
+    python update_credentials.py peach
 
     copy_new_peach
 }
@@ -366,16 +376,6 @@ deploy() {
     choose_yaml_file
     inject_seed_or_iter_num
 
-    # default_config_path="config/cpd/cpd_afl_random.yaml"
-
-    # # Prompt the user for input with a default value
-    # read -p "Enter config path to run or press Enter for [$default_config_path]: " user_input_config_path
-
-    # # Use the default value if no input was provided
-    # user_input_config_path=${user_input_config_path:-$default_config_path}
-
-    # echo "You entered: $user_input_config_path"
-
     echo "Killing previously running EseFuzzer..."
     powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
     echo "EseFuzzer.exe Killed"
@@ -388,9 +388,15 @@ deploy() {
     end_number=$num_of_instances
     config_file_path=$YAML_FILE_PATH
 
+    # Prompt the user for the type of instrumentation to inject
+    default_instrument="no_instrument"
+    echo -ne "${YELLOW}Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: ${NC}"
+    read user_input_instrument
+    user_input_instrument=${user_input_instrument:-$default_instrument}
+
 	# Run the PowerShell script using Windows PowerShell and pass the arguments
 	# Construct the command
-    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\""
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\" \"$user_input_instrument\""
 
     # Append the seed to the command if provided
     if [[ -n "$seed" ]]; then
@@ -576,7 +582,7 @@ check_and_setup_repo() {
 
     if ! command -v repo &> /dev/null; then
         echo "'repo' command not found. Running dev_tools.sh to set it up..."
-        cd /home/secop
+        cd $HOME
         ./dev_tools.sh
         if [ $? -ne 0 ]; then
             echo "Failed to set up 'repo' command."
@@ -592,6 +598,155 @@ check_and_setup_repo() {
         echo "Exiting. Open new terminal and run this tool again."
         exit 1
     fi
+}
+
+copy_new_log_server() {
+    print "Update Log Server Code"
+
+    # Define the source directory within WSL
+    SOURCE_DIR="$HOME/sfip.security.operation.team/log_server"
+
+    # Define the destination directory on the C: drive in Windows
+    DEST_DIR="/mnt/c/log_server"
+
+    # Variable to track if the copy operation was performed
+    should_compile=false
+
+    # Check if the destination directory already exists
+    if [ -d "$DEST_DIR" ]; then
+        # Prompt the user for action, defaulting to 'yes' if Enter is pressed
+        read -p "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " user_choice
+
+        # Default to 'yes' if the user presses Enter without any input
+        user_choice=${user_choice:-y}
+
+        # Convert the user input to lowercase
+        user_choice=$(echo "$user_choice" | tr '[:upper:]' '[:lower:]')
+
+        # If the user agrees, delete the existing directory
+        if [[ "$user_choice" == "y" || "$user_choice" == "yes" ]]; then
+            # ask the user if to backup the exist data.csv
+            backup_log_server_data
+
+            echo "Deleting existing folder..."
+            sudo rm -rf "$DEST_DIR"
+
+            # Check if the deletion was successful
+            if [ $? -eq 0 ]; then
+                echo "Deleted existing Log Server successfully."
+                should_compile=true
+            else
+                print_error "Failed to delete the existing Log Server folder. Copy operation aborted."
+                exit 1
+            fi
+        elif [[ "$user_choice" == "n" || "$user_choice" == "no" ]]; then
+            echo "Copy operation aborted by user."
+            return 0
+        fi
+    else
+        # If the directory does not exist, we will copy and compile
+        should_compile=true
+    fi
+
+    # Copy the folder from WSL to the C: drive
+    echo "Copying $SOURCE_DIR ..."
+    cp -r "$SOURCE_DIR" "$DEST_DIR"
+
+    # Check if the copy operation was successful
+    if [ $? -eq 0 ]; then
+        echo "Copy operation completed successfully."
+        should_compile=true
+    else
+        print_error "Copy operation failed."
+        return 1
+    fi
+
+    # Ask the user if they want to compile, only if the copy operation wasn't performed
+    if [ "$should_compile" == false ]; then
+        read -p "Do you want to compile the Log Server files? (Y/n): " compile_choice
+        compile_choice=${compile_choice:-y}
+        compile_choice=$(echo "$compile_choice" | tr '[:upper:]' '[:lower:]')
+        if [[ "$compile_choice" == "n" || "$compile_choice" == "no" ]]; then
+            echo "Compilation skipped by user."
+            return 0
+        fi
+    fi
+
+    # Compile Log Server Files
+    cd $DEST_DIR
+    powershell.exe -Command "dotnet build"
+}
+
+backup_log_server_data() {
+    # Define the filename you want to check (replace 'data.csv' with the actual file name)
+    FILENAME="data.csv"
+
+    # Define the Windows Desktop path
+    DESKTOP_PATH="/mnt/c"
+
+    # Define the folder path where the file is located
+    FOLDER_PATH="$DESKTOP_PATH/log_server"
+
+    # Full path to the file
+    FILE_PATH="$FOLDER_PATH/$FILENAME"
+
+    # Check if the file exists
+    if [ -f "$FILE_PATH" ]; then
+        while true; do
+            # Prompt the user for backup
+            read -p "The file $FILENAME exists on the Server files. Do you want to back it up before overwriting? (y/n) [y]: " answer
+            answer=${answer:-y} # Set default value to 'y' if no input is given
+
+            # Check the user's answer
+            case $answer in
+                [Yy]* | "" )
+                    # Create a backup directory if it doesn't exist
+                    BACKUP_DIR="$DESKTOP_PATH/log_server_data_backup"
+                    mkdir -p "$BACKUP_DIR"
+
+                    # Create a backup of the file with a timestamp
+                    TIMESTAMP=$(date +%d_%m_%Y_%H_%M_%S)
+                    cp "$FILE_PATH" "$BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
+                    echo "Backup created at $BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
+                    break # Exit the loop after successful backup
+                    ;;
+                [Nn]* )
+                    echo "No backup will be created. Proceeding to overwrite the files..."
+                    break # Exit the loop and continue with the script
+                    ;;
+                * )
+                    print_warning "Invalid response. Please answer 'y' for yes or 'n' for no."
+                    # The loop will continue, prompting the user again
+                    ;;
+            esac
+        done
+    fi
+}
+
+deploy_log_server() {
+    # echo "Killing previously running EseFuzzer..."
+    # powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
+    # echo "EseFuzzer.exe Killed"
+
+    # Path to your PowerShell script
+    server_path="C:\\log_server\\LogServer\\bin\\Debug\\LogServer.exe"
+
+    # Default IP address
+    default_ip="10.12.229.32"
+
+    # Ask the user for an IP address with a default value
+    read -p "Enter the IP address for the Log Server [$default_ip]: " ip
+    ip=${ip:-$default_ip} # If the user presses Enter, use the default IP
+
+    # Run the PowerShell script using Windows PowerShell and pass the arguments
+    # Construct the command
+    command="cmd.exe /C \"$server_path\" \"$ip\""
+
+    # Print the command
+    echo "Executing command: $command"
+
+    # Execute the command
+    eval $command
 }
 
 main_flow() {
@@ -639,6 +794,23 @@ only_compile_flow() {
     compile
 }
 
+update_and_deploy_log_server_flow() {
+    print "Update & Deploy Log Server"
+
+    # copy log_server files to Desktop
+    copy_new_log_server
+
+    # use powershell to run the server
+    deploy_log_server
+}
+
+deploy_log_server_flow() {
+    print "Deploy Log Server"
+
+    # use powershell to run the server
+    deploy_log_server
+}
+
 main() {
   print "Fuzzer Deployment Tool"
   echo "===== Version: ${VERSION} ====="
@@ -652,8 +824,10 @@ main() {
     echo "4) ONLY Clone Flow"
     echo "5) ONLY Deploy Flow"
     echo "6) ONLY Compile Flow"
+    echo "7) Update & Deploy Log Server"
+    echo "8) Deploy Log Server"
 
-    read -p "Enter your choice (1-6): " choice
+    read -p "Enter your choice (1-7): " choice
 
     case $choice in
         1)
@@ -673,6 +847,12 @@ main() {
             ;;
         6)
             only_compile_flow
+            ;;
+        7)
+            update_and_deploy_log_server_flow
+            ;;
+        8)
+            deploy_log_server_flow
             ;;
         *)
             print_error "Invalid choice. Exiting."

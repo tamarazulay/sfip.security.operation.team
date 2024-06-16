@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Set the base directory
-base_directory=/home/secop
+base_directory=$HOME
 
 # Set the default number of clones to 5
 num_clones=5

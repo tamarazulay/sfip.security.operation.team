@@ -27,6 +27,7 @@ from utils.monitor import *
 from utils.utility import *
 from utils.simics_handler import SimicsHandler
 from utils.config_parser import fuzzer_type, flow, feature
+from utils.log_manager import Record, LogManager
 
 class AbstractTestClass(ABC):
     def __init__(self, data):
@@ -71,6 +72,7 @@ class AbstractTestClass(ABC):
         # preparation for the test
         add_info_message('[TestABC] Starting pre test...')
         self.smart_fuzzer_setup = PeachSmartFuzzer(instance_id = self.simics_handler.root_dir)
+        self.log_manager = LogManager(str(self.data_from_test.host_data.log_server_ip),8080)
         self.is_master = self.data_from_test.host_data.is_master
         ip = self.data_from_test.host_data.ip  # get Host ip
         username = self.data_from_test.host_data.host_name
@@ -102,6 +104,11 @@ class AbstractTestClass(ABC):
             self.feedback_interface.clear_bitmap()
 
         add_info_message('[TestABC] Pre Test Completed\n')
+
+    def send_log_record_to_server(self):
+        self.rec = Record(project=str(self.data_from_test.project), fuzzingType=str(self.data_from_test.fuzzer_type),
+                     name=str(self.data_from_test.feature), instrument=str(self.data_from_test.host_data.instrument))
+        self.log_manager.send_and_receive_data(self.rec)
 
     def open_simics(self):
         self.simics_handler.open_simics()
@@ -206,6 +213,7 @@ class AbstractTestClass(ABC):
                     self.feedback_interface.before_test()
                 
                 status = self.execute_test()
+                self.send_log_record_to_server()
                 
                 if status == TestStatus.TEST_PASSED:
                     if self.data_from_test.flow != flow.full_flow:

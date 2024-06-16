@@ -99,6 +99,10 @@ class HostData:
     seed = None
     iter_number = None
     strategy = None
+    instrument = None
+    log_server_ip: None
+    log_server_host_name: None
+    log_server_password: None
     
     def __str__(self):
         return pformat(vars(self), indent=4)
@@ -223,13 +227,17 @@ def parse_config(args):
     data = yaml_get_mandatory_field_or_exit(yaml_data, 'host_data')
     if data:
         host_data = HostData()
-        
         host_data.is_master = not args.slave
         host_data.peach_configuration = data.get('peach_configuration')
         host_data.is_peach = data.get('is_peach')
         host_data.data_model = data.get('data_model')
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
+        
+        host_data.instrument = data.get('instrument', 'None')
+
+        if args.instrument:
+            host_data.instrument = args.instrument
 
         host_data.seed = data.get('seed')
         if host_data.seed is None:
@@ -254,6 +262,9 @@ def parse_config(args):
         host_data.ip = yaml_get_mandatory_field_or_exit(credentials_data, 'ip')
         host_data.host_name = yaml_get_mandatory_field_or_exit(credentials_data, 'host_name')
         host_data.host_password = yaml_get_mandatory_field_or_exit(credentials_data, 'password')
+        host_data.log_server_ip = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_ip')
+        host_data.log_server_password = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_password')
+        host_data.host_name = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_host_name')
 
         config.host_data = host_data
         if host_data.is_peach:
