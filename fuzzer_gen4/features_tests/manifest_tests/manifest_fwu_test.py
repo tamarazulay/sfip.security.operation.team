@@ -49,9 +49,7 @@ class ManifestFwuTest(AbstractTestClass):
             return TestStatus.TEST_ERROR
 
     def corrupt_manifest_and_get_test_case(self):
-            
         corrupted_data = self.data_generator.get_next_test_data(orig_data=self.original_data)
-            
         self.write_corrupt_data_to_spi(bin_file=self.ese_bin_path,
                                         new_corrupted_data=corrupted_data)
 

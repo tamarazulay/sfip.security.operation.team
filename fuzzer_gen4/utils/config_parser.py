@@ -85,6 +85,7 @@ class PeachConfiguration:
     is_smart = None
     is_simics_feedback = None
     is_feedback = None
+    is_simics_cpp_feedback = None
     is_semi_smart = None
 
 class HostData: 
@@ -264,7 +265,7 @@ def parse_config(args):
         host_data.host_password = yaml_get_mandatory_field_or_exit(credentials_data, 'password')
         host_data.log_server_ip = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_ip')
         host_data.log_server_password = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_password')
-        host_data.host_name = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_host_name')
+        host_data.log_server_host_name = yaml_get_mandatory_field_or_exit(credentials_data, 'log_server_host_name')
 
         config.host_data = host_data
         if host_data.is_peach:
@@ -272,7 +273,9 @@ def parse_config(args):
                 log.add_exception_message('in Config *peach_configuration* - More than one value is True')
                 exit(1)
 
-            if host_data.peach_configuration['is_feedback'] or host_data.peach_configuration['is_simics_feedback']:
+            if host_data.peach_configuration['is_feedback'] or\
+                host_data.peach_configuration['is_simics_feedback'] or\
+                host_data.peach_configuration['is_simics_cpp_feedback']:
                 print('***Peach AFL***')
                 config.fuzzer_type = fuzzer_type.peach_afl
             elif host_data.peach_configuration['is_smart']:

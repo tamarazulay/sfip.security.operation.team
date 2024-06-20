@@ -8,7 +8,8 @@ host_data:
   peach_configuration:
     is_smart: false
     is_feedback: false
-    is_simics_feedback: true
+    is_simics_feedback: false
+    is_simics_cpp_feedback: true
     is_semi_smart: false
     
   data_model: ESE_MANIFEST_DM
