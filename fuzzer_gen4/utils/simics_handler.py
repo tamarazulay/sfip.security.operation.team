@@ -41,19 +41,19 @@ class SimicsHandler:
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None , port = 1235):
+    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None , port=1235):
         add_info_message("[SimicsHandler] Going to open simics...")
         if spi_image is None:
             spi_image = self.spi_image_path
         else:
             spi_image = self.spi_image_corrupted_path
-        
+
         # verify the same simics contianer is not running 
         add_info_message("[SimicsHandler] Verifing old simics is not running...")
-        container_id = self.verify_docker_alive_return_container_id()
-        if container_id != "":
-            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{container_id}...")
-            proc = subprocess.Popen([f"docker kill {container_id}"], stdout=subprocess.PIPE, shell=True)
+        docker_alive = self.verify_docker_alive()
+        if docker_alive:
+            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{self.root_dir}...")
+            proc = subprocess.Popen([f"docker kill {self.root_dir}"], stdout=subprocess.PIPE, shell=True)
             (out, err) = proc.communicate()
             proc.stdout.close()
             time.sleep(10)
@@ -75,33 +75,30 @@ class SimicsHandler:
         add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
         time.sleep(3)
 
-    def verify_docker_alive_return_container_id(self):
-        # return container id if exist else none
+    def verify_docker_alive(self):
         cmd = f"docker ps | grep {self.root_dir}"
         proc = subprocess.Popen([cmd], stdout=subprocess.PIPE, shell=True)
         (out, err) = proc.communicate()
-        res = ""
-        for s in out.splitlines():
-            line = s.decode("utf-8")
-            add_info_message(f'[verify_docker_alive_return_container_id] docker ps output:\n{line}')
-            if f"{self.root_dir}" in line.split():
-                words = line.split(" ")
-                res = words[0]
-                break
-
         proc.stdout.close()
         proc.kill()
-        return res
 
+        for s in out.splitlines():
+            line = s.decode("utf-8")
+            if f"{self.root_dir}" in line.split():
+                return True
+
+        add_info_message(f'[verify_docker_alive] Simics not responding')
+        return False
 
     def stop_simics(self):
         add_info_message('[SimicsHandler] Stopping simics')
         os.write(self.pty, b"\x03") #control-c  
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
-        if self.verify_docker_alive_return_container_id() == "":
+        docker_alive = self.verify_docker_alive()
+        if not docker_alive:
             return -1
-        
+
         if self.pty:
             add_info_message('[SimicsHandler] Writing the below message to simics console:')
             
@@ -189,12 +186,3 @@ class SimicsHandler:
     def __remove_file(self, filename):
         if os.path.exists(filename):
             os.remove(filename)
-
-    # def is_master_alive(self):
-    #     try:
-    #         # Use fcntl to get the file flags for the master descriptor
-    #         #fcntl.fcntl(self.pty, fcntl.F_GETFD)
-    #         add_info_message("the simics is still alive")
-    #         return True
-    #     except OSError:
-    #         return False

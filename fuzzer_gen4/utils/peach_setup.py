@@ -2,6 +2,7 @@ import socket
 import select
 import errno
 import time
+from pathlib import Path
 #from .data_generator import *
 from pypsexec.client import Client
 from enum import Enum
@@ -85,7 +86,7 @@ class PeachSmartFuzzer:
                  xml_length+8, my_str_as_bytes)
         return x
 
-    def prepare_send_crack_bin_file_message(self, bin_path):
+    def prepare_send_crack_bin_file_msg(self, bin_path):
         
         add_info_message('[PeachSetup] Preparing Crack bin file to send to server')
         with open(bin_path, "rb") as crack_bin_file:
@@ -119,19 +120,30 @@ class PeachSmartFuzzer:
         
         if command_id == SmartFuzzerCommand.GET_TEST_CASE.value:
             data = self.parse_command_get_test_case(parsed_command)
-            
-            add_info_message('[PeachSetup] TestCase:')
-            hex_string = ' '.join(map(lambda byte: format(byte, '02X'), data))
-            add_info_message(hex_string)
-        
+            add_info_message(f"[PeachSetup] TestCase: {data[:100]}{'...' if len(data) > 100 else ''}")
+            self.save_testcase(data)
         else:
             self.parse_command_default(parsed_command)
 
         return data
+
+    def save_testcase(data):
+        # Ensure the "testcases" directory exists
+        testcases_dir = Path('testcases')
+        testcases_dir.mkdir(exist_ok=True)
         
-        # dont catch the exception, we want the script to exit
-        # except Exception as e:
-        #     add_exception_message(e)
+        # Count the number of existing testcase files
+        existing_testcases = list(testcases_dir.glob('testcase_*.bin'))
+        testcase_number = len(existing_testcases)
+        
+        # Save the new testcase to a file
+        testcase_filename = f'testcase_{testcase_number}.bin'
+        testcase_path = testcases_dir / testcase_filename
+        with testcase_path.open('wb') as testcase_file:
+            testcase_file.write(data)
+        
+        # Log the saving action
+        add_info_message(f"[PeachSetup] Saved testcase to {testcase_path}")
 
     def parse_command_default(self, parsed_command):
         add_info_message(f'[parse_command_default] {parsed_command.__dict__}')

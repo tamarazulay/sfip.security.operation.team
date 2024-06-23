@@ -9,6 +9,7 @@ import smtplib
 from enum import Enum
 from struct import *
 from .log_wrapper import *
+from .utility import send_mail
 
 class MsgStatus(Enum):
     START_MSG = 0
@@ -157,7 +158,7 @@ class LogManager:
         self.exception_count = self.exception_count + 1
         if self.exception_count > 3 and self.is_mail_sent == False:
             add_info_message("[Log Manager] Sending mail")
-            #self.log_manager_send_mail_in_exception()
+            self.log_manager_send_mail_in_exception()
 
         add_info_message(f"[Log Manager] Server not responding - Saving Locally")
         self.save_log_locally(serialized_obj)
@@ -208,19 +209,15 @@ class LogManager:
             add_exception_message(f'[Log Manager]  - Exception in send_and_receive_data {e}')
 
     def log_manager_send_mail_in_exception(self):
-        try:
-            smtpServer='smtp.intel.com'
-            fromAddr='secop@intel.com'
-            toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']
-            subject = 'Log Manager is not responding'
-            msg = f'Subject:{subject}\n\nHello! \nLog Manager is not responding \n Host name: {socket.gethostname()}'
-            server = smtplib.SMTP(smtpServer,25)
-            for to in toAddr:
-                server.sendmail(fromAddr, to, msg)
-            server.quit()
-            self.is_mail_sent = True
-        except Exception as e:
-            add_info_message(f'[Log Manager] - Couldnt send mail')
+        msg = f'''
+Log Manager is not responding
+
+Hello!
+Log Manager is not responding
+Please check the server on {self.ip}
+'''
+        send_mail(msg)
+        self.is_mail_sent = True
 
     def get_json_objects_from_csv_file(self):
         try:

@@ -40,12 +40,11 @@ class HeciFullFlowTest(AbstractTestClass):
         add_info_message('[heci_Test] Starting execute test...')
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
-            
-            data = self.simics_handler.verify_docker_alive_return_container_id() 
-            add_info_message(f'[heci_Test] data from verify_docker_alive_return_container_id: {data}')
-            if data == "":
+
+            docker_alive = self.simics_handler.verify_docker_alive()
+            if not docker_alive:
                 return TestStatus.TEST_ERROR
-            
+
             msg = self.heci_utils.send_get_version_request()
             full_msg = self.heci_utils.prepare_msg(msg, fw_id=SPDM_MSRMNT_HECI_CLIENT_ID , host_id=SPDM_MSRMNT_DEFAULT_HECI_HOST_ID)
             data = self.data_generator.get_next_test_data(orig_data = bytes(full_msg.val))
