@@ -68,11 +68,11 @@ class OsseMfstFullFlowAbstractTest(AbstractTestClass):
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
             self.feedback_interface.clear_bitmap()
 
-            data = self.simics_handler.verify_docker_alive_return_container_id()
-            while data != "":
+            docker_alive = self.simics_handler.verify_docker_alive()
+            while docker_alive:            
                 add_info_message(f'************trying to quit simics!***********')
                 self.simics_handler.quit_simics()
-                data = self.simics_handler.verify_docker_alive_return_container_id()
+                docker_alive = self.simics_handler.verify_docker_alive()
 
             shutil.copy(self.spi_image_backup_path, self.spi_image_path)
 

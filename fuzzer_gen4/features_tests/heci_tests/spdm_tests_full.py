@@ -121,9 +121,8 @@ class SpdmFullFlowTests(AbstractTestClass):
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
             
-            data = self.simics_handler.verify_docker_alive_return_container_id() 
-            add_info_message(f'[spdm_Test] data from verify_docker_alive_return_container_id: {data}')
-            if data == "":
+            docker_alive = self.simics_handler.verify_docker_alive()
+            if not docker_alive:
                 return TestStatus.TEST_ERROR
             
             message = random.choice(self.messages_to_fuzz) 

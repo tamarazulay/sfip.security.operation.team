@@ -10,7 +10,7 @@ class DataGenMethod(Enum):
     peach=2
 
 class DataGenerator(object):
-    def __init__(self, soc=None, test_gen_method=fuzzer_type.local_bit_flipping, peach_obj=None) -> None:
+    def __init__(self, soc=None, test_gen_method=fuzzer_type.local_bit_flipping, peach_obj: PeachSmartFuzzer=None) -> None:
         rnd = MyRandom()
         self.seed = rnd.seed
         self.rng = rnd.rng

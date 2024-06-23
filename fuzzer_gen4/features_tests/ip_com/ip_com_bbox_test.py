@@ -12,9 +12,8 @@ class IpComBboxTest(AbstractTestClass):
         try:
             add_info_message(f"{'='*30}New Test Case{'='*30}")
 
-            data = self.simics_handler.verify_docker_alive_return_container_id() 
-            add_info_message(f'[manifest_fwu_test] data from verify_docker_alive_return_container_id: {data}')
-            if data == "":
+            docker_alive = self.simics_handler.verify_docker_alive()
+            if not docker_alive:
                 return TestStatus.TEST_ERROR
 
             org_data = self.get_original_data() #need this only for local bit flipping

@@ -1,6 +1,7 @@
 from utils.coverage_feedback_utils import *
 from utils.simics_coverage_utils import *
 from utils.simics_cpp_device_afl import *
+from utils.peach_setup import *
 from utils.utility import TestStatus, ProjectConfig
 
 import shutil
@@ -48,7 +49,7 @@ class FeedbackInterface:
         if self.simics_coverage:
             self.simics_coverage.afl_start()
 
-    def after_test(self, soc, smart_fuzzer_setup):
+    def after_test(self, soc, smart_fuzzer_setup: PeachSmartFuzzer):
         try:
             if self.coverage:
                 bitmap = self.coverage.get_feedback()

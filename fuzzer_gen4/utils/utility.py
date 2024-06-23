@@ -268,17 +268,25 @@ def split_features_into_bin_files():
         return offset_and_length
 
 
-def send_mail_in_exception(date):
+def send_mail(msg):
     smtpServer='smtp.intel.com'
     fromAddr='secop@intel.com'
-    toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']
-    subject = 'ESE Fuzzer found an issue!!! :)'
-    msg = f'Subject:{subject}\n\nHello! \nPlease take a look, the log exists under {date} folder.\
-            \n\n Host name: {socket.gethostname()}'
+    toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']    
+    msg = msg + '\n\nHost name: {socket.gethostname()}'
     server = smtplib.SMTP(smtpServer,25)
     for to in toAddr:
         server.sendmail(fromAddr, to, msg)
     server.quit()
+
+def send_mail_in_exception(folder_name):
+    msg = f'''
+ESE Fuzzer found an issue!!! :)
+
+Hello!
+Please take a look, the log exists under {folder_name} folder.
+'''
+    send_mail(msg)
+
 
 def find_file_in_dir(directory, file_name, extension = None):
     for root, dirs, filenames in os.walk(directory):
@@ -289,9 +297,11 @@ def find_file_in_dir(directory, file_name, extension = None):
 
     return ""
 
+
 def crc32_for_bytes_list(byte_list):
     # Calculate CRC32 checksum
     return zlib.crc32(byte_list)
+
 
 class _manuf_cfg_header_t_no_data(Structure):
     _fields_ = [
@@ -357,3 +367,14 @@ def extract_data_from_bin_file(bin_file, dict_from_map):
         metadata = f_img.read(data_size)
     
     return metadata
+
+def save_ese_log_copy(ese_log):
+    try:
+        with open(ese_log, 'r') as f:
+            log = f.read()
+            with open('ese_log_with_exception.log', 'w') as f_copy:
+                f_copy.write(log)
+        
+        add_info_message("[save_ese_log_copy] ESE log copy saved successfully!")
+    except Exception as e:
+        add_exception_message(f'[save_ese_log_copy] {e}')
