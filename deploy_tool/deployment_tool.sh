@@ -104,7 +104,6 @@ chmod_sh() {
 	chmod +x download_ese.sh
 	chmod +x get_updated_fuzzer.sh
 	chmod +x clone_script.sh
-    cd ..
 }
 
 check_pyyaml_installed() {
