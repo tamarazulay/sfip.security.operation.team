@@ -142,12 +142,12 @@ download_ese() {
 
     echo "You selected: $user_input_manifest"
 
-    ./download_ese.sh "$user_input_manifest"
+    ./deploy_tool/download_ese.sh "$user_input_manifest"
 }
 
 get_fuzzer() {
 	print "Download Fuzzer"
-    ./get_updated_fuzzer.sh
+    ./deploy_tool/get_updated_fuzzer.sh
 	
 	print "Update Credentials"
     
@@ -298,7 +298,7 @@ clone() {
 
     ask_for_num_of_instances
 
-    ./clone_script.sh $num_of_instances
+    ./deploy_tool/clone_script.sh $num_of_instances
 }
 
 choose_yaml_file() {
@@ -382,7 +382,7 @@ deploy() {
     echo "EseFuzzer.exe Killed"
 
     # Path to your PowerShell script
-    ps1_script_path="run_instances.ps1"
+    ps1_script_path="deploy_tool/run_instances.ps1"
 
     # Arguments to pass to the PowerShell script
     start_number=1
