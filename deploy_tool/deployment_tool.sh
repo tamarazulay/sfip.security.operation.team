@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=1.1.0
+VERSION=1.1.1
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -100,9 +100,11 @@ copy_new_peach() {
 }
 
 chmod_sh() {
+    cd deploy_tool
 	chmod +x download_ese.sh
 	chmod +x get_updated_fuzzer.sh
 	chmod +x clone_script.sh
+    cd ..
 }
 
 check_pyyaml_installed() {
