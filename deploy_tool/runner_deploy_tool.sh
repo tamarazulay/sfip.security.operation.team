@@ -53,4 +53,4 @@ fi
 chmod +x "$DEPLOY_TOOL_DIR/$DEPLOYMENT_SCRIPT"
 
 # Run the deployment_tool.sh script
-"$DEPLOY_TOOL_DIR/$DEPLOYMENT_SCRIPT"
+"$DEPLOY_TOOL_DIR/$DEPLOYMENT_SCRIPT" "$@"

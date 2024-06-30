@@ -1,10 +1,20 @@
 #!/bin/bash
 
-VERSION=1.1.1
+VERSION=2.0.0
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
 STARTING_CWD=$(pwd)
+
+# Define ANSI color codes
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+MAGENTA='\033[0;35m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m' # No Color
 
 print() {
     local message="$1"
@@ -20,16 +30,6 @@ print() {
     cd "$STARTING_CWD"
 }
 
-# Define ANSI color codes
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-MAGENTA='\033[0;35m'
-CYAN='\033[0;36m'
-BOLD='\033[1m'
-NC='\033[0m' # No Color
-
 print_error() {
     local msg="$1"
     echo -e "${RED}Error: ${msg}${NC}"
@@ -40,9 +40,47 @@ print_warning() {
     echo -e "${YELLOW}Warning: ${msg}${NC}"
 }
 
-print_attention() {
-    local msg="$1"
-    echo -e "${GREEN}Warning: ${msg}${NC}"
+run_command() {
+    # Execute the command passed as arguments to the function
+    "$@"
+    local status=$?
+
+    # Check the exit status of the command
+    if [ $status -ne 0 ]; then
+        print_error "Failed to execute command: $@"
+        exit 1
+    fi
+}
+
+get_config_or_ask() {
+    # Function to get a configuration value or ask the user
+    local config_name="$1"
+    local prompt_message="$2"
+    local default_value="$3"
+    local user_input
+
+    # Check if the configuration variable (with CONFIG_ prefix) is set
+    if [ -n "${!config_name}" ]; then
+        # Use the value from the configuration file
+        user_input="${!config_name}"
+    else
+        # Ask the user for input
+        read -p "$prompt_message" user_input
+        user_input=${user_input:-$default_value}
+    fi
+
+    # Export the variable without the CONFIG_ prefix
+    local var_name="${config_name#CONFIG_}"
+    export "$var_name"="$user_input"
+}
+
+load_config() {
+    # Function to load configuration from a file
+    local config_file="$1"
+    if [ -f "$config_file" ]; then
+        echo "Loading configuration from $config_file..."
+        source "$config_file"
+    fi
 }
 
 copy_new_peach() {
@@ -57,31 +95,25 @@ copy_new_peach() {
     # Check if the destination directory already exists
     if [ -d "$DEST_DIR" ]; then
         # Prompt the user for action, defaulting to 'yes' if Enter is pressed
-        read -p "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " user_choice
+        get_config_or_ask "CONFIG_OVERWRITE_PEACH_FOLDER" "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " "n"
 
         # Default to 'yes' if the user presses Enter without any input
-        user_choice=${user_choice:-y}
+        OVERWRITE_PEACH_FOLDER=${OVERWRITE_PEACH_FOLDER:-y}
 
         # Convert the user input to lowercase
-        user_choice=$(echo "$user_choice" | tr '[:upper:]' '[:lower:]')
+        OVERWRITE_PEACH_FOLDER=$(echo "$OVERWRITE_PEACH_FOLDER" | tr '[:upper:]' '[:lower:]')
 
         # If the user agrees, delete the existing directory
-        if [[ "$user_choice" == "y" || "$user_choice" == "yes" ]]; then
+        if [[ "$OVERWRITE_PEACH_FOLDER" == "y" || "$OVERWRITE_PEACH_FOLDER" == "yes" ]]; then
             echo "Killing previously running EseFuzzer..."
             powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
             echo "EseFuzzer.exe Killed"
 
             echo "Deleting existing folder..."
-            sudo rm -rf "$DEST_DIR"
+            run_command sudo rm -rf "$DEST_DIR"
+            echo "Deleted existing Peach successfully."
 
-            # Check if the deletion was successful
-            if [ $? -eq 0 ]; then
-                echo "Deleted existing Peach successfully."
-            else
-                print_error "Failed to delete the existing Peach folder. Copy operation aborted."
-                exit 1
-            fi
-        elif [[ "$user_choice" == "n" || "$user_choice" == "no" ]]; then
+        elif [[ "$OVERWRITE_PEACH_FOLDER" == "n" || "$OVERWRITE_PEACH_FOLDER" == "no" ]]; then
             echo "Copy operation aborted by user."
             return 1
         fi
@@ -89,21 +121,8 @@ copy_new_peach() {
 
     # Copy the folder from WSL to the C: drive
     echo "Copying $SOURCE_DIR ..."
-    cp -r "$SOURCE_DIR" "$DEST_DIR"
-
-    # Check if the copy operation was successful
-    if [ $? -eq 0 ]; then
-        echo "Copy operation completed successfully."
-    else
-        print_error "Copy operation failed."
-    fi
-}
-
-chmod_sh() {
-    cd deploy_tool
-	chmod +x download_ese.sh
-	chmod +x get_updated_fuzzer.sh
-	chmod +x clone_script.sh
+    run_command cp -r "$SOURCE_DIR" "$DEST_DIR"
+    echo "Copy operation completed successfully."
 }
 
 check_pyyaml_installed() {
@@ -111,51 +130,141 @@ check_pyyaml_installed() {
         echo "PyYAML is installed."
     else
         echo "PyYAML is not installed. Installing now..."
-        pip install PyYAML
-        if [ $? -ne 0 ]; then
-            print_error "Failed to install PyYAML. Please install it manually."
-            exit 1
-        fi
+        run_command pip install PyYAML
     fi
 }
 
+download_ese_script() {
+    # Configure git to use credential store
+    git config --global credential.https://ubit-artifactory-il.intel.com.helper store
+
+    # Create a new directory and enter it
+    mkdir -p $HOME/ese1
+    cd $HOME/ese1
+
+    # Initialize the repo with the given manifest name
+    run_command repo init -u https://github.com/intel-restricted/firmware.security.ese.manifest -m "$MANIFEST"
+
+    run_command repo sync
+
+    run_command repo forall -c git lfs pull
+
+    # Ask the user if they need to run in ASAN mode
+    get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
+
+    ASAN=${ASAN:-y}
+    if [ "$ASAN" == "y" ]; then
+        # Verify the branch with the user or let them type the desired branch
+        get_config_or_ask "CONFIG_ASAN_BRANCH_CHOICE" "Is 'private/hroash/asan2' the right branch for you? (y/n): " "n"
+
+        ASAN_BRANCH_CHOICE=${ASAN_BRANCH_CHOICE:-y}
+        if [ "$ASAN_BRANCH_CHOICE" == "y" ]; then
+            BRANCH_NAME="private/hroash/asan2"
+        else
+            get_config_or_ask "CONFIG_ASAN_BRANCH" "Please type the desired branch: " "0"
+            BRANCH_NAME="$ASAN_BRANCH"
+        fi
+
+        # Checkout to the specified branch in ~/ese1/core
+        cd $HOME/ese1/core
+        git checkout "$BRANCH_NAME"
+        git lfs pull
+        cd ..
+
+        # Ask the user if they run LNL or standalone
+        get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
+
+        if [ "$ENV" == "lnl" ]; then
+            # Modify the file ~/ese1/cicd/simics/run_lnl_m.simics
+            SIMICS_FILE=$HOME/ese1/cicd/simics/run_lnl_m.simics
+            # Add the line at the top of the file
+            if sed -i '1s/^/$ese_mia_sram_size=128*1024*32\n/' "$SIMICS_FILE"; then
+                echo "Successfully updated $SIMICS_FILE."
+            else
+                print_error "Failed to update $SIMICS_FILE !!!."
+                read -p ""
+            fi
+        fi
+    fi
+
+    echo "Setup complete."
+}
+
 download_ese() {
-	print "Download ESE"
+    print "Download ESE"
 
     # Define a list of available manifests
-    manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml" "Other")
+    manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml")
 
+    # Display the list of manifests with numbers for selection
     echo "Please select a manifest to download:"
-    select user_input_manifest in "${manifests[@]}"; do
-        # If the user selects "Other", prompt for manual input
-        if [[ "$user_input_manifest" == "Other" ]]; then
-            read -p "Enter the custom manifest name: " user_input_manifest
-        fi
-
-        # Check if the user_input_manifest is not empty
-        if [[ -n "$user_input_manifest" ]]; then
-            break
-        else
-            print_warning "Invalid selection. Please try again."
-        fi
+    echo "0) Enter a custom manifest name"
+    for i in "${!manifests[@]}"; do
+        echo "$((i+1))) ${manifests[$i]}"
     done
 
-    echo "You selected: $user_input_manifest"
+    # Prompt the user for a choice
+    get_config_or_ask "CONFIG_MANIFEST_CHOICE" "Enter your choice (0-${#manifests[@]}): " "0"
 
-    ./deploy_tool/download_ese.sh "$user_input_manifest"
+    # Subtract 1 to get the corresponding index in the manifests array
+    index=$((MANIFEST_CHOICE-1))
+
+    # If the user selects "0", prompt for manual input
+    if [[ "$MANIFEST_CHOICE" == "0" ]]; then
+        get_config_or_ask "CONFIG_MANIFEST" "Enter the custom manifest name: " "0"
+
+    elif [[ "$MANIFEST_CHOICE" -gt 0 && "$MANIFEST_CHOICE" -le "${#manifests[@]}" ]]; then
+        MANIFEST="${manifests[$index]}"
+
+    else
+        echo "Invalid selection. Please try again."
+        return 1 # Exit the function with an error status
+    fi
+
+    echo "You selected: $MANIFEST"
+
+    download_ese_script
+}
+
+get_updated_fuzzer() {
+    cd $HOME
+
+    # Define the folder name and the Git repository URL
+    FOLDER_NAME="sfip.security.operation.team"
+    GIT_REPO_URL="https://github.com/intel-sandbox/sfip.security.operation.team"
+
+    # Check if the folder exists
+    if [ -d "$FOLDER_NAME" ]; then
+        # The folder exists, so cd into it and perform a git pull
+        cd "$FOLDER_NAME"
+        git config pull.rebase true
+        run_command git pull
+    else
+        # The folder does not exist, so perform a git clone
+        run_command git clone "$GIT_REPO_URL"
+    fi
+
+    run_command sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
+    run_command sudo chmod 777 $HOME/ese1/core/fuzzer_gen4/config/credentials.yaml
 }
 
 get_fuzzer() {
 	print "Download Fuzzer"
-    ./deploy_tool/get_updated_fuzzer.sh
-	
+
+    get_updated_fuzzer
+
 	print "Update Credentials"
     
 	# Check if PyYAML is installed
     check_pyyaml_installed
 
-    # Run the Python script to update the YAML file
-    python update_credentials.py peach
+    if [ -z "$CONFIG_FILE" ]; then
+        # If the CONFIG_FILE is not set, run the Python script with user interaction
+        python "$HOME/deploy_tool/update_credentials.py" peach
+    else
+        # If the CONFIG_FILE is set, pass it as an argument instead of user interaction
+        python "$HOME/deploy_tool/update_credentials.py" peach --ip "$CONFIG_IP" --host_name "$CONFIG_HOST_NAME" --password "$CONFIG_PASSWORD"
+    fi
 
     copy_new_peach
 }
@@ -178,7 +287,7 @@ declare -a build_commands=(
 
 prompt_build_command() {
     # Function to display build commands in sections and prompt for user selection
-    echo "Select a build command to run:"
+    echo "Select a build command to run or enter 0 for a custom command:"
 
     # Arrays to hold commands for each sanitizer category
     local no_sanitizer_commands=()
@@ -196,7 +305,10 @@ prompt_build_command() {
         fi
     done
 
-    # Display the commands in sections with numbers
+    # Display the custom command option
+    echo "[0] Enter a custom build command"
+
+    # Display the commands in sections with numbers starting from 1
     local index=1
     echo "No Sanitizers:"
     for cmd in "${no_sanitizer_commands[@]}"; do
@@ -217,13 +329,19 @@ prompt_build_command() {
     done
 
     # Prompt for user selection
-    read -p "Enter the number of the command you wish to run: " choice
+    get_config_or_ask "CONFIG_BUILD_COMMAND_CHOICE" "Enter the number of the command you wish to run: " "0"
 
     # Flatten the arrays for easy indexing
-    local all_commands=("${no_sanitizer_commands[@]}" "${ubsan_commands[@]}" "${asan_commands[@]}")
+    local all_commands=("custom" "${no_sanitizer_commands[@]}" "${ubsan_commands[@]}" "${asan_commands[@]}")
 
-    if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#all_commands[@]}" ]; then
-        user_input_build_cmd=${all_commands[$choice-1]}
+    if [[ "$BUILD_COMMAND_CHOICE" == "0" ]]; then
+        # Prompt the user to enter their custom build command
+        get_config_or_ask "CONFIG_BUILD_COMMAND" "Enter your custom build command: " "0"
+        user_input_build_cmd=$BUILD_COMMAND
+
+    elif [[ "$BUILD_COMMAND_CHOICE" =~ ^[1-9][0-9]*$ ]] && [ "$BUILD_COMMAND_CHOICE" -le "${#all_commands[@]}" ]; then
+        # Adjust the index by subtracting 1 because of the custom command at index 0
+        user_input_build_cmd=${all_commands[$BUILD_COMMAND_CHOICE]}
     else
         print_warning "Invalid selection. Please try again."
         prompt_build_command
@@ -243,14 +361,36 @@ compile() {
 
         echo "You selected: $user_input_build_cmd"
 
+        temp_output="temp_output.txt"
+
         # Run the Docker command with the user's build command
-        docker run --pull=missing --rm -v "$BASE_ESE_FOLDER:/build:z" -v ~/.ssh:/home/builder/.ssh/:z -v "$BASE_ESE_FOLDER/.builder_history:/home/builder/.bash_history" -w /build/core --entrypoint /bin/bash --hostname "$BASE_ESE_FOLDER" ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 $user_input_build_cmd
+        run_command docker run --pull=missing --rm -v "$BASE_ESE_FOLDER:/build:z" \
+                -v ~/.ssh:/home/builder/.ssh/:z \
+                -v "$BASE_ESE_FOLDER/.builder_history:/home/builder/.bash_history" \
+                -w /build/core --entrypoint /bin/bash \
+                --hostname "$BASE_ESE_FOLDER" \
+                ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 \
+                $user_input_build_cmd | tee "$temp_output"
+
+        # Read the last line of the command output
+        last_line=$(tail -n 1 "$temp_output")
+
+        # Check if the last line indicates a successful compilation
+        if [[ "$last_line" == *"create full image SPI_image.bin"* ]]; then    # TODO
+            echo "Compilation succeeded."
+        else
+            echo "Compilation failed or success message not found."
+            exit 1
+        fi
+
+        # Clean up the temporary file
+        rm "$temp_output"
 
         # Ask the user if they want to compile again
-        read -p "Do you want to compile again? (y/n): " compile_again
+        get_config_or_ask "CONFIG_COMPILE_AGAIN" "Do you want to compile again? (y/n): " "n"
 
         # Check if the user input is 'n' or 'no' (case insensitive)
-        if [[ "$compile_again" =~ ^[Nn]o?$ ]]; then
+        if [[ "$COMPILE_AGAIN" =~ ^[Nn]o?$ ]]; then
             break
         fi
     done
@@ -273,32 +413,58 @@ ask_for_num_of_instances() {
     default_instances_num=1
 
     # Prompt the user for input with a default value
-    read -p "Enter number of instances or press Enter for [$default_instances_num]: " input
+    get_config_or_ask "CONFIG_NUM_OF_INSTANCES" "Enter number of instances or press Enter for [$default_instances_num]: " "$default_instances_num"
 
     # Use the default value if no input was provided
-    input=${input:-$default_instances_num}
+    NUM_OF_INSTANCES=${NUM_OF_INSTANCES:-$default_instances_num}
 
     # Check if the input is a valid number
-    if ! [[ "$input" =~ ^[0-9]+$ ]]; then
+    if ! [[ "$NUM_OF_INSTANCES" =~ ^[0-9]+$ ]]; then
         print_warning "Error: Please enter a valid number."
         ask_for_num_of_instances  # Recursive call to ask again
     else
-        num=$input
+        num=$NUM_OF_INSTANCES
     fi
 
     num_of_instances=$num
 }
 
+clone_script() {
+    # Set the base directory
+    base_directory=$HOME
+    base_name="ese"
+    folder_to_clone="${base_directory}/${base_name}1"
+
+    run_command sudo chown -R secop:secop "${folder_to_clone}"
+
+    # Clone 'ese1' folder 5 times to names 'ese2'-'ese6'
+    for ((i = 2; i <= num_of_instances; i++))
+    do
+    clone_name="${base_name}${i}"
+    clone_directory="${base_directory}/${clone_name}"
+
+    # Check if the clone directory already exists
+    if [ -d "${clone_directory}" ]; then
+        echo "Removing existing directory: ${clone_directory}"
+        run_command sudo rm -fr "${clone_directory}"
+    fi
+
+    run_command sudo cp -r $folder_to_clone "${clone_directory}"
+    echo "Cloned '${folder_to_clone}' to '${clone_directory}'"
+    run_command sudo chown -R secop:secop "${clone_directory}"
+    done
+}
+
 clone() {
 	print "Clone"
 	
-    sudo chown -R secop:secop "$BASE_ESE_FOLDER"
+    run_command sudo chown -R secop:secop "$BASE_ESE_FOLDER"
 
     print_warning "If you have some manual changes to do in the code, this is the time!"
 
     ask_for_num_of_instances
 
-    ./deploy_tool/clone_script.sh $num_of_instances
+    clone_script
 }
 
 choose_yaml_file() {
@@ -310,6 +476,7 @@ choose_yaml_file() {
     local previous_dir=""
 
     echo "Available YAML configuration files:"
+    echo "0) Enter path manually"
     for yaml_file in "${yaml_files[@]}"; do
         # Extract the relative path from the "config" subdirectory
         local relative_path="${yaml_file#$base_dir/}"
@@ -326,43 +493,52 @@ choose_yaml_file() {
         index=$((index+1))
     done
 
-    read -p "Select a YAML file by number (1-${#yaml_files[@]}): " choice
+    get_config_or_ask "CONFIG_YAML_FILE_CHOICE" "Select a YAML file by number (1-${#yaml_files[@]}): " "0"
 
-    # Validate the input
-    if [[ $choice =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#yaml_files[@]}" ]; then
-        selected_yaml="${yaml_files[$((choice-1))]}"
+    # Check if the user wants to enter the path manually
+    if [[ "$YAML_FILE_CHOICE" == "0" ]]; then
+        get_config_or_ask "CONFIG_YAML_FILE" "Enter the path to your YAML file -  $base_dir/" "0"
+
+        if [[ -f "${base_dir}/${YAML_FILE}" ]] && [[ "$YAML_FILE" == *.yaml ]]; then
+            echo "You have selected: config/$YAML_FILE"
+        else
+            print_error "Invalid file path or file is not a YAML file. Exiting."
+            exit 1
+        fi
+    elif [[ $YAML_FILE_CHOICE =~ ^[0-9]+$ ]] && [ "$YAML_FILE_CHOICE" -ge 1 ] && [ "$YAML_FILE_CHOICE" -le "${#yaml_files[@]}" ]; then
+        selected_yaml="${yaml_files[$((YAML_FILE_CHOICE-1))]}"
         # Extract the relative path from the "config" subdirectory for the selected file
-        local selected_relative_path="${selected_yaml#$base_dir/}"
-        echo "You have selected: config/$selected_relative_path"
+        YAML_FILE="${selected_yaml#$base_dir/}"
+        echo "You have selected: config/$YAML_FILE"
     else
         print_error "Invalid selection. Exiting."
         exit 1
     fi
 
     # Save the selected YAML file path in a variable, including the "config/" prefix
-    YAML_FILE_PATH="config/$selected_relative_path"
+    YAML_FILE_PATH="config/$YAML_FILE"
 }
 
 inject_seed_or_iter_num() {
     echo
 
     # Prompt the user for a seed value
-    read -p "Enter a seed value (or press Enter to skip): " seed
+    get_config_or_ask "CONFIG_SEED" "Enter a seed value (or press Enter/-1 to skip): " "-1"
 
     # Check if the seed was provided
-    if [[ -n "$seed" ]]; then
-        echo "Seed provided: $seed"
+    if [[ -n "$SEED" && "$SEED" != "-1" ]]; then
+        echo "Seed provided: $SEED"
 
         # Prompt the user for an iteration number
-        read -p "Enter an iteration number (or press Enter to skip): " iteration_number
+        get_config_or_ask "CONFIG_ITERATION_NUMBER" "Enter an iteration number (or press Enter/-1 to skip): " "-1"
 
         # Check if the iteration number was provided
-        if [[ -n "$iteration_number" ]]; then
-            if ! [[ "$iteration_number" =~ ^[0-9]+$ ]]; then
+        if [[ -n "$ITERATION_NUMBER" && "$ITERATION_NUMBER" != "-1" ]]; then
+            if ! [[ "$ITERATION_NUMBER" =~ ^[0-9]+$ ]]; then
                 echo "Error: Iteration number must be a positive integer."
                 exit 1
             fi
-            echo "Iteration number provided: $iteration_number"
+            echo "Iteration number provided: $ITERATION_NUMBER"
         else
             echo "No iteration number provided. Continuing without an iteration number."
         fi
@@ -382,7 +558,11 @@ deploy() {
     echo "EseFuzzer.exe Killed"
 
     # Path to your PowerShell script
-    ps1_script_path="deploy_tool/run_instances.ps1"
+    ps1_script_path="run_instances.ps1"
+    if [ ! -f "$ps1_script_path" ]; then
+        # If the file does not exist, use the alternative path
+        ps1_script_path="deploy_tool/run_instances.ps1"
+    fi
 
     # Arguments to pass to the PowerShell script
     start_number=1
@@ -391,13 +571,11 @@ deploy() {
 
     # Prompt the user for the type of instrumentation to inject
     default_instrument="no_instrument"
-    echo -ne "${YELLOW}Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: ${NC}"
-    read user_input_instrument
-    user_input_instrument=${user_input_instrument:-$default_instrument}
+    get_config_or_ask "CONFIG_INSTRUMENT_TYPE" "Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: " "None"
 
 	# Run the PowerShell script using Windows PowerShell and pass the arguments
 	# Construct the command
-    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\" \"$user_input_instrument\""
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\" \"$INSTRUMENT_TYPE\""
 
     # Append the seed to the command if provided
     if [[ -n "$seed" ]]; then
@@ -454,27 +632,15 @@ remove_directory() {
     # Unmount the filesystem
     if mountpoint -q "$MOUNT_POINT"; then
         echo "Unmounting $MOUNT_POINT"
-        sudo umount "$MOUNT_POINT"
-        if [ $? -eq 0 ]; then
-            echo "Unmounted successfully."
-        else
-            print_error "Failed to unmount $MOUNT_POINT. Aborting removal of directory."
-            exit 1
-        fi
+        run_command sudo umount "$MOUNT_POINT"
+        echo "Unmounted successfully."
     fi
 
     # Check if the directory exists
     if [ -d "$DIR" ]; then
         echo "Removing directory: $DIR"
-        # Attempt to remove the directory and its contents
-        sudo rm -rf "$DIR"
-
-        # Check if the removal was successful
-        if [ ! -d "$DIR" ]; then
-            echo "Directory removed successfully."
-        else
-            echo "Failed to remove directory."
-        fi
+        run_command sudo rm -rf "$DIR"
+        echo "Directory removed successfully."
     else
         echo "ese1 Directory does not exist or has already been removed."
     fi
@@ -487,24 +653,19 @@ export_clang() {
     BUILD_SH_FILE="$BASE_ESE_FOLDER/core/build.sh"
 
     # Prompt the user to ask if they want to use clang as the compiler
-    read -p "Do you want to use clang as the compiler? (y/n): " use_clang
+    get_config_or_ask "CONFIG_USE_CLANG" "Do you want to use clang as the compiler? (y/n): " "y"
 
     # Convert the user input to lowercase
-    use_clang=$(echo "$use_clang" | tr '[:upper:]' '[:lower:]')
+    USE_CLANG=$(echo "$USE_CLANG" | tr '[:upper:]' '[:lower:]')
 
     # Default to 'yes' if the user presses Enter without any input
-    use_clang=${use_clang:-y}
+    USE_CLANG=${USE_CLANG:-y}
 
     # If the user wants to use clang, modify the build.sh file
-    if [[ "$use_clang" == "y" || "$use_clang" == "yes" ]]; then
+    if [[ "$USE_CLANG" == "y" || "$USE_CLANG" == "yes" ]]; then
         # Use sed to modify the CC line in build.sh to use clang
-        sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
-        if [ $? -ne 0 ]; then
-            print_error "Failed to modify the compiler setting in build.sh."
-            exit 1
-        else
-            echo "Compiler set to clang in build.sh."
-        fi
+        run_command sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
+        echo "Compiler set to clang in build.sh."
     fi
 }
 
@@ -528,11 +689,11 @@ enable_ubsan() {
 
     # Ask the user if they want to change the value
     echo "The current value for UBSAN SANITIZE is $CURRENT_VALUE."
-    read -p "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " user_response
+    get_config_or_ask "CONFIG_ENABLE_UBSAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
 
     # Determine the new value based on user input
     NEW_VALUE="OFF"
-    if [ -z "$user_response" ] || [[ "$user_response" =~ ^[Yy]$ ]]; then
+    if [ -z "$ENABLE_UBSAN" ] || [[ "$ENABLE_UBSAN" =~ ^[Yy]$ ]]; then
         NEW_VALUE="ON"
     fi
 
@@ -544,60 +705,51 @@ enable_ubsan() {
 }
 
 enable_asan() {
-    print "ASAN Enablement"
+    if [ "$ASAN" == "y" ]; then
 
-    # Define the CMake file path
-    CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
+        print "ASAN Enablement"
 
-    # Define the pattern to search for
-    PATTERN="efw_config(ASAN_HALT   asan"
+        # Define the CMake file path
+        CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
 
-    # Extract the current value (ON or OFF)
-    CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
+        # Define the pattern to search for
+        PATTERN="efw_config(ASAN_HALT   asan"
 
-    # Check if the current value was found
-    if [ -z "$CURRENT_VALUE" ]; then
-        print_error "The ASAN enablement pattern was not found in the CMake file."
-        return
+        # Extract the current value (ON or OFF)
+        CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
+
+        # Check if the current value was found
+        if [ -z "$CURRENT_VALUE" ]; then
+            print_error "The ASAN enablement pattern was not found in the CMake file."
+            return
+        fi
+
+        # Ask the user if they want to change the value
+        echo "The current value for ASAN HALT is $CURRENT_VALUE."
+        get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
+
+        # Determine the new value based on user input
+        NEW_VALUE="OFF"
+        if [ -z "$ENABLE_ASAN" ] || [[ "$ENABLE_ASAN" =~ ^[Yy]$ ]]; then
+            NEW_VALUE="ON"
+        fi
+
+        # Replace the value in the CMake file
+        sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
+
+        # Inform the user of the change
+        echo "The value for ASAN HALT is now $NEW_VALUE."
     fi
-
-    # Ask the user if they want to change the value
-    echo "The current value for ASAN HALT is $CURRENT_VALUE."
-    read -p "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " user_response
-
-    # Determine the new value based on user input
-    NEW_VALUE="OFF"
-    if [ -z "$user_response" ] || [[ "$user_response" =~ ^[Yy]$ ]]; then
-        NEW_VALUE="ON"
-    fi
-
-    # Replace the value in the CMake file
-    sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
-
-    # Inform the user of the change
-    echo "The value for ASAN HALT is now $NEW_VALUE."
 }
 
 check_and_setup_repo() {
-    print "Check repo command exists"
+    print "Check repo command"
 
     if ! command -v repo &> /dev/null; then
-        echo "'repo' command not found. Running dev_tools.sh to set it up..."
-        cd $HOME
-        ./dev_tools.sh
-        if [ $? -ne 0 ]; then
-            echo "Failed to set up 'repo' command."
-            return 1
-        fi
-        echo "'repo' command set up successfully."
-        source ~/.bashrc
+        echo "'repo' command not found. Run ./dev_tools.sh to set up 'repo' command."
+        exit 1
     else
         echo "'repo' command is already installed."
-    fi
-
-    if ! command -v repo &> /dev/null; then
-        echo "Exiting. Open new terminal and run this tool again."
-        exit 1
     fi
 }
 
@@ -615,32 +767,26 @@ copy_new_log_server() {
 
     # Check if the destination directory already exists
     if [ -d "$DEST_DIR" ]; then
-        # Prompt the user for action, defaulting to 'yes' if Enter is pressed
-        read -p "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " user_choice
+        # Prompt the user for action, defaulting to 'yes' if Enter is pressed        
+        get_config_or_ask "CONFIG_COPY_UPDATED_LOG_SERVER" "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " "y"
 
         # Default to 'yes' if the user presses Enter without any input
-        user_choice=${user_choice:-y}
+        COPY_UPDATED_LOG_SERVER=${COPY_UPDATED_LOG_SERVER:-y}
 
         # Convert the user input to lowercase
-        user_choice=$(echo "$user_choice" | tr '[:upper:]' '[:lower:]')
+        COPY_UPDATED_LOG_SERVER=$(echo "$COPY_UPDATED_LOG_SERVER" | tr '[:upper:]' '[:lower:]')
 
         # If the user agrees, delete the existing directory
-        if [[ "$user_choice" == "y" || "$user_choice" == "yes" ]]; then
+        if [[ "$COPY_UPDATED_LOG_SERVER" == "y" || "$COPY_UPDATED_LOG_SERVER" == "yes" ]]; then
             # ask the user if to backup the exist data.csv
             backup_log_server_data
 
             echo "Deleting existing folder..."
-            sudo rm -rf "$DEST_DIR"
+            run_command sudo rm -rf "$DEST_DIR"
+            echo "Deleted existing Log Server successfully."
+            should_compile=true
 
-            # Check if the deletion was successful
-            if [ $? -eq 0 ]; then
-                echo "Deleted existing Log Server successfully."
-                should_compile=true
-            else
-                print_error "Failed to delete the existing Log Server folder. Copy operation aborted."
-                exit 1
-            fi
-        elif [[ "$user_choice" == "n" || "$user_choice" == "no" ]]; then
+        elif [[ "$COPY_UPDATED_LOG_SERVER" == "n" || "$COPY_UPDATED_LOG_SERVER" == "no" ]]; then
             echo "Copy operation aborted by user."
             return 0
         fi
@@ -651,23 +797,17 @@ copy_new_log_server() {
 
     # Copy the folder from WSL to the C: drive
     echo "Copying $SOURCE_DIR ..."
-    cp -r "$SOURCE_DIR" "$DEST_DIR"
-
-    # Check if the copy operation was successful
-    if [ $? -eq 0 ]; then
-        echo "Copy operation completed successfully."
-        should_compile=true
-    else
-        print_error "Copy operation failed."
-        return 1
-    fi
+    run_command cp -r "$SOURCE_DIR" "$DEST_DIR"
+    echo "Copy operation completed successfully."
+    should_compile=true
 
     # Ask the user if they want to compile, only if the copy operation wasn't performed
     if [ "$should_compile" == false ]; then
-        read -p "Do you want to compile the Log Server files? (Y/n): " compile_choice
-        compile_choice=${compile_choice:-y}
-        compile_choice=$(echo "$compile_choice" | tr '[:upper:]' '[:lower:]')
-        if [[ "$compile_choice" == "n" || "$compile_choice" == "no" ]]; then
+        get_config_or_ask "CONFIG_COMPILE_LOG_SERVER" "Do you want to compile the Log Server files? (Y/n): " "y"
+        COMPILE_LOG_SERVER=${COMPILE_LOG_SERVER:-y}
+        COMPILE_LOG_SERVER=$(echo "$COMPILE_LOG_SERVER" | tr '[:upper:]' '[:lower:]')
+
+        if [[ "$COMPILE_LOG_SERVER" == "n" || "$COMPILE_LOG_SERVER" == "no" ]]; then
             echo "Compilation skipped by user."
             return 0
         fi
@@ -695,11 +835,12 @@ backup_log_server_data() {
     if [ -f "$FILE_PATH" ]; then
         while true; do
             # Prompt the user for backup
-            read -p "The file $FILENAME exists on the Server files. Do you want to back it up before overwriting? (y/n) [y]: " answer
-            answer=${answer:-y} # Set default value to 'y' if no input is given
+            get_config_or_ask "CONFIG_BACKUP_LOG_SERVER_DATA" "The file $FILENAME exists on the Server files. Do you want to back it up before overwriting? (y/n) [y]: " "y"
+            
+            BACKUP_LOG_SERVER_DATA=${BACKUP_LOG_SERVER_DATA:-y} # Set default value to 'y' if no input is given
 
             # Check the user's answer
-            case $answer in
+            case $BACKUP_LOG_SERVER_DATA in
                 [Yy]* | "" )
                     # Create a backup directory if it doesn't exist
                     BACKUP_DIR="$DESKTOP_PATH/log_server_data_backup"
@@ -725,10 +866,6 @@ backup_log_server_data() {
 }
 
 deploy_log_server() {
-    # echo "Killing previously running EseFuzzer..."
-    # powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
-    # echo "EseFuzzer.exe Killed"
-
     # Path to your PowerShell script
     server_path="C:\\log_server\\LogServer\\bin\\Debug\\LogServer.exe"
 
@@ -736,12 +873,13 @@ deploy_log_server() {
     default_ip="10.12.229.32"
 
     # Ask the user for an IP address with a default value
-    read -p "Enter the IP address for the Log Server [$default_ip]: " ip
-    ip=${ip:-$default_ip} # If the user presses Enter, use the default IP
+    get_config_or_ask "CONFIG_LOG_SERVER_IP" "Enter the IP address for the Log Server [$default_ip]: " "$default_ip"
+
+    LOG_SERVER_IP=${LOG_SERVER_IP:-$default_ip} # If the user presses Enter, use the default IP
 
     # Run the PowerShell script using Windows PowerShell and pass the arguments
     # Construct the command
-    command="cmd.exe /C \"$server_path\" \"$ip\""
+    command="cmd.exe /C \"$server_path\" \"$LOG_SERVER_IP\""
 
     # Print the command
     echo "Executing command: $command"
@@ -765,15 +903,13 @@ main_flow() {
     deploy
 }
 
-subflow() {
-    check_and_setup_repo
+clone_deploy_flow() {
     start_zabbix
     clone
     deploy
 }
 
 only_deploy_flow() {
-    check_and_setup_repo
     start_zabbix
     ask_for_num_of_instances
     deploy
@@ -797,27 +933,26 @@ only_compile_flow() {
 
 update_and_deploy_log_server_flow() {
     print "Update & Deploy Log Server"
-
-    # copy log_server files to Desktop
     copy_new_log_server
-
-    # use powershell to run the server
     deploy_log_server
 }
 
 deploy_log_server_flow() {
     print "Deploy Log Server"
-
-    # use powershell to run the server
     deploy_log_server
 }
 
 main() {
-  print "Fuzzer Deployment Tool"
-  echo "===== Version: ${VERSION} ====="
-  echo
-    
-    chmod_sh
+    print "Fuzzer Deployment Tool"
+    echo "===== Version: ${VERSION} ====="
+    echo
+
+    # Check if a configuration file was provided as an argument
+    if [ "$#" -eq 1 ]; then
+        CONFIG_FILE="$1"
+        load_config "$CONFIG_FILE"
+    fi
+
     echo "Select the flow you want to run:"
     echo "1) Main Flow, Download everything from scratch & Deploy"
     echo "2) Clone & Deploy Flow, Clone existing ese1 & Deploy"
@@ -828,9 +963,9 @@ main() {
     echo "7) Update & Deploy Log Server"
     echo "8) Deploy Log Server"
 
-    read -p "Enter your choice (1-7): " choice
+    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-8): " "0"
 
-    case $choice in
+    case $FLOW in
         1)
             main_flow
             ;;
@@ -862,4 +997,4 @@ main() {
     esac
 }
 
-main
+main "$@"
