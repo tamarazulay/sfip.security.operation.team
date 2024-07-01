@@ -125,15 +125,6 @@ copy_new_peach() {
     echo "Copy operation completed successfully."
 }
 
-check_pyyaml_installed() {
-    if pip show PyYAML > /dev/null; then
-        echo "PyYAML is installed."
-    else
-        echo "PyYAML is not installed. Installing now..."
-        run_command pip install PyYAML
-    fi
-}
-
 download_ese_script() {
     # Configure git to use credential store
     git config --global credential.https://ubit-artifactory-il.intel.com.helper store
@@ -245,27 +236,12 @@ get_updated_fuzzer() {
     fi
 
     run_command sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
-    run_command sudo chmod 777 $HOME/ese1/core/fuzzer_gen4/config/credentials.yaml
 }
 
 get_fuzzer() {
 	print "Download Fuzzer"
 
     get_updated_fuzzer
-
-	print "Update Credentials"
-    
-	# Check if PyYAML is installed
-    check_pyyaml_installed
-
-    if [ -z "$CONFIG_FILE" ]; then
-        # If the CONFIG_FILE is not set, run the Python script with user interaction
-        python "$HOME/deploy_tool/update_credentials.py" peach
-    else
-        # If the CONFIG_FILE is set, pass it as an argument instead of user interaction
-        python "$HOME/deploy_tool/update_credentials.py" peach --ip "$CONFIG_IP" --host_name "$CONFIG_HOST_NAME" --password "$CONFIG_PASSWORD"
-    fi
-
     copy_new_peach
 }
 
@@ -376,7 +352,7 @@ compile() {
         last_line=$(tail -n 1 "$temp_output")
 
         # Check if the last line indicates a successful compilation
-        if [[ "$last_line" == *"create full image SPI_image.bin"* ]]; then    # TODO
+        if [[ "$last_line" == *"SPI_image.bin"* ]]; then    # TODO
             echo "Compilation succeeded."
         else
             echo "Compilation failed or success message not found."

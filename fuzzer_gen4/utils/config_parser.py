@@ -3,6 +3,7 @@
 # Copyright (c) 2023, Intel Corporation. All rights reserved.
 
 # ====================== Imports ======================
+import os
 import yaml
 import collections
 import random
@@ -168,7 +169,7 @@ def parse_config(args):
             if yaml_data is None:
                 log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file')
         
-        credentials_file_path = 'config/credentials.yaml'
+        credentials_file_path = os.path.join(os.path.expanduser("~"), 'credentials.yaml')
         with open(credentials_file_path, "r") as stream:
             global credentials_data
             credentials_data = yaml.safe_load(stream)
@@ -177,7 +178,7 @@ def parse_config(args):
                 log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file')
         
     except Exception as err:
-        log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file\n{err}')
+        log_add_exception_and_exit(f'[ConfigParser] Could not open/parse the YAML file\n{err}\n\nPlease Verify {credentials_file_path} Exists!')
 
     # ===== Translate YAML to Fuzzer Configuration =====
     global config
