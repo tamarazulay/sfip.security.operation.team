@@ -10,6 +10,7 @@ host_data:
     is_smart: false
     is_feedback: false
     is_simics_feedback: true
+    is_simics_cpp_feedback: false
     is_semi_smart: false
 
   data_model: OEM_DEBUG_TOKEN_DM

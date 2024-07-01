@@ -9,9 +9,10 @@ host_data:
     is_smart: false
     is_feedback: false
     is_simics_feedback: true
+    is_simics_cpp_feedback: false
     is_semi_smart: false
   strategy: random
   data_model: HECI
   xml_path: data/heci/heci_client_full_msg.xml
   crack_path:
-    - data/heci/heci_client_full_msg_request.bin
+  - data/heci/heci_client_full_msg_request.bin

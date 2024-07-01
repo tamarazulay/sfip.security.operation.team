@@ -10,10 +10,11 @@ host_data:
     is_smart: false
     is_feedback: false
     is_simics_feedback: true
+    is_simics_cpp_feedback: false
     is_semi_smart: false
 
   data_model: CPD_DM
   xml_path: data/osse/osse_cpd.xml
-  crack_path: 
-    - extracted_osse.bin
+  crack_path:
+  - extracted_osse.bin
   strategy: shuffle

@@ -10,10 +10,11 @@ host_data:
     is_smart: true
     is_feedback: false
     is_simics_feedback: false
+    is_simics_cpp_feedback: false
     is_semi_smart: false
 
   data_model: UEP_DM
   xml_path: data/data_files/uep.xml
   crack_path:
-    - data/data_files/uep.bin
+  - data/data_files/uep.bin
   strategy: shuffle

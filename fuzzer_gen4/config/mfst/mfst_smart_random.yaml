@@ -8,10 +8,11 @@ host_data:
     is_smart: true
     is_feedback: false
     is_simics_feedback: false
+    is_simics_cpp_feedback: false
     is_semi_smart: false
 
   data_model: ESE_MANIFEST_DM
   xml_path: data/mfst/mfst.xml
-  crack_path: 
-    - ese_image.bin
+  crack_path:
+  - ese_image.bin
   strategy: random

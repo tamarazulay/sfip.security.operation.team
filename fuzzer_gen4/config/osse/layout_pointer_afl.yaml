@@ -10,10 +10,11 @@ host_data:
     is_smart: false
     is_feedback: false
     is_simics_feedback: true
+    is_simics_cpp_feedback: false
     is_semi_smart: false
 
   data_model: LAYOUT_POINTER_DM
   xml_path: data/osse/layout_pointer.xml
-  crack_path: 
-    - extracted_osse.bin
+  crack_path:
+  - extracted_osse.bin
   strategy: shuffle
