@@ -127,7 +127,7 @@ class PeachSmartFuzzer:
 
         return data
 
-    def save_testcase(data):
+    def save_testcase(self, data):
         # Ensure the "testcases" directory exists
         testcases_dir = Path('testcases')
         testcases_dir.mkdir(exist_ok=True)
