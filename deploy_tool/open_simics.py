@@ -1,48 +1,67 @@
+"""
+This module is used to run Simics in Docker with the specified mode and ASAN mode.
+"""
+
 import os
+import sys
 import pty
 import subprocess
 import time
+import argparse
 
 class SimicsDockerRunner:
-    def __init__(self, script):
-        self.script = script
+    """Class to run Simics in Docker with the specified mode and ASAN mode."""
+    def __init__(self, kwargs):
+        self.mode = kwargs.mode       # lnl / standalone
+        self.asan_mode = kwargs.asan_mode
         self.pty = None
         self.tty = None
         self.proc = None
         self.container_name = 'deployment_tool'
 
+        if self.mode == 'standalone':
+            self.script = 'run_ideal_standalone.simics'
+        elif self.mode == 'lnl':
+            self.script = 'run_lnl_m.simics'
+
     def run_simics_docker(self):
+        """Run Simics in Docker with the specified mode and ASAN mode."""
         home_dir = os.path.expanduser('~')
         os.chdir(home_dir)
         home_dir = os.getcwd()
         working_dir = os.path.join(home_dir, 'ese1', 'cicd', 'simics')
-        
+
         cmd = [
             'python3', 'start_simics_docker.py',
             "--container_name", f'{self.container_name}',
             "--script", f'{self.script}',
-            "--port", "1235"
+            "--port", "1235",
         ]
-        self.pty, self.tty = pty.openpty()
-        self.proc = subprocess.Popen(cmd, cwd=working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
 
-        # Write 'c' to the process
+        if self.asan_mode and args.mode == 'standalone':
+            cmd += ["--rom_path", "ese_rom=core/fw/no_prod/asan/asan_rom.bin"]
+
+        print(f'Simics cmd: {" ".join(cmd)}')
+
+        self.pty, self.tty = pty.openpty()
+        self.proc = subprocess.Popen(cmd, cwd=working_dir,
+                                     stdout=self.tty, stdin=self.tty, stderr=self.tty)
+
+        # Wait for the container to start
+        time.sleep(10)
+
+        print(f'Going to continue simics...')
+
+        os.write(self.pty, b'run-command-file file = /workspace/idle_and_exit.simics\n')
         os.write(self.pty, b'c\n')
 
-        # Monitor the log file for a specific string
-        with open(os.path.join(home_dir, 'ese1', 'simics_logs', 'lnl.ese.qemu.log'), 'r') as log_file:
-            while True:
-                line = log_file.readline()
-                if 'go idle' in line:
-                    break
-                time.sleep(0.1)  # Avoid busy-waiting
-
-        # Write 'q' to the process
-        os.write(self.pty, b'q\n')
+        print('Waiting for boot (idle)...')
 
         # Wait for the process to finish
         while self.is_docker_container_running():
             time.sleep(1)
+
+        print('Boot finished, exiting...')
 
         # Clean up
         os.close(self.pty)
@@ -50,10 +69,23 @@ class SimicsDockerRunner:
         self.proc.wait()
 
     def is_docker_container_running(self):
-        # Replace 'container_name' with the actual name or ID of your Docker container
-        result = subprocess.run(['docker', 'ps', '-q', '-f', f'name={self.container_name}'], stdout=subprocess.PIPE)
+        """Check if the Docker container is running."""
+        docker_cmd = ['docker', 'ps', '-q', '-f', f'name={self.container_name}']
+        result = subprocess.run(docker_cmd, stdout=subprocess.PIPE)
         return result.stdout.strip() != b''
 
 if __name__ == '__main__':
-    runner = SimicsDockerRunner('run_lnl_m.simics')
-    runner.run_simics_docker()
+    parser = argparse.ArgumentParser(description='Run Simics in Docker with specified mode and ASAN mode.')
+    parser.add_argument('--mode', type=str, choices=['standalone', 'lnl'],
+                        required=True, help='Mode to run Simics in: "standalone" or "lnl".')
+    parser.add_argument('--asan_mode', action='store_true',
+                        help='Enable ASAN mode if this flag is set.')
+    args = parser.parse_args()
+
+    try:
+        runner = SimicsDockerRunner(args)
+        runner.run_simics_docker()
+        sys.exit(0)
+    except Exception as e:
+        print(f'Error: {e}')
+        sys.exit(1)

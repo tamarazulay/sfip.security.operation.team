@@ -1,10 +1,13 @@
 #!/bin/bash
 
-VERSION=2.0.0
+VERSION=2.1.0
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
 STARTING_CWD=$(pwd)
+
+# Define the log file
+LOGFILE="$HOME/deploy_tool/deploy_tool.log"
 
 # Define ANSI color codes
 RED='\033[0;31m'
@@ -16,32 +19,66 @@ CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m' # No Color
 
+# List of default build commands
+declare -a build_commands=(
+    "./build.sh -c release -u aslr -r"
+    "./build.sh -c release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c release -u aslr -o build_no_instru -r"
+    "./build.sh -c simics_release -u aslr -r"
+    "./build.sh -c ult -u aslr -r"
+    "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c release -u aslr -r"
+    "./build.sh -c e2e2 -u aslr -r"
+    "./build.sh -c e2e2 -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c simics_release -u aslr -d asan -r"
+	"./build.sh -c e2e2 -u aslr -d asan -r"
+    # Add more default build commands as needed
+)
+
+# Define a list of available manifests
+manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml")
+
 print() {
+    # Function to echo and log a message
+    echo "$@" | tee -a "$LOGFILE"
+}
+
+print_title() {
+    # Function to print a message with a border and log it
     local message="$1"
     local length=${#message}
     local header_footer=$(printf '=%.0s' $(seq 1 $length))
 	
-	echo
-    echo "=====${header_footer}====="
-    echo "     $message     "
-    echo "=====${header_footer}====="
-	echo
+    {
+        echo
+        echo "=====${header_footer}====="
+        echo "     $message     "
+        echo "=====${header_footer}====="
+        echo
+    } | tee -a "$LOGFILE"
 
-    cd "$STARTING_CWD"
+    cd "$STARTING_CWD" || return
 }
 
 print_error() {
+    # Function to print an error message and log it
     local msg="$1"
-    echo -e "${RED}Error: ${msg}${NC}"
+    {
+        echo -e "${RED}Error: ${msg}${NC}"
+    } | tee -a "$LOGFILE" >&2
 }
 
 print_warning() {
+    # Function to print a warning message and log it
     local msg="$1"
-    echo -e "${YELLOW}Warning: ${msg}${NC}"
+    {
+        echo -e "${YELLOW}Warning: ${msg}${NC}"
+    } | tee -a "$LOGFILE"
 }
 
 run_command() {
     # Execute the command passed as arguments to the function
+	print "Command: $@"
     "$@"
     local status=$?
 
@@ -78,13 +115,13 @@ load_config() {
     # Function to load configuration from a file
     local config_file="$1"
     if [ -f "$config_file" ]; then
-        echo "Loading configuration from $config_file..."
+        print "Loading configuration from $config_file..."
         source "$config_file"
     fi
 }
 
 copy_new_peach() {
-    print "Update Peach Fuzzer"
+    print_title "Update Peach Fuzzer"
 
     # Define the source directory within WSL
     SOURCE_DIR="$HOME/sfip.security.operation.team/Peach_ESE_fuzzer"
@@ -105,24 +142,24 @@ copy_new_peach() {
 
         # If the user agrees, delete the existing directory
         if [[ "$OVERWRITE_PEACH_FOLDER" == "y" || "$OVERWRITE_PEACH_FOLDER" == "yes" ]]; then
-            echo "Killing previously running EseFuzzer..."
+            print "Killing previously running EseFuzzer..."
             powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
-            echo "EseFuzzer.exe Killed"
+            print "EseFuzzer.exe Killed"
 
-            echo "Deleting existing folder..."
+            print "Deleting existing folder..."
             run_command sudo rm -rf "$DEST_DIR"
-            echo "Deleted existing Peach successfully."
+            print "Deleted existing Peach successfully."
 
         elif [[ "$OVERWRITE_PEACH_FOLDER" == "n" || "$OVERWRITE_PEACH_FOLDER" == "no" ]]; then
-            echo "Copy operation aborted by user."
+            print "Copy operation aborted by user."
             return 1
         fi
     fi
 
     # Copy the folder from WSL to the C: drive
-    echo "Copying $SOURCE_DIR ..."
+    print "Copying $SOURCE_DIR ..."
     run_command cp -r "$SOURCE_DIR" "$DEST_DIR"
-    echo "Copy operation completed successfully."
+    print "Copy operation completed successfully."
 }
 
 download_ese_script() {
@@ -139,6 +176,9 @@ download_ese_script() {
     run_command repo sync
 
     run_command repo forall -c git lfs pull
+
+    # Ask the user if they run LNL or standalone
+    get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
 
     # Ask the user if they need to run in ASAN mode
     get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
@@ -162,15 +202,12 @@ download_ese_script() {
         git lfs pull
         cd ..
 
-        # Ask the user if they run LNL or standalone
-        get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
-
         if [ "$ENV" == "lnl" ]; then
             # Modify the file ~/ese1/cicd/simics/run_lnl_m.simics
             SIMICS_FILE=$HOME/ese1/cicd/simics/run_lnl_m.simics
             # Add the line at the top of the file
             if sed -i '1s/^/$ese_mia_sram_size=128*1024*32\n/' "$SIMICS_FILE"; then
-                echo "Successfully updated $SIMICS_FILE."
+                print "Successfully updated $SIMICS_FILE."
             else
                 print_error "Failed to update $SIMICS_FILE !!!."
                 read -p ""
@@ -178,20 +215,17 @@ download_ese_script() {
         fi
     fi
 
-    echo "Setup complete."
+    print "Setup complete."
 }
 
 download_ese() {
-    print "Download ESE"
-
-    # Define a list of available manifests
-    manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml")
+    print_title "Download ESE"
 
     # Display the list of manifests with numbers for selection
-    echo "Please select a manifest to download:"
-    echo "0) Enter a custom manifest name"
+    print "Please select a manifest to download:"
+    print "0) Enter a custom manifest name"
     for i in "${!manifests[@]}"; do
-        echo "$((i+1))) ${manifests[$i]}"
+        print "$((i+1))) ${manifests[$i]}"
     done
 
     # Prompt the user for a choice
@@ -208,11 +242,11 @@ download_ese() {
         MANIFEST="${manifests[$index]}"
 
     else
-        echo "Invalid selection. Please try again."
+        print_warning "Invalid selection. Please try again."
         return 1 # Exit the function with an error status
     fi
 
-    echo "You selected: $MANIFEST"
+    print "You selected: $MANIFEST"
 
     download_ese_script
 }
@@ -239,31 +273,15 @@ get_updated_fuzzer() {
 }
 
 get_fuzzer() {
-	print "Download Fuzzer"
+	print_title "Download Fuzzer"
 
     get_updated_fuzzer
     copy_new_peach
 }
 
-# List of default build commands
-declare -a build_commands=(
-    "./build.sh -c release -u aslr -r"
-    "./build.sh -c release -u aslr -d ubsan_sanitize -r"
-    "./build.sh -c release -u aslr -o build_no_instru -r"
-    "./build.sh -c simics_release -u aslr -r"
-    "./build.sh -c ult -u aslr -r"
-    "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
-    "./build.sh -c release -u aslr -r"
-    "./build.sh -c e2e2 -u aslr -r"
-    "./build.sh -c e2e2 -u aslr -d ubsan_sanitize -r"
-    "./build.sh -c simics_release -u aslr -d asan -r"
-	"./build.sh -c e2e2 -u aslr -d asan -r"
-    # Add more default build commands as needed
-)
-
 prompt_build_command() {
     # Function to display build commands in sections and prompt for user selection
-    echo "Select a build command to run or enter 0 for a custom command:"
+    print "Select a build command to run or enter 0 for a custom command:"
 
     # Arrays to hold commands for each sanitizer category
     local no_sanitizer_commands=()
@@ -282,25 +300,25 @@ prompt_build_command() {
     done
 
     # Display the custom command option
-    echo "[0] Enter a custom build command"
+    print "[0] Enter a custom build command"
 
     # Display the commands in sections with numbers starting from 1
     local index=1
-    echo "No Sanitizers:"
+    print "No Sanitizers:"
     for cmd in "${no_sanitizer_commands[@]}"; do
-        echo "[$index] $cmd"
+        print "[$index] $cmd"
         ((index++))
     done
 
-    echo "UBSan:"
+    print "UBSan:"
     for cmd in "${ubsan_commands[@]}"; do
-        echo "[$index] $cmd"
+        print "[$index] $cmd"
         ((index++))
     done
 
-    echo "ASan:"
+    print "ASan:"
     for cmd in "${asan_commands[@]}"; do
-        echo "[$index] $cmd"
+        print "[$index] $cmd"
         ((index++))
     done
 
@@ -324,65 +342,81 @@ prompt_build_command() {
     fi
 }
 
+compile_ese() {
+    build_cmd=$@
+
+    print "You selected: $build_cmd"
+
+    temp_output="temp_output.txt"
+
+    # Run the Docker command with the user's build command
+    run_command docker run --pull=missing --rm -v "$BASE_ESE_FOLDER:/build:z" \
+            -v ~/.ssh:/home/builder/.ssh/:z \
+            -v "$BASE_ESE_FOLDER/.builder_history:/home/builder/.bash_history" \
+            -w /build/core --entrypoint /bin/bash \
+            --hostname "$BASE_ESE_FOLDER" \
+            ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 \
+            $build_cmd | tee "$temp_output"
+
+    # Read the last line of the command output
+    last_line=$(tail -n 1 "$temp_output")
+
+    # Check if the last line indicates a successful compilation
+    if [[ "$last_line" == *"SPI_image.bin"* ]]; then    # TODO
+        print "Compilation succeeded."
+    else
+        print_error "Compilation failed or success message not found."
+        exit 1
+    fi
+
+    # Clean up the temporary file
+    rm "$temp_output"
+}
+
 compile() {
-	print "Compile"
+	print_title "Compile"
 	
 	local starting_cwd=$(pwd)
-    
     cd $BASE_ESE_FOLDER
 
-    # Loop to allow re-compilation based on user input
-    while true; do
-        prompt_build_command        
+    prompt_build_command
 
-        echo "You selected: $user_input_build_cmd"
-
-        temp_output="temp_output.txt"
-
-        # Run the Docker command with the user's build command
-        run_command docker run --pull=missing --rm -v "$BASE_ESE_FOLDER:/build:z" \
-                -v ~/.ssh:/home/builder/.ssh/:z \
-                -v "$BASE_ESE_FOLDER/.builder_history:/home/builder/.bash_history" \
-                -w /build/core --entrypoint /bin/bash \
-                --hostname "$BASE_ESE_FOLDER" \
-                ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 \
-                $user_input_build_cmd | tee "$temp_output"
-
-        # Read the last line of the command output
-        last_line=$(tail -n 1 "$temp_output")
-
-        # Check if the last line indicates a successful compilation
-        if [[ "$last_line" == *"SPI_image.bin"* ]]; then    # TODO
-            echo "Compilation succeeded."
-        else
-            echo "Compilation failed or success message not found."
-            exit 1
-        fi
-
-        # Clean up the temporary file
-        rm "$temp_output"
-
-        # Ask the user if they want to compile again
-        get_config_or_ask "CONFIG_COMPILE_AGAIN" "Do you want to compile again? (y/n): " "n"
-
-        # Check if the user input is 'n' or 'no' (case insensitive)
-        if [[ "$COMPILE_AGAIN" =~ ^[Nn]o?$ ]]; then
-            break
-        fi
-    done
+    compile_ese $user_input_build_cmd
 
 	cd "$starting_cwd"
 }
 
 open_simics() {
-    print "Open Simics"
+    print_title "Open Simics"
+
+    local starting_cwd=$(pwd)
+    cd "$HOME/deploy_tool"
+
+    idle_and_exit_simics_path="idle_and_exit.simics"
     
-    echo "Run simics manually using:"
-    echo "python ese1/cicd/simics/start_simics_docker.py -s run_lnl_m.simics -p 1235"
-    echo "or"
-    echo "python ese1/cicd/simics/start_simics_docker.py -s run_ideal_standalone.simics -p 1235"
-    read -p "Press Enter to continue..."
-    # python open_simics.py
+    # Copy idle_and_exit.simics to BASE_ESE_FOLDER
+    cp "$idle_and_exit_simics_path" "$BASE_ESE_FOLDER"
+    
+    # Construct the command based on ASAN and ENV variables
+    local open_simics_command="python open_simics.py"
+    if [[ "$ASAN" == "y" ]]; then
+        open_simics_command+=" --asan_mode"
+    fi
+    if [[ "$ENV" == "standalone" ]]; then
+        open_simics_command+=" --mode standalone"
+    elif [[ "$ENV" == "lnl" ]]; then
+        open_simics_command+=" --mode lnl"
+    fi
+
+    # Run the constructed command
+    run_command $open_simics_command
+
+    # Remove idle_and_exit.simics from BASE_ESE_FOLDER
+    rm "$BASE_ESE_FOLDER/idle_and_exit.simics"
+
+	cd "$starting_cwd"
+
+    print "Simics successfully booted."
 }
 
 ask_for_num_of_instances() {
@@ -421,18 +455,18 @@ clone_script() {
 
     # Check if the clone directory already exists
     if [ -d "${clone_directory}" ]; then
-        echo "Removing existing directory: ${clone_directory}"
+        print "Removing existing directory: ${clone_directory}"
         run_command sudo rm -fr "${clone_directory}"
     fi
 
     run_command sudo cp -r $folder_to_clone "${clone_directory}"
-    echo "Cloned '${folder_to_clone}' to '${clone_directory}'"
+    print "Cloned '${folder_to_clone}' to '${clone_directory}'"
     run_command sudo chown -R secop:secop "${clone_directory}"
     done
 }
 
 clone() {
-	print "Clone"
+	print_title "Clone"
 	
     run_command sudo chown -R secop:secop "$BASE_ESE_FOLDER"
 
@@ -451,8 +485,8 @@ choose_yaml_file() {
     local selected_yaml
     local previous_dir=""
 
-    echo "Available YAML configuration files:"
-    echo "0) Enter path manually"
+    print "Available YAML configuration files:"
+    print "0) Enter path manually"
     for yaml_file in "${yaml_files[@]}"; do
         # Extract the relative path from the "config" subdirectory
         local relative_path="${yaml_file#$base_dir/}"
@@ -461,11 +495,11 @@ choose_yaml_file() {
 
         # If the current directory is different from the previous one, print a blank line
         if [[ "$current_dir" != "$previous_dir" ]] && [[ "$previous_dir" != "" ]]; then
-            echo ""
+            print ""
         fi
         previous_dir="$current_dir"
 
-        echo "$index) $relative_path"
+        print "$index) $relative_path"
         index=$((index+1))
     done
 
@@ -476,7 +510,7 @@ choose_yaml_file() {
         get_config_or_ask "CONFIG_YAML_FILE" "Enter the path to your YAML file -  $base_dir/" "0"
 
         if [[ -f "${base_dir}/${YAML_FILE}" ]] && [[ "$YAML_FILE" == *.yaml ]]; then
-            echo "You have selected: config/$YAML_FILE"
+            print "You have selected: config/$YAML_FILE"
         else
             print_error "Invalid file path or file is not a YAML file. Exiting."
             exit 1
@@ -485,7 +519,7 @@ choose_yaml_file() {
         selected_yaml="${yaml_files[$((YAML_FILE_CHOICE-1))]}"
         # Extract the relative path from the "config" subdirectory for the selected file
         YAML_FILE="${selected_yaml#$base_dir/}"
-        echo "You have selected: config/$YAML_FILE"
+        print "You have selected: config/$YAML_FILE"
     else
         print_error "Invalid selection. Exiting."
         exit 1
@@ -496,14 +530,14 @@ choose_yaml_file() {
 }
 
 inject_seed_or_iter_num() {
-    echo
+    print
 
     # Prompt the user for a seed value
     get_config_or_ask "CONFIG_SEED" "Enter a seed value (or press Enter/-1 to skip): " "-1"
 
     # Check if the seed was provided
     if [[ -n "$SEED" && "$SEED" != "-1" ]]; then
-        echo "Seed provided: $SEED"
+        print "Seed provided: $SEED"
 
         # Prompt the user for an iteration number
         get_config_or_ask "CONFIG_ITERATION_NUMBER" "Enter an iteration number (or press Enter/-1 to skip): " "-1"
@@ -511,27 +545,27 @@ inject_seed_or_iter_num() {
         # Check if the iteration number was provided
         if [[ -n "$ITERATION_NUMBER" && "$ITERATION_NUMBER" != "-1" ]]; then
             if ! [[ "$ITERATION_NUMBER" =~ ^[0-9]+$ ]]; then
-                echo "Error: Iteration number must be a positive integer."
+                print_error "Error: Iteration number must be a positive integer."
                 exit 1
             fi
-            echo "Iteration number provided: $ITERATION_NUMBER"
+            print "Iteration number provided: $ITERATION_NUMBER"
         else
-            echo "No iteration number provided. Continuing without an iteration number."
+            print "No iteration number provided. Continuing without an iteration number."
         fi
     else
-        echo "No seed provided. Continuing without a seed."
+        print "No seed provided. Continuing without a seed."
     fi
 }
 
 deploy() {
-	print "Deploy"
+	print_title "Deploy"
 
     choose_yaml_file
     inject_seed_or_iter_num
 
-    echo "Killing previously running EseFuzzer..."
+    print "Killing previously running EseFuzzer..."
     powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
-    echo "EseFuzzer.exe Killed"
+    print "EseFuzzer.exe Killed"
 
     # Path to your PowerShell script
     ps1_script_path="run_instances.ps1"
@@ -564,7 +598,7 @@ deploy() {
     fi
 
     # Print the command
-    echo "Executing command: $command"
+    print "Executing command: $command"
 
     # Execute the command
     eval $command
@@ -580,50 +614,50 @@ is_zabbix_agent_running() {
 }
 
 start_zabbix() {
-    print "Zabbix"
+    print_title "Zabbix"
 
     # Check if Zabbix agent is running
     if ! is_zabbix_agent_running; then
-        echo "Zabbix agent is not running. Starting Zabbix agent..."
+        print "Zabbix agent is not running. Starting Zabbix agent..."
         # Start the Zabbix agent service
         sudo service zabbix-agent start
 
         # Check if the Zabbix agent started successfully
         if is_zabbix_agent_running; then
-            echo "Zabbix agent started successfully."
+            print "Zabbix agent started successfully."
         else
             print_warning "Failed to start Zabbix agent."
         fi
     else
-        echo "Zabbix agent is already running."
+        print "Zabbix agent is already running."
     fi
 }
 
 remove_directory() {
-    print "Remove existing ese1"
+    print_title "Remove existing ese1"
 
     local DIR=$1
     local MOUNT_POINT="$BASE_ESE_FOLDER/core/fuzzer_gen4"
 
     # Unmount the filesystem
     if mountpoint -q "$MOUNT_POINT"; then
-        echo "Unmounting $MOUNT_POINT"
+        print "Unmounting $MOUNT_POINT"
         run_command sudo umount "$MOUNT_POINT"
-        echo "Unmounted successfully."
+        print "Unmounted successfully."
     fi
 
     # Check if the directory exists
     if [ -d "$DIR" ]; then
-        echo "Removing directory: $DIR"
+        print "Removing directory: $DIR"
         run_command sudo rm -rf "$DIR"
-        echo "Directory removed successfully."
+        print "Directory removed successfully."
     else
-        echo "ese1 Directory does not exist or has already been removed."
+        print "ese1 Directory does not exist or has already been removed."
     fi
 }
 
 export_clang() {
-    print "Export CC=clang"
+    print_title "Export CC=clang"
 
     # Define the path to the build.sh file
     BUILD_SH_FILE="$BASE_ESE_FOLDER/core/build.sh"
@@ -641,12 +675,12 @@ export_clang() {
     if [[ "$USE_CLANG" == "y" || "$USE_CLANG" == "yes" ]]; then
         # Use sed to modify the CC line in build.sh to use clang
         run_command sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
-        echo "Compiler set to clang in build.sh."
+        print "Compiler set to clang in build.sh."
     fi
 }
 
 enable_ubsan() {
-    print "UBSAN Enablement"
+    print_title "UBSAN Enablement"
 
     # Define the CMake file path
     CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
@@ -664,7 +698,7 @@ enable_ubsan() {
     fi
 
     # Ask the user if they want to change the value
-    echo "The current value for UBSAN SANITIZE is $CURRENT_VALUE."
+    print "The current value for UBSAN SANITIZE is $CURRENT_VALUE."
     get_config_or_ask "CONFIG_ENABLE_UBSAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
 
     # Determine the new value based on user input
@@ -677,13 +711,13 @@ enable_ubsan() {
     sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
 
     # Inform the user of the change
-    echo "The value for UBSAN SANITIZE is now $NEW_VALUE."
+    print "The value for UBSAN SANITIZE is now $NEW_VALUE."
 }
 
 enable_asan() {
     if [ "$ASAN" == "y" ]; then
 
-        print "ASAN Enablement"
+        print_title "ASAN Enablement"
 
         # Define the CMake file path
         CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
@@ -701,7 +735,7 @@ enable_asan() {
         fi
 
         # Ask the user if they want to change the value
-        echo "The current value for ASAN HALT is $CURRENT_VALUE."
+        print "The current value for ASAN HALT is $CURRENT_VALUE."
         get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
 
         # Determine the new value based on user input
@@ -714,23 +748,23 @@ enable_asan() {
         sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
 
         # Inform the user of the change
-        echo "The value for ASAN HALT is now $NEW_VALUE."
+        print "The value for ASAN HALT is now $NEW_VALUE."
     fi
 }
 
 check_and_setup_repo() {
-    print "Check repo command"
+    print_title "Check repo command"
 
     if ! command -v repo &> /dev/null; then
-        echo "'repo' command not found. Run ./dev_tools.sh to set up 'repo' command."
+        print_error "'repo' command not found. Run ./dev_tools.sh to set up 'repo' command."
         exit 1
     else
-        echo "'repo' command is already installed."
+        print "'repo' command is already installed."
     fi
 }
 
 copy_new_log_server() {
-    print "Update Log Server Code"
+    print_title "Update Log Server Code"
 
     # Define the source directory within WSL
     SOURCE_DIR="$HOME/sfip.security.operation.team/log_server"
@@ -757,13 +791,13 @@ copy_new_log_server() {
             # ask the user if to backup the exist data.csv
             backup_log_server_data
 
-            echo "Deleting existing folder..."
+            print "Deleting existing folder..."
             run_command sudo rm -rf "$DEST_DIR"
-            echo "Deleted existing Log Server successfully."
+            print "Deleted existing Log Server successfully."
             should_compile=true
 
         elif [[ "$COPY_UPDATED_LOG_SERVER" == "n" || "$COPY_UPDATED_LOG_SERVER" == "no" ]]; then
-            echo "Copy operation aborted by user."
+            print "Copy operation aborted by user."
             return 0
         fi
     else
@@ -772,9 +806,9 @@ copy_new_log_server() {
     fi
 
     # Copy the folder from WSL to the C: drive
-    echo "Copying $SOURCE_DIR ..."
+    print "Copying $SOURCE_DIR ..."
     run_command cp -r "$SOURCE_DIR" "$DEST_DIR"
-    echo "Copy operation completed successfully."
+    print "Copy operation completed successfully."
     should_compile=true
 
     # Ask the user if they want to compile, only if the copy operation wasn't performed
@@ -784,7 +818,7 @@ copy_new_log_server() {
         COMPILE_LOG_SERVER=$(echo "$COMPILE_LOG_SERVER" | tr '[:upper:]' '[:lower:]')
 
         if [[ "$COMPILE_LOG_SERVER" == "n" || "$COMPILE_LOG_SERVER" == "no" ]]; then
-            echo "Compilation skipped by user."
+            print "Compilation skipped by user."
             return 0
         fi
     fi
@@ -825,11 +859,11 @@ backup_log_server_data() {
                     # Create a backup of the file with a timestamp
                     TIMESTAMP=$(date +%d_%m_%Y_%H_%M_%S)
                     cp "$FILE_PATH" "$BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
-                    echo "Backup created at $BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
+                    print "Backup created at $BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
                     break # Exit the loop after successful backup
                     ;;
                 [Nn]* )
-                    echo "No backup will be created. Proceeding to overwrite the files..."
+                    print "No backup will be created. Proceeding to overwrite the files..."
                     break # Exit the loop and continue with the script
                     ;;
                 * )
@@ -858,7 +892,7 @@ deploy_log_server() {
     command="cmd.exe /C \"$server_path\" \"$LOG_SERVER_IP\""
 
     # Print the command
-    echo "Executing command: $command"
+    print "Executing command: $command"
 
     # Execute the command
     eval $command
@@ -897,7 +931,7 @@ only_clone_flow() {
 
 update_fuzzer_flow() {
     get_fuzzer
-    print "Flow Completed, For deploy Rerun. ONLY ESE1 has been updated!"
+    print_title "Flow Completed, For deploy Rerun. ONLY ESE1 has been updated!"
 }
 
 only_compile_flow() {
@@ -908,20 +942,20 @@ only_compile_flow() {
 }
 
 update_and_deploy_log_server_flow() {
-    print "Update & Deploy Log Server"
+    print_title "Update & Deploy Log Server"
     copy_new_log_server
     deploy_log_server
 }
 
 deploy_log_server_flow() {
-    print "Deploy Log Server"
+    print_title "Deploy Log Server"
     deploy_log_server
 }
 
 main() {
-    print "Fuzzer Deployment Tool"
-    echo "===== Version: ${VERSION} ====="
-    echo
+    print_title "Fuzzer Deployment Tool"
+    print "===== Version: ${VERSION} ====="
+    print
 
     # Check if a configuration file was provided as an argument
     if [ "$#" -eq 1 ]; then
@@ -929,15 +963,15 @@ main() {
         load_config "$CONFIG_FILE"
     fi
 
-    echo "Select the flow you want to run:"
-    echo "1) Main Flow, Download everything from scratch & Deploy"
-    echo "2) Clone & Deploy Flow, Clone existing ese1 & Deploy"
-    echo "3) ONLY Update Peach & Fuzzer"    
-    echo "4) ONLY Clone Flow"
-    echo "5) ONLY Deploy Flow"
-    echo "6) ONLY Compile Flow"
-    echo "7) Update & Deploy Log Server"
-    echo "8) Deploy Log Server"
+    print "Select the flow you want to run:"
+    print "1) Main Flow, Download everything from scratch & Deploy"
+    print "2) Clone & Deploy Flow, Clone existing ese1 & Deploy"
+    print "3) ONLY Update Peach & Fuzzer"    
+    print "4) ONLY Clone Flow"
+    print "5) ONLY Deploy Flow"
+    print "6) ONLY Compile Flow"
+    print "7) Update & Deploy Log Server"
+    print "8) Deploy Log Server"
 
     get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-8): " "0"
 

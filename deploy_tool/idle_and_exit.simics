@@ -1,0 +1,5 @@
+script-branch {
+    @print('waiting for idle and closing simics')
+    bp.console_string.wait-for $system.eseqconsole.con "idle"
+    q
+}
