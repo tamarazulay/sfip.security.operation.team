@@ -74,7 +74,9 @@ class ManifestFwuTest(AbstractTestClass):
         #  Parse SPI_image file to get the ese region
         #  and save this as region as ese_image.bin file
         image_path = os.path.join(self.simics_handler.build_path_no_instru, "SPI_image.bin") # bin file
-        
+        if not os.path.exists(image_path):
+            image_path = os.path.join(self.simics_handler.build_path, "SPI_image.bin") # bin file
+
         with open(image_path, 'rb') as spi_img:
             spi_img.seek(0x48)
             cse_start = spi_img.read(2)
@@ -93,4 +95,3 @@ class ManifestFwuTest(AbstractTestClass):
             with open('ese_image.bin', 'wb') as ese_img:
                 ese_img.write(spi_img.read(bpdt1_size))
         return os.path.getsize('ese_image.bin')
-

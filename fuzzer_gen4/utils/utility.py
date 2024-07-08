@@ -1,17 +1,13 @@
 import random
 import smtplib
-import socket
 import sys
 import os
 import zlib
 from enum import Enum
-from pathlib import Path
+from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, addressof
 from .log_wrapper import *
 from .data_generator import *
-#from pypsexec.client import Client
-image_path = os.path.join(os.getcwd() ,"..","build_no_instru", "SPI_image.bin")
-from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, byref, POINTER, addressof, cast, c_void_p
-import re
+
 offset_and_length = {}
 
 
@@ -38,7 +34,7 @@ class ProjectConfig:
         "lnl_m"     : "lnl.ese.qemu.log",
         "lnl_osse"  : "lnl.osse.qemu.log"
     }
-    
+
     feedback_env_to_cpu = {
         "standalone": "esesbx.ese.processor0.core[0][0]",
         "mtl"       : "esesbx.ese.processor0.core[0][0]",
