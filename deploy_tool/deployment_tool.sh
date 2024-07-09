@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.0
+VERSION=2.1.1
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -117,6 +117,14 @@ load_config() {
     if [ -f "$config_file" ]; then
         print "Loading configuration from $config_file..."
         source "$config_file"
+    fi
+    
+    source "$HOME/deploy_tool/config/templates/constants.ini"
+    
+    if [[ "$CONFIG_IMPORT_ASAN" == "y" ]]; then
+        source "$HOME/deploy_tool/config/templates/asan.ini"
+    elif [[ "$CONFIG_IMPORT_UBSAN" == "y" ]]; then
+        source "$HOME/deploy_tool/config/templates/ubsan.ini"
     fi
 }
 
