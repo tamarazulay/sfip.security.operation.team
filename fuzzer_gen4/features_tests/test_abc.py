@@ -260,7 +260,7 @@ class AbstractTestClass(ABC):
     def crash_flow(self):
         add_info_message('[TestABC] Starting Flow In Crash...')
         save_ese_log_copy(self.monitor.ese_log)
-        send_mail_in_exception(self.instance)
+        send_mail_in_exception(self.instance, self.data_from_test)
         add_info_message('[TestABC] Flow In Crash Completed')
 
     def rerun(self):

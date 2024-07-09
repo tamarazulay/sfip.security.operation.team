@@ -1,4 +1,5 @@
 import random
+import socket
 import smtplib
 import sys
 import os
@@ -268,18 +269,19 @@ def send_mail(msg):
     smtpServer='smtp.intel.com'
     fromAddr='secop@intel.com'
     toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']    
-    msg = msg + '\n\nHost name: {socket.gethostname()}'
+    msg = msg + f'\n\nHost name: {socket.gethostname()}'
+    
     server = smtplib.SMTP(smtpServer,25)
     for to in toAddr:
         server.sendmail(fromAddr, to, msg)
     server.quit()
 
-def send_mail_in_exception(folder_name):
+def send_mail_in_exception(folder_name, data):
     msg = f'''
 ESE Fuzzer found an issue!!! :)
 
 Hello!
-Please take a look, the log exists under {folder_name} folder.
+Please take a look, the log exists under {folder_name} folder.\n\nData: {data}.
 '''
     send_mail(msg)
 
