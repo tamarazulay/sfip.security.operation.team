@@ -48,7 +48,9 @@ class SimicsDockerRunner:
                                      stdout=self.tty, stdin=self.tty, stderr=self.tty)
 
         # Wait for the container to start
-        time.sleep(10)
+        while not self.is_docker_container_running():
+            print('Simics is not up yet, waiting 10 seconds...')
+            time.sleep(10)
 
         print(f'Going to continue simics...')
 
