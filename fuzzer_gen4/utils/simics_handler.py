@@ -78,7 +78,7 @@ class SimicsHandler:
     def verify_docker_alive(self):
         cmd = f"docker ps | grep {self.root_dir}"
         proc = subprocess.Popen([cmd], stdout=subprocess.PIPE, shell=True)
-        (out, err) = proc.communicate()
+        (out, _) = proc.communicate()
         proc.stdout.close()
         proc.kill()
 
@@ -87,7 +87,7 @@ class SimicsHandler:
             if f"{self.root_dir}" in line.split():
                 return True
 
-        add_info_message(f'[verify_docker_alive] Simics not responding')
+        add_info_message('[verify_docker_alive] Simics not responding / not running...')
         return False
 
     def stop_simics(self):
@@ -126,15 +126,24 @@ class SimicsHandler:
                 if self.pid:
                     os.killpg(self.pid, signal.SIGTERM)
             except: pass
-                # kill simics subprocess
 
+            # kill simics subprocess
             self.proc.kill()
             self.proc = None
             os.close(self.pty)
             os.close(self.tty)
 
             time.sleep(3)
-            
+
+            if self.verify_docker_alive():
+                add_info_message(f"[SimicsHandler] Old simics is still running, \
+                                    going to use 'docker kill #{self.root_dir}'...")
+                proc = subprocess.Popen([f"docker kill {self.root_dir}"],
+                                        stdout=subprocess.PIPE, shell=True)
+                (_, _) = proc.communicate()
+                proc.stdout.close()
+                time.sleep(10)
+
             add_info_message('[SimicsHandler] Quit simics is done')
 
     def continue_simics(self, delay=1):
@@ -142,7 +151,7 @@ class SimicsHandler:
         self.write_message_to_simics('c', delay=delay)
         add_info_message('[SimicsHandler] Continue simics is done')
 
-    def print_thread_f(self, tty): 
+    def print_thread_f(self, tty):
         # change tty operations to non-blocking
         curr_flags = fcntl.fcntl(tty, fcntl.F_GETFL)
         new_flags = curr_flags | os.O_NONBLOCK

@@ -1,3 +1,7 @@
+"""
+Fuzzer Utils
+"""
+
 import random
 import socket
 import smtplib
@@ -7,9 +11,6 @@ import zlib
 from enum import Enum
 from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, addressof
 from .log_wrapper import *
-from .data_generator import *
-
-offset_and_length = {}
 
 
 class TestStatus(Enum):
@@ -18,7 +19,6 @@ class TestStatus(Enum):
     TEST_FAILED = 1
     TEST_ERROR = 2
     NO_MORE_TESTS = 3
-
 
 class ProjectConfig:
     project_to_simics_script = {
@@ -43,7 +43,6 @@ class ProjectConfig:
         "lnl_osse"  : "lnl.mb.south.osse.processor0.core[0][0]"
     }
 
-
 class MyRandom:
     def __new__(cls):
         if not hasattr(cls, 'instance'):
@@ -52,7 +51,6 @@ class MyRandom:
             cls.instance.rng = random.Random(cls.instance.seed)
         return cls.instance
 
-
 class Argument:
     def __init__(self, arg_name, arg_type, arg_value):
         self.name = arg_name
@@ -60,7 +58,6 @@ class Argument:
         self.value_data_list = arg_value    # type, size, address, value
         self.old_value = 0
         self.is_fuzzed = False
-
 
 class FlowToFuzz:
     def __init__(self, flow_name, dynamic_data="", ult_name="",
@@ -77,7 +74,6 @@ class FlowToFuzz:
         for arg in args:
             add_info_message(f'[store_args] {arg.name},{arg.type}, {arg.value_data_list}')
             self.args.append(Argument(arg.name,arg.type, arg.value_data_list))
-
 
 class BpdtHeader(Structure):
     '''structure'''
@@ -135,7 +131,6 @@ class CpdExtHeader(Structure):
         ('reserved', c_uint32),
         ('reserved', c_uint8*8),
         ('crc32', c_uint32)
-        
     ]
 
 class CpdExtInfo(Structure):
@@ -190,7 +185,6 @@ class ManifestExtModule(Structure):
         ('metadata_size', c_uint32),
         ('metadata_hash', c_uint8*48)
     ]
-    
 
 def get_ese_image_from_spi_image(image_path):
     # Parse SPI_image file to get the ese region and save this as region as ese_image.bin file
@@ -211,9 +205,10 @@ def get_ese_image_from_spi_image(image_path):
 
     split_features_into_bin_files()
 
-def split_features_into_bin_files():    
+def split_features_into_bin_files():
     add_info_message("[split_features_into_bin_files] Creating bin files from the ese_image")
-    
+    offset_and_length = {}
+
     with open('ese_image.bin', 'rb+') as ese_img:
         bpdt_header = BpdtHeader()
         bpdt_entries = []
@@ -225,10 +220,11 @@ def split_features_into_bin_files():
                 ese_img.readinto(bpdt_entry)
                 bpdt_entries.append(bpdt_entry)
                 f_img.write(bpdt_entry)
-        
+
         ese_img.seek(bpdt_entries[0].sub_partition_offset)
-        
-        offset_and_length["BPDT_DM"] = {"length": sizeof(BpdtHeader) + bpdt_header.descriptor_count * sizeof(BpdtEntry) , "offset": 0 }
+
+        bpdt_dm_length = sizeof(BpdtHeader) + bpdt_header.descriptor_count * sizeof(BpdtEntry)
+        offset_and_length["BPDT_DM"] = {"length": bpdt_dm_length, "offset": 0}
         cpd_header = CpdHeader()
         cpd_entries = []
         ese_img.readinto(cpd_header)
@@ -245,8 +241,10 @@ def split_features_into_bin_files():
             cpd_header_info = CpdExtInfo()
             ese_img.readinto(cpd_header_info)
             f_img.write(cpd_header_info)
-        cpd_file_size = sizeof(CpdHeader) + cpd_header.num_of_entries * sizeof(CpdEntry) + sizeof(CpdExtHeader) + sizeof(CpdExtInfo)
-        offset_and_length["CPD_DM"] = {"length": cpd_file_size, "offset": bpdt_entries[0].sub_partition_offset }
+        cpd_file_size = sizeof(CpdHeader) + cpd_header.num_of_entries * sizeof(CpdEntry)\
+                        + sizeof(CpdExtHeader) + sizeof(CpdExtInfo)
+        offset_and_length["CPD_DM"] = {"length": cpd_file_size,
+                                       "offset": bpdt_entries[0].sub_partition_offset}
         manifest_offset = ese_img.tell()
 
         manifest_header = ManifestHdr()
@@ -260,20 +258,22 @@ def split_features_into_bin_files():
                 manifest_ext_module = ManifestExtModule()
                 ese_img.readinto(manifest_ext_module)
                 f_img.write(manifest_ext_module)
-        offset_and_length["MANIFEST_DM"] = {"length": sizeof(ManifestHdr) + sizeof(ManifestExt) + sizeof(ManifestExtModule)*manifest_ext.num_of_modules, "offset": manifest_offset  }
-        add_info_message(f'[split_features_into_bin_files] Features in ese file: {offset_and_length}')
+        offset_and_length["MANIFEST_DM"] = {"length": sizeof(ManifestHdr) + sizeof(ManifestExt) +\
+                                            sizeof(ManifestExtModule)*manifest_ext.num_of_modules,
+                                            "offset": manifest_offset}
+        add_info_message(f'[split_features_into_bin_files] Features in ese file: \
+                            {offset_and_length}')
         return offset_and_length
 
-
 def send_mail(msg):
-    smtpServer='smtp.intel.com'
-    fromAddr='secop@intel.com'
-    toAddr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']    
+    smtp_server='smtp.intel.com'
+    from_addr='secop@intel.com'
+    to_addr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']
     msg = msg + f'\n\nHost name: {socket.gethostname()}'
-    
-    server = smtplib.SMTP(smtpServer,25)
-    for to in toAddr:
-        server.sendmail(fromAddr, to, msg)
+
+    server = smtplib.SMTP(smtp_server,25)
+    for to in to_addr:
+        server.sendmail(from_addr, to, msg)
     server.quit()
 
 def send_mail_in_exception(folder_name, data):
@@ -281,13 +281,12 @@ def send_mail_in_exception(folder_name, data):
 ESE Fuzzer found an issue!!! :)
 
 Hello!
-Please take a look, the log exists under {folder_name} folder.\n\nData: {data}.
+Please take a look, the log exists under {folder_name} folder.\n\nHost Name: {data.host_data.ip}\n\n\n\nData: {data}.
 '''
     send_mail(msg)
 
-
 def find_file_in_dir(directory, file_name, extension = None):
-    for root, dirs, filenames in os.walk(directory):
+    for root, _, filenames in os.walk(directory):
         for filename in filenames:
             if file_name in filename:
                 if extension is None or filename.endswith(extension):
@@ -295,11 +294,9 @@ def find_file_in_dir(directory, file_name, extension = None):
 
     return ""
 
-
 def crc32_for_bytes_list(byte_list):
-    # Calculate CRC32 checksum
+    '''Calculate CRC32 checksum'''
     return zlib.crc32(byte_list)
-
 
 class _manuf_cfg_header_t_no_data(Structure):
     _fields_ = [
@@ -318,7 +315,9 @@ class _manuf_cfg_header_t_no_data(Structure):
             struct_instance.version = c_uint8.from_buffer_copy(buffer_bytes, offset).value
             offset += sizeof(c_uint8)
 
-            memmove(addressof(struct_instance.reserved), buffer_bytes[offset:], sizeof(struct_instance.reserved))
+            memmove(addressof(struct_instance.reserved),
+                    buffer_bytes[offset:],
+                    sizeof(struct_instance.reserved))
             offset += sizeof(struct_instance.reserved)
 
             struct_instance.header_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
@@ -328,8 +327,7 @@ class _manuf_cfg_header_t_no_data(Structure):
             offset += sizeof(c_uint32)
 
             struct_instance.data_crc = c_uint32.from_buffer_copy(buffer_bytes, offset).value
-            
-            # memmove(addressof(struct_instance.data), buffer_bytes[offset: offset + struct_instance.size], struct_instance.size)
+
             return struct_instance
 
         except Exception as e:
@@ -337,7 +335,7 @@ class _manuf_cfg_header_t_no_data(Structure):
 
 class _manuf_cfg_header_t_with_data(Structure):
     _fields_ = []
-    
+
     def __init__(self, size, data_offset):
         self.data = (c_uint8 * size)()
         self.size = size
@@ -346,13 +344,15 @@ class _manuf_cfg_header_t_with_data(Structure):
         self._fields_ = [
             ('data', c_uint8 * size),
         ]
-    
+
     def bytes_to_struct(self, buffer_bytes):
         try:
-            struct_with_data_instance = _manuf_cfg_header_t_with_data(self.size, self.data_offset)
-            memmove(addressof(struct_with_data_instance.data), buffer_bytes[self.data_offset: self.data_offset + struct_with_data_instance.size], struct_with_data_instance.size)
-            
-            return struct_with_data_instance
+            struct_with_data = _manuf_cfg_header_t_with_data(self.size, self.data_offset)
+            memmove(addressof(struct_with_data.data),
+                    buffer_bytes[self.data_offset: self.data_offset + struct_with_data.size],
+                    struct_with_data.size)
+
+            return struct_with_data
         except Exception as e:
             add_exception_message(f'[_manuf_cfg_header_t_with_data][bytes_to_struct] {e}')
 
@@ -363,7 +363,7 @@ def extract_data_from_bin_file(bin_file, dict_from_map):
     with open(bin_file, 'rb+') as f_img:
         f_img.seek(offset1)
         metadata = f_img.read(data_size)
-    
+
     return metadata
 
 def save_ese_log_copy(ese_log):
@@ -372,7 +372,7 @@ def save_ese_log_copy(ese_log):
             log = f.read()
             with open('ese_log_with_exception.log', 'w') as f_copy:
                 f_copy.write(log)
-        
+
         add_info_message("[save_ese_log_copy] ESE log copy saved successfully!")
     except Exception as e:
         add_exception_message(f'[save_ese_log_copy] {e}')

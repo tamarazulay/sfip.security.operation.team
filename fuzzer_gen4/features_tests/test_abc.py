@@ -1,31 +1,31 @@
 from abc import ABC, abstractmethod
-from utils.peach_setup import *
 import os
 import inspect
 import sys
 import datetime
+import time
 import signal
 import struct
 import shutil
 import ctypes
 import hashlib
 from pathlib import Path
+from typing import Optional
 
 curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 fuzzer_dir =  os.path.join(curr_dir, "..", "..", "fuzzer_gen4")
 sys.path.append(fuzzer_dir)
-simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")
+simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")  # TODO remove this line (check all usages)
 
 root_dir = Path(__file__).cwd().parent.parent
 
-from utils.peach_setup import *
-from utils.data_generator import *
-from utils.simics_handler import *
-from utils.black_box_utils import *
-from utils.feedback_interface import *
-from utils.monitor import *
-from utils.utility import *
+from utils.peach_setup import PeachSmartFuzzer
+from utils.data_generator import DataGenMethod, DataGenerator
 from utils.simics_handler import SimicsHandler
+from utils.black_box_utils import BlackBoxUtils
+from utils.feedback_interface import FeedbackInterface
+from utils.monitor import Monitor
+from utils.utility import *
 from utils.config_parser import fuzzer_type, flow, feature
 from utils.log_manager import Record, LogManager
 
@@ -41,14 +41,12 @@ class AbstractTestClass(ABC):
         self.create_monitor_file()
         try:
             port_offset = int(self.instance_id)
-        except:
+        except ValueError:
             port_offset = 0
+
         self.single_port = 1235 + port_offset
         self.data_from_test = data
-        self.simics_handler = SimicsHandler()
-        self.simics_handler.project = self.data_from_test.project
         self.delay = 2
-        self.smart_fuzzer_setup = None
         self.is_master =  False
         self.soc = None
         self.cli = None
@@ -57,12 +55,20 @@ class AbstractTestClass(ABC):
         self.is_post_test_done = False
         self.max_data_size = 0
         self.data_generator = None
+
+        self.simics_handler = SimicsHandler()
+        self.simics_handler.project = self.data_from_test.project
+        self.smart_fuzzer_setup: Optional[PeachSmartFuzzer] = None
+        self.black_box_utils: Optional[BlackBoxUtils] = None
+        self.log_manager: Optional[LogManager] = None
         self.monitor = Monitor(ese_env=self.data_from_test.project)
         self.feedback_interface = FeedbackInterface(self.data_from_test)
 
     @abstractmethod
     def execute_test(self):
-        pass
+        """
+        Executes the test.
+        """
 
     def pre_test(self):
         # preparation for the test
