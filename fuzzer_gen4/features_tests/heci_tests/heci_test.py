@@ -1,3 +1,5 @@
+import ctypes
+
 from ..test_abc import *
 
 try:

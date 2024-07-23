@@ -1,14 +1,16 @@
+"""
+This module contains the implementation of the AbstractTestClass,
+which is an abstract base class for test classes.
+"""
+
 from abc import ABC, abstractmethod
 import os
 import inspect
 import sys
-import datetime
 import time
 import signal
 import struct
 import shutil
-import ctypes
-import hashlib
 from pathlib import Path
 from typing import Optional
 
@@ -20,7 +22,7 @@ simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")  # TO
 root_dir = Path(__file__).cwd().parent.parent
 
 from utils.peach_setup import PeachSmartFuzzer
-from utils.data_generator import DataGenMethod, DataGenerator
+from utils.data_generator import DataGenerator
 from utils.simics_handler import SimicsHandler
 from utils.black_box_utils import BlackBoxUtils
 from utils.feedback_interface import FeedbackInterface
@@ -165,8 +167,8 @@ class AbstractTestClass(ABC):
 
                 self.smart_fuzzer_setup.bin_list = self.crack_bin
 
-                add_info_message(f'[TestABC] Sending {len(self.smart_fuzzer_setup.bin_list)}\
-                                    Bin Files to server...')
+                num_bin_files = len(self.smart_fuzzer_setup.bin_list)
+                add_info_message(f'[TestABC] Sending {num_bin_files} Bin Files to server...')
                 for bin_path in self.smart_fuzzer_setup.bin_list:
                     if not os.path.exists(bin_path):
                         continue

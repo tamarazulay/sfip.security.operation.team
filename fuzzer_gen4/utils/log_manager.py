@@ -119,7 +119,7 @@ class LogManager:
             message = self.prepare_message(serialized_obj, with_count=False)
             status = self.send_message(message)
 
-        except Exception as e:
+        except Exception:
             status = False
 
         if not status:

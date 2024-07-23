@@ -1,4 +1,6 @@
 import array
+import ctypes
+
 from ..test_abc import *
 sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
 sys.path.append(os.path.join(curr_dir,'../../../core_ext/tests/utils/spdm_msrmnt'))

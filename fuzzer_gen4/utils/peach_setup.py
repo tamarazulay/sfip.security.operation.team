@@ -98,29 +98,10 @@ class PeachSmartFuzzer:
         if command_id == self.SmartFuzzerCommand.GET_TEST_CASE.value:
             data = self.parse_command_get_test_case(parsed_command)
             add_info_message(f"[PeachSetup] TestCase: {data[:100]}{'...' if len(data) > 100 else ''}")
-            self.save_testcase(data)
         else:
             self.parse_command_default(parsed_command)
 
         return data
-
-    def save_testcase(self, data):
-        # Ensure the "testcases" directory exists
-        testcases_dir = Path('testcases')
-        testcases_dir.mkdir(exist_ok=True)
-
-        # Count the number of existing testcase files
-        existing_testcases = list(testcases_dir.glob('testcase_*.bin'))
-        testcase_number = len(existing_testcases)
-
-        # Save the new testcase to a file
-        testcase_filename = f'testcase_{testcase_number}.bin'
-        testcase_path = testcases_dir / testcase_filename
-        with testcase_path.open('wb') as testcase_file:
-            testcase_file.write(data)
-
-        # Log the saving action
-        add_info_message(f"[PeachSetup] Saved testcase to {testcase_path}")
 
     def parse_command_default(self, parsed_command):
         add_info_message(f'[parse_command_default] {parsed_command.__dict__}')
