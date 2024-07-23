@@ -214,9 +214,11 @@ class AbstractTestClass(ABC):
 
             while True:
                 tests_counter += 1
+                self.write_monitor_file_heartbeat()     # Update the monitor file for zabbix
 
                 if self.data_from_test.flow != flow.full_flow:
-                    # in full flow tests, the before_test feedback is inside the tests after opening simics
+                    # in full flow tests, the before_test feedback
+                    # is inside the tests after opening simics
                     self.feedback_interface.before_test()
 
                 status = self.execute_test()
@@ -224,8 +226,10 @@ class AbstractTestClass(ABC):
 
                 if status == TestStatus.TEST_PASSED:
                     if self.data_from_test.flow != flow.full_flow:
-                        # in full flow tests, the after_test feedback is inside the tests before closing simics
-                        status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
+                        # in full flow tests, the after_test feedback
+                        # is inside the tests before closing simics
+                        status = self.feedback_interface.after_test(self.soc,
+                                                                    self.smart_fuzzer_setup)
                     if status == TestStatus.TEST_PASSED:
                         add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
                         continue
@@ -293,5 +297,8 @@ class AbstractTestClass(ABC):
         self.instance_monitor_file = dir_path / self.instance_name
 
         # Create the file
+        self.write_monitor_file_heartbeat()
+
+    def write_monitor_file_heartbeat(self):
         with open(self.instance_monitor_file, "w") as file:
-            file.write("")
+            file.write(str(time.time()))
