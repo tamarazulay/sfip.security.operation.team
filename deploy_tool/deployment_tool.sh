@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.2
+VERSION=2.1.3
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -420,7 +420,7 @@ open_simics() {
     run_command $open_simics_command
 
     # Remove idle_and_exit.simics from BASE_ESE_FOLDER
-    rm "$BASE_ESE_FOLDER/idle_and_exit.simics"
+    rm "$BASE_ESE_FOLDER/$idle_and_exit_simics_path"
 
 	cd "$starting_cwd"
 
@@ -723,41 +723,38 @@ enable_ubsan() {
 }
 
 enable_asan() {
-    if [ "$ASAN" == "y" ]; then
+    print_title "ASAN Enablement"
 
-        print_title "ASAN Enablement"
+    # Define the CMake file path
+    CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
 
-        # Define the CMake file path
-        CMAKE_FILE_PATH="$BASE_ESE_FOLDER/core/fw/no_prod/modules_config.cmake"
+    # Define the pattern to search for
+    PATTERN="efw_config(ASAN_HALT   asan"
 
-        # Define the pattern to search for
-        PATTERN="efw_config(ASAN_HALT   asan"
+    # Extract the current value (ON or OFF)
+    CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
 
-        # Extract the current value (ON or OFF)
-        CURRENT_VALUE=$(sed -n "/$PATTERN/,/)/p" "$CMAKE_FILE_PATH" | grep -o "ON\|OFF")
-
-        # Check if the current value was found
-        if [ -z "$CURRENT_VALUE" ]; then
-            print_error "The ASAN enablement pattern was not found in the CMake file."
-            return
-        fi
-
-        # Ask the user if they want to change the value
-        print "The current value for ASAN HALT is $CURRENT_VALUE."
-        get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
-
-        # Determine the new value based on user input
-        NEW_VALUE="OFF"
-        if [ -z "$ENABLE_ASAN" ] || [[ "$ENABLE_ASAN" =~ ^[Yy]$ ]]; then
-            NEW_VALUE="ON"
-        fi
-
-        # Replace the value in the CMake file
-        sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
-
-        # Inform the user of the change
-        print "The value for ASAN HALT is now $NEW_VALUE."
+    # Check if the current value was found
+    if [ -z "$CURRENT_VALUE" ]; then
+        print_error "The ASAN enablement pattern was not found in the CMake file."
+        return
     fi
+
+    # Ask the user if they want to change the value
+    print "The current value for ASAN HALT is $CURRENT_VALUE."
+    get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
+
+    # Determine the new value based on user input
+    NEW_VALUE="OFF"
+    if [ -z "$ENABLE_ASAN" ] || [[ "$ENABLE_ASAN" =~ ^[Yy]$ ]]; then
+        NEW_VALUE="ON"
+    fi
+
+    # Replace the value in the CMake file
+    sed -i.bak -z "s/\($PATTERN[^\)]*\) \(ON\|OFF\)\(.*\)/\1 $NEW_VALUE\3/" "$CMAKE_FILE_PATH"
+
+    # Inform the user of the change
+    print "The value for ASAN HALT is now $NEW_VALUE."
 }
 
 check_and_setup_repo() {
@@ -949,6 +946,10 @@ only_compile_flow() {
     compile
 }
 
+only_open_simics_flow() {
+    open_simics
+}
+
 update_and_deploy_log_server_flow() {
     print_title "Update & Deploy Log Server"
     copy_new_log_server
@@ -978,10 +979,11 @@ main() {
     print "4) ONLY Clone Flow"
     print "5) ONLY Deploy Flow"
     print "6) ONLY Compile Flow"
-    print "7) Update & Deploy Log Server"
-    print "8) Deploy Log Server"
+    print "7) ONLY Open Simics Flow"
+    print "8) Update & Deploy Log Server"
+    print "9) Deploy Log Server"
 
-    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-8): " "0"
+    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-9): " "0"
 
     case $FLOW in
         1)
@@ -1003,9 +1005,12 @@ main() {
             only_compile_flow
             ;;
         7)
-            update_and_deploy_log_server_flow
+            only_open_simics_flow
             ;;
         8)
+            update_and_deploy_log_server_flow
+            ;;
+        9)
             deploy_log_server_flow
             ;;
         *)
