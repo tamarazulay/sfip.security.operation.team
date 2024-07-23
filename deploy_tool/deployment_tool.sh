@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.3
+VERSION=2.1.4
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -990,7 +990,7 @@ main() {
             main_flow
             ;;
         2)
-            subflow
+            clone_deploy_flow
             ;;
         3)
             update_fuzzer_flow
