@@ -1,13 +1,17 @@
+from pathlib import Path
+
 from .simics_handler import *
 from .log_wrapper import *
-import os
 
 class Coverage_feedback_utils:
     def __init__(self, cpu_name) -> None:
         self.simics_handler = SimicsHandler()
         self.cpu_name = cpu_name
         self.is_coverage_initialized = False
-        self.dump_bitmap_path = "../../simics_logs/dump_bitmap"
+
+        root_dir_path = Path(__file__).cwd().parent.parent
+        self.simics_logs_path = root_dir_path / "simics_logs"
+        self.dump_bitmap_path = self.simics_logs_path / "dump_bitmap"
 
     def __feedback_initiation(self):
         """ dump all memory and extract the phyisical address of the bitmap by searching the magic """
@@ -25,8 +29,8 @@ class Coverage_feedback_utils:
         if not self.is_coverage_initialized:
             self.__feedback_initiation()
 
-        if os.path.exists(self.dump_bitmap_path):
-            os.remove(self.dump_bitmap_path)
+        if self.dump_bitmap_path.exists():
+            self.dump_bitmap_path.unlink()
 
         self.simics_handler.write_message_to_simics(f"@get_covergae({self.cpu_name}, 'dump_bitmap')", delay=2)
         with open(self.dump_bitmap_path, "rb") as f:

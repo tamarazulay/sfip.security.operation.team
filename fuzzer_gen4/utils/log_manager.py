@@ -1,11 +1,8 @@
-import select
 import socket
 import struct
 import csv
-import os
 import json
-import smtplib
-#from .data_generator import *
+from pathlib import Path
 from enum import Enum
 from struct import *
 from .log_wrapper import *
@@ -40,7 +37,7 @@ class CommandDataHeader:
     def from_byte_array(cls, byte_array):
         command_id, status, data_size = unpack('<iii', byte_array)
         return cls(command_id, status, data_size)
-    
+
 class CommandStruct:
     def __init__(self, header, data):
         self.header = header
@@ -56,14 +53,14 @@ class CommandStruct:
         data = CommandDataStruct(data_bytes)
 
         return cls(header, data)
-    
+
 class Record:
     def __init__(self, name, fuzzingType, instrument, project):
         self.FeatureName = name
         self.fuzzingType = fuzzingType
         self.Instrumentation = instrument
         self.project = project
-    
+
     def to_json(self):
         try:
             """Convert object to JSON string."""
@@ -84,7 +81,7 @@ class LogManager:
         self.is_mail_sent = False
         self.ip = ip
         self.port = port
-        self.csv_filename = "local_log_manager.csv"
+        self.csv_filename = Path("local_log_manager.csv")
 
     def handle_received_header(self, header):
         parsed_header = CommandDataHeader.from_byte_array(header)
@@ -124,7 +121,7 @@ class LogManager:
 
         if not status:
             self.handle_send_message_error(serialized_obj)
-        
+
     def prepare_message(self, serialized_data, count=None, with_count=False):
         """
         Prepare a message to be sent to the server.
@@ -139,19 +136,19 @@ class LogManager:
         """
         data_length = len(serialized_data.encode())
         total_size = data_length + self.SIZE_OF_HEADER + self.SIZE_OF_BOOL
-        
+
         if with_count:
             total_size += self.SIZE_OF_INT  # Add size of count field if with_count is True
-        
+
         # Construct the header
         header = struct.pack("<ii?", int(LogManagerCommand.SEND_LOG.value), total_size, with_count)
-        
+
         # Construct the message
         if with_count:
             message = header + count.to_bytes(self.SIZE_OF_INT, 'little') + serialized_data.encode()
         else:
             message = header + serialized_data.encode()
-        
+
         return message
 
     def handle_send_message_error(self, serialized_obj):
@@ -166,9 +163,9 @@ class LogManager:
 
     def send_local_logs_to_server(self):
         try:
-            if not os.path.isfile(self.csv_filename):
+            if not self.csv_filename.exists():
                 return
-            
+
             list_of_dict = self.get_json_objects_from_csv_file()  
             for dictionary in list_of_dict:
                 rec = Record(dictionary.get('FeatureName'),
@@ -182,10 +179,10 @@ class LogManager:
                 status = self.send_message(message)
             if status:
                 add_info_message("[Log Manager] Done sending local log to server")
-                os.remove(self.csv_filename)
+                self.csv_filename.unlink()
 
         except Exception as e:
-            add_info_message(f'[Log Manager] exception in send_local_logs_to_server')
+            add_info_message('[Log Manager] exception in send_local_logs_to_server')
 
     def receive_class_from_tcp(self, sock):
         """Receive a serialized object over TCP and deserialize it."""
@@ -231,19 +228,19 @@ Please check the server on {self.ip}
                         json_counts[row_key]['count'] += 1
                     else:
                         json_counts[row_key] = {'count': 1}
-            
+
             # Convert the frozensets back to dictionaries for final output
             result = [{**dict(key), **value} for key, value in json_counts.items()]
             return result
         except Exception as e:
-            add_exception_message(f'[Log Manager] - Exception in get_json_objects_from_csv_file')
+            add_exception_message('[Log Manager] - Exception in get_json_objects_from_csv_file')
 
     def save_log_locally(self,json_object):
         try:
             # Convert JSON object to list of dictionaries if necessary
             if isinstance(json_object, str):
                 json_object = json.loads(json_object)
-            
+
             # Ensure json_object is a list of dictionaries
             if isinstance(json_object, dict):
                 json_object = [json_object]
@@ -253,20 +250,20 @@ Please check the server on {self.ip}
                 fieldnames = json_object[0].keys()
             else:
                 raise ValueError("JSON object is empty")
-            
+
             # Check if the CSV file already exists
-            file_exists = os.path.isfile(self.csv_filename)
-            
+            file_exists = self.csv_filename.exists()
+
             # Open the CSV file in append mode
             with open(self.csv_filename, mode='a', newline='') as csvfile:
                 writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-                
+
                 # Write the header only if the file is new or empty
-                if not file_exists or os.stat(self.csv_filename).st_size == 0:
+                if not file_exists or self.csv_filename.stat().st_size == 0:
                     writer.writeheader()
-                
+
                 # Write each dictionary (row) to the CSV file
                 for row in json_object:
                     writer.writerow(row)
         except Exception as e:
-            add_exception_message(f'[Log Manager] - Exception in save_log_locally')
+            add_exception_message('[Log Manager] - Exception in save_log_locally')

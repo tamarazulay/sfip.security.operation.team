@@ -1,9 +1,11 @@
 import ctypes
+import re
 
 from ..test_abc import *
 
 try:
-    sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
+    heci_e2e_path = Path(root_dir_path) / 'core' / 'fw' / 'tests' / 'heci_e2e'
+    sys.path.append(heci_e2e_path)
     from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
 except:
     pass
@@ -15,15 +17,15 @@ SPDM_MSRMNT_HECI_CLIENT_ID = 2
 class HeciTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
-        
+
         self.ese_log_path = self.monitor.ese_log
         self.heci_exerciser = None
-        self.heci_utils = None 
+        self.heci_utils = None
 
     def pre_test(self):
         heci_pre_test(new_port= self.single_port)
         super().pre_test()
-        
+
         time.sleep(3)
         self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")
         self.heci_exerciser = HECIExerciser(init=True)
@@ -33,13 +35,14 @@ class HeciTest(AbstractTestClass):
         add_info_message('[heci_Test] Starting execute test...')
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
-            
+
             docker_alive = self.simics_handler.verify_docker_alive()
             if not docker_alive:
                 return TestStatus.TEST_ERROR
-            
+
             msg = self.heci_utils.send_get_version_request()
-            full_msg = self.heci_utils.prepare_msg(msg, fw_id=SPDM_MSRMNT_HECI_CLIENT_ID , host_id=SPDM_MSRMNT_DEFAULT_HECI_HOST_ID)
+            full_msg = self.heci_utils.prepare_msg(msg, fw_id=SPDM_MSRMNT_HECI_CLIENT_ID,
+                                                   host_id=SPDM_MSRMNT_DEFAULT_HECI_HOST_ID)
             data = self.data_generator.get_next_test_data(orig_data = bytes(full_msg.val))
             self.heci_utils.send_msg(full_msg, data)
 
@@ -54,7 +57,7 @@ class HeciTest(AbstractTestClass):
 
             self.simics_handler.continue_simics()
             time.sleep(3)
-            
+
             if self.monitor.is_crashed():
                 self.crash_flow()
                 add_info_message('[heci_Test] Exiting execute test')
@@ -77,7 +80,7 @@ class HeciUtils():
         msg.s.c = 0x0
         msg.s.d = 0x0
         return msg
-    
+
     def prepare_msg(self, msg, fw_id=0, host_id=0, over_cb=False):
         if not self.heci_exerciser.heci_simics_drv.get_fw_csr().FW_RDY:
             raise FwNotReadyException()
@@ -91,7 +94,6 @@ class HeciUtils():
         return full_msg
 
     def send_msg(self, full_msg, data):
-        
         data_new= bytearray(data)
         data_new[8] = 0x0
         data_new[9] = 0x0
@@ -106,18 +108,16 @@ def heci_pre_test(new_port):
 
     source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
     destination_path = root_dir / 'simics_logs'
-    
-    change_port_for_tcp_connection(path=source_path / 'simics-tcp-server.simics' ,  new_port= new_port)
-    
+
+    change_port_for_tcp_connection(path=source_path/'simics-tcp-server.simics', new_port=new_port)
+
     for file_name in file_list:
         source_file = source_path / file_name
         destination_file = destination_path / file_name
         shutil.copy(source_file, destination_file)
 
-
 def change_port_for_tcp_connection(path, new_port):
-
-# Set the path to your simics file and the new port number
+    # Set the path to your simics file and the new port number
     simics_file_path = path
 
     # Read the .simics file

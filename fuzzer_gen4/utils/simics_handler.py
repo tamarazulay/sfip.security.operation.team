@@ -1,17 +1,14 @@
 import pty
 import time
 import threading
-import fcntl 
+import fcntl
 import signal
 import os
-import inspect
 import subprocess
+from pathlib import Path
+
 from .log_wrapper import *
 from utils.utility import ProjectConfig
-
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-simics_logs_path = os.path.join(curr_dir, "..","..","..", "simics_logs")
-
 
 class SimicsHandler:
     def __init__(self):
@@ -20,18 +17,19 @@ class SimicsHandler:
             self.pid = 0
             self.proc = None
             self.pty = None
+            self.tty = None
             self.print_thread = None
             self.simics_buf = ""
-            self.build_path = os.path.join(curr_dir, "..","..","build")
-            self.build_path_no_instru = os.path.join(curr_dir, "..","..","build_no_instru")
-            self.spi_image_path = os.path.join(curr_dir, "..","..","build", "SPI_image.bin")
-            self.spi_image_corrupted_path = os.path.join(curr_dir, "..","..","build", "SPI_image_corrupted.bin")
-            self.working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-            self.root_dir = str(os.path.basename(os.path.dirname(
-                                            os.path.dirname(
-                                                os.path.dirname(
-                                                    os.path.abspath(curr_dir))))))
             
+            self.root_dir_path = Path(__file__).cwd().parent.parent
+            self.root_dir_name = self.root_dir_path.name
+            self.simics_logs_path = self.root_dir_path / "simics_logs"
+            self.build_path =           self.root_dir_path / "core" / "build"
+            self.build_path_no_instru = self.root_dir_path / "core" / "build_no_instru"
+            self.spi_image_path =           self.build_path / "SPI_image.bin"
+            self.spi_image_corrupted_path = self.build_path / "SPI_image_corrupted.bin"
+            self.working_dir = self.root_dir_path / "cicd" / "simics"
+
             self.project = None
             self.__initialized = True
 
@@ -52,18 +50,17 @@ class SimicsHandler:
         add_info_message("[SimicsHandler] Verifing old simics is not running...")
         docker_alive = self.verify_docker_alive()
         if docker_alive:
-            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{self.root_dir}...")
-            proc = subprocess.Popen([f"docker kill {self.root_dir}"], stdout=subprocess.PIPE, shell=True)
+            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{self.root_dir_name}...")
+            proc = subprocess.Popen([f"docker kill {self.root_dir_name}"], stdout=subprocess.PIPE, shell=True)
             (out, err) = proc.communicate()
             proc.stdout.close()
             time.sleep(10)
         
         script = ProjectConfig.project_to_simics_script[self.project]
         add_info_message(f"[SimicsHandler] Simics script: {script}")
-        working_dir = os.path.join(curr_dir, "..", "..",".." ,"cicd", "simics")
-        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", str(port)]
+        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir_name}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", str(port)]
         self.pty, self.tty = pty.openpty()
-        self.proc = subprocess.Popen(cmd, cwd = working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
+        self.proc = subprocess.Popen(cmd, cwd = self.working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
 
         if self.proc:
             self.stop_printing = False
@@ -76,7 +73,7 @@ class SimicsHandler:
         time.sleep(3)
 
     def verify_docker_alive(self):
-        cmd = f"docker ps | grep {self.root_dir}"
+        cmd = f"docker ps | grep {self.root_dir_name}"
         proc = subprocess.Popen([cmd], stdout=subprocess.PIPE, shell=True)
         (out, _) = proc.communicate()
         proc.stdout.close()
@@ -84,7 +81,7 @@ class SimicsHandler:
 
         for s in out.splitlines():
             line = s.decode("utf-8")
-            if f"{self.root_dir}" in line.split():
+            if f"{self.root_dir_name}" in line.split():
                 return True
 
         add_info_message('[verify_docker_alive] Simics not responding / not running...')
@@ -137,8 +134,8 @@ class SimicsHandler:
 
             if self.verify_docker_alive():
                 add_info_message(f"[SimicsHandler] Old simics is still running, \
-                                    going to use 'docker kill #{self.root_dir}'...")
-                proc = subprocess.Popen([f"docker kill {self.root_dir}"],
+                                    going to use 'docker kill #{self.root_dir_name}'...")
+                proc = subprocess.Popen([f"docker kill {self.root_dir_name}"],
                                         stdout=subprocess.PIPE, shell=True)
                 (_, _) = proc.communicate()
                 proc.stdout.close()
@@ -162,7 +159,7 @@ class SimicsHandler:
                 break
             try:
                 buf = os.read(tty, 1024).decode()
-                path = os.path.join(simics_logs_path, 'simics.log')
+                path = self.simics_logs_path / 'simics.log'
                 with open(path, 'a') as file:
                     file.write(buf)
 
@@ -171,19 +168,19 @@ class SimicsHandler:
                 time.sleep(0.1)
 
     def simics_dump_memory(self, start, length, filename):
-        filepath = f"../../simics_logs/{filename}"
+        filepath = self.simics_logs_path / filename
         self.__remove_file(filepath)
 
-        if not os.path.exists(filepath):
+        if not filepath.exists():
             dump_memory = f"esesbx.ese.processor0.mem[0][0].save-file -overwrite start = {hex(start)} length = {hex(length)} filename = {filename}"
             self.write_message_to_simics(dump_memory, delay=1)
 
-        if os.path.exists(filepath):
+        if filepath.exists():
             return filepath
 
         time.sleep(5)
         
-        if os.path.exists(filepath):
+        if filepath.exists():
             return filepath
         
         raise ConnectionError('[SimicsHandler] Cant create dump memory using simics')
@@ -193,5 +190,5 @@ class SimicsHandler:
         self.write_message_to_simics(load_physical_memory, delay=0.1)
 
     def __remove_file(self, filename):
-        if os.path.exists(filename):
-            os.remove(filename)
+        if filename.exists():
+            filename.unlink()

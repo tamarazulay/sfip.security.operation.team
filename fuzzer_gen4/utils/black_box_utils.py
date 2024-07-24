@@ -53,7 +53,7 @@ class BlackBoxUtils:
 
     def trigger_corrupted_fw_update_flow(self, ese_size, delay=2, ese_bin_path = ""):
         """trigger_corrupted_fw_update_flow"""
-        ese_size = os.path.getsize(ese_bin_path)
+        ese_size = ese_bin_path.stat().st_size
 
         add_info_message("[BlackBoxUtils] Going to trigger fw update flow using black box...")
 

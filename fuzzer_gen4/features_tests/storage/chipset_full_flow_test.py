@@ -5,8 +5,9 @@ from .storage_full_flow_test import StorageFullFlowTest
 class ChipsetFullFlowTest(StorageFullFlowTest):
     def __init__(self, data) -> None:
         super().__init__(data)
-       
-        self.chipset_file_location = find_file_in_dir(self.decompose_folder_location, 'chipset_cfg', 'bin')
+
+        self.chipset_file_location = find_file_in_dir(self.decompose_folder_location,
+                                                      'chipset_cfg', 'bin')
         self.ese_log_path = self.monitor.ese_log
         self.data = data
         self.chipset_offset = None
@@ -15,7 +16,7 @@ class ChipsetFullFlowTest(StorageFullFlowTest):
 
     def pre_test(self):
         add_info_message("[Pre Test][Storage]")
-        if not os.path.exists(self.spi_image_path) or not os.path.exists(self.chipset_file_location):
+        if not self.spi_image_path.exists() or not self.chipset_file_location.exists():
             add_error_message("[Pre Test][Storage] SPI image or chipset are not exist\nExiting test")
             exit(1)
 
@@ -34,16 +35,16 @@ class ChipsetFullFlowTest(StorageFullFlowTest):
         self.crack_bin = [extracted_chipset_from_spi_file]
 
         return super().pre_test()
-    
+
     def corrupt_storage_in_spi_image(self):
-        if not os.path.exists(self.chipset_file_location):
+        if not self.chipset_file_location.exists():
             raise FileNotFoundError(f"[storage_full_flow_test] file {self.chipset_file_location} is not exist")
 
         target_sequence =  b'\xFF' * 16
         fitc_offset = len(target_sequence) + self.search_target_bytes_in_spi_image(target_sequence,
                                                                                     direction_forward = False,
                                                                                     end_index = self.chipset_offset)
-        
+
         with open(self.spi_image_corrupted_path, 'rb+') as file:
             new_chipset_content = self.data_generator.get_next_test_data(orig_data=self.chipset_content)
             file.seek(self.chipset_offset)
@@ -76,7 +77,8 @@ class ChipsetFullFlowTest(StorageFullFlowTest):
             offset = self.search_target_bytes_in_spi_image(target_bytes)
         return offset, size
 
-    def search_target_bytes_in_spi_image(self, target_bytes, direction_forward = True, end_index = -1):
+    def search_target_bytes_in_spi_image(self, target_bytes, direction_forward=True,
+                                         end_index=-1):
         add_info_message(f'[storage_full_flow_test] searching the target bytes {target_bytes[0:4]}...')
         with open(self.spi_image_corrupted_path, 'rb') as spi_image_file:
             buffer = spi_image_file.read()
@@ -110,7 +112,7 @@ class ChipsetFullFlowTest(StorageFullFlowTest):
                 return TestStatus.TEST_FAILED
 
             self.simics_handler.quit_simics()
-            
+
             return TestStatus.TEST_PASSED
 
         except Exception as err:

@@ -6,9 +6,9 @@ import random
 import socket
 import smtplib
 import sys
-import os
 import zlib
 from enum import Enum
+from pathlib import Path
 from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, addressof
 from .log_wrapper import *
 
@@ -285,14 +285,26 @@ Please take a look, the log exists under {folder_name} folder.\n\nHost Name: {da
 '''
     send_mail(msg)
 
-def find_file_in_dir(directory, file_name, extension = None):
-    for root, _, filenames in os.walk(directory):
-        for filename in filenames:
-            if file_name in filename:
-                if extension is None or filename.endswith(extension):
-                    return os.path.join(root, filename)
-
-    return ""
+def find_file_in_dir(directory, file_name, extension=None):
+    # Create a Path object for the directory
+    directory_path = Path(directory)
+    
+    # Prepare the search pattern
+    search_pattern = f"**/{file_name}"
+    if extension:
+        search_pattern += f"*.{extension}"
+    else:
+        search_pattern += "*"
+    
+    # Search for the file using rglob, which recursively searches for the pattern
+    for file_path in directory_path.rglob(search_pattern):
+        # Check if the file name contains the specified file_name
+        if file_name in file_path.name:
+            # Return the first match as a Path object
+            return file_path
+    
+    # Return None if no file is found
+    return None
 
 def crc32_for_bytes_list(byte_list):
     '''Calculate CRC32 checksum'''

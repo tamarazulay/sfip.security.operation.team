@@ -1,9 +1,3 @@
-import sys
-import os
-import inspect
-from pathlib import Path
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, curr_dir)
 from utils.data_generator import *
 from utils.simics_handler import *
 from utils.black_box_utils import *

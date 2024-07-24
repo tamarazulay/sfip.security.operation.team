@@ -1,10 +1,18 @@
 import array
 import ctypes
+import subprocess
+import re
+import os
 
 from ..test_abc import *
-sys.path.append(os.path.join(curr_dir,'../../fw/tests/heci_e2e'))
-sys.path.append(os.path.join(curr_dir,'../../../core_ext/tests/utils/spdm_msrmnt'))
+
+
 try:
+    heci_e2e_path = root_dir_path / 'core' / 'fw' / 'tests' / 'heci_e2e'
+    spdm_path = root_dir_path / 'core_ext' / 'tests' / 'utils' / 'spdm_msrmnt'
+    sys.path.append(heci_e2e_path)
+    sys.path.append(spdm_path)
+
     from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
     from spdm_msrmnt_tcp import TcpServer
 except Exception as err:
@@ -17,7 +25,7 @@ SPDM_MSRMNT_DEFAULT_HECI_HOST_ID = 7
 SPDM_MSRMNT_LOCAL_HOST = '127.0.0.1'
 SPDM_MSRMNT_DEFAULT_PORT_ID = 2323
 INDEX_ARR = [96, 99, 100, 101, 102]
-SPDM_EMU_PATH = os.path.join(curr_dir,"../../../core_ext/tests/utils/spdm_msrmnt/spdm_requester_emu")
+SPDM_EMU_PATH = spdm_path / "spdm_requester_emu"
 
 class Spdm_messages(Enum):
     get_version = 1
@@ -26,19 +34,18 @@ class Spdm_messages(Enum):
     get_measurements = 4
     get_measurements_signed = 5
     get_digest = 6
-    get_certificate = 7 
+    get_certificate = 7
 
 def run_spdm_emu_app(spdm_emu_path, args):
     return subprocess.Popen(args=f"{spdm_emu_path} {args}",shell=True)
 
 class SpdmFullFlowTests(AbstractTestClass):
-    
     def __init__(self, data) -> None:
         super().__init__(data)
         self.ese_log_path = self.monitor.ese_log
         self.SpdmFlow = None
         self.run_spdm_emu = False
-        
+
         SPDM_REQUEST_CODE_GET_VERSION= [0x10,0x84, 0x0, 0x0]
         SPDM_REQUEST_CODE_GET_CAPABILITIES = [0x12, 0xE1, 0x00, 0x00, 0x00, 0x11, 0x00, 0x00, 0xC6, 0xF3, 0x02, 0x00, 0x00, 0x10, 0x00, 0x0, 0x0, 0x10, 0x0, 0x0]
         SPDM_REQUEST_CODE_NEGOTIATE_ALGORITHMS = [0x12, 0xe3, 0x1,0x0, 0x24, 0x0, 0x1, 0x0, 0x80, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0,0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x4, 0x20, 0x80, 0x0]
@@ -65,18 +72,18 @@ class SpdmFullFlowTests(AbstractTestClass):
         self.flow_to_fuzz = self.spdm_messages_to_fuzz_unsigned
 
     def pre_test(self):
-        
-        if(self.run_spdm_emu):
+        if self.run_spdm_emu:
             os.chmod(SPDM_EMU_PATH, 0o755)
 
         file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
-        source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
-        destination_path = root_dir / 'simics_logs'
+        source_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
+        destination_path = root_dir_path / 'simics_logs'
         for file_name in file_list:
             source_file = source_path / file_name
             destination_file = destination_path / file_name
             shutil.copy(source_file, destination_file)
-        self.change_port_for_tcp_connection(path=source_path / 'simics-tcp-server.simics' ,  new_port= self.single_port)
+        self.change_port_for_tcp_connection(path=source_path/'simics-tcp-server.simics',
+                                            new_port=self.single_port)
 
         super().pre_test()
         self.simics_handler.open_simics(port=self.single_port)
@@ -90,14 +97,13 @@ class SpdmFullFlowTests(AbstractTestClass):
 
         self.SpdmFlow = SpdmFlow(self.data_generator)
         add_info_message(" spdm SpdmHeciExerciser init:")
-        
+
         self.SpdmFlow.heci_exe = SpdmHeciExerciser(new_port = self.single_port)
         add_info_message(" completed pre test6!")
-        if(self.run_spdm_emu):
+        if self.run_spdm_emu:
             self.SpdmFlow.spdm_setup(SPDM_EMU_PATH)
 
     def change_port_for_tcp_connection(self, path, new_port):
-
     # Set the path to your simics file and the new port number
         simics_file_path = path
 
@@ -117,20 +123,21 @@ class SpdmFullFlowTests(AbstractTestClass):
             file.write(modified_content)
         print("complete change")
 
-
     def execute_test(self):
         add_info_message('[spdm_Test] Starting execute SPDM test...')
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
-            
+
             docker_alive = self.simics_handler.verify_docker_alive()
             if not docker_alive:
                 return TestStatus.TEST_ERROR
-            
+
             message = random.choice(self.messages_to_fuzz) 
             add_info_message(f'[spdm_Test] going to fuzz the spdm message = {Spdm_messages(message).name}')
 
-            self.SpdmFlow.spdm_run(flow_to_fuzz =self.flow_to_fuzz,message_to_fuzz= message, useSpdmEmu= self.run_spdm_emu)
+            self.SpdmFlow.spdm_run(flow_to_fuzz=self.flow_to_fuzz,
+                                   message_to_fuzz=message,
+                                   useSpdmEmu=self.run_spdm_emu)
 
             if self.monitor.is_crashed():
                 self.crash_flow()
@@ -139,52 +146,50 @@ class SpdmFullFlowTests(AbstractTestClass):
 
             return TestStatus.TEST_PASSED
 
-        except Exception as err:
-            add_exception_message(f"[heci_Test] Exception in execute_test!!!\n {err}")
+        except Exception as e:
+            add_exception_message(f"[heci_Test] Exception in execute_test!!!\n {e}")
             return TestStatus.TEST_ERROR
 
 def construct_heci_message(payload_size=0):
-        class HeciMsg(ctypes.Union):
-            class BITS(ctypes.LittleEndianStructure):
-                _pack_ = 1
-                _fields_ = [
-                    ('payload', payload_size * ctypes.c_uint8),
-                ]
-            _anonymous_ = ('s',)
-            _fields_ = [('s', BITS), ('val', ctypes.c_uint8 * ctypes.sizeof(BITS))]
+    class HeciMsg(ctypes.Union):
+        class BITS(ctypes.LittleEndianStructure):
+            _pack_ = 1
+            _fields_ = [
+                ('payload', payload_size * ctypes.c_uint8),
+            ]
+        _anonymous_ = ('s',)
+        _fields_ = [('s', BITS), ('val', ctypes.c_uint8 * ctypes.sizeof(BITS))]
 
-        return HeciMsg()
+    return HeciMsg()
 
 class SpdmHeciExerciser(HECIExerciser):
-    
     def __init__(self, new_port = 1235) -> None:
         print("gggggggggggggggggggggggggggggg")
-        args = { "dram_space" :"$system.mb.south.ese.uma_dram_space",
+        args = { "dram_space": "$system.mb.south.ese.uma_dram_space",
                 "heci_dev_port": "$system.mb.south.host_ese_heci_f0->self_port",
                 "processor": "$system.mb.south.ese.processor0.core[0][0]",
                 "router": "$system.mb.south.gpsb_router",
                 "host": "127.0.0.1",
-                "port" : new_port }
-        super().__init__(True, True, arguments = args)        
-    
+                "port": new_port}
+        super().__init__(True, True, arguments = args)
+
     def send(self, req_msg, host_id = SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):
         self.send_msg(req_msg, SPDM_MSRMNT_HECI_CLIENT_ID, host_id)
 
     def receive(self, resp_size):
         heci_msg = HeciAux.construct_heci_message(type(construct_heci_message(resp_size)))
         return self.receive_msg(heci_msg)
-   
-class SpdmFlow:
 
+class SpdmFlow:
     def __init__(self, data_gen):
         self.tcp_server = None
         self.heci_exe = None
         self.spdm_emu_process = None
         self.data_gen = data_gen
 
-    def spdm_run(self, flow_to_fuzz, message_to_fuzz, useSpdmEmu = False, heci_host_id = SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):
-
-        if(useSpdmEmu):
+    def spdm_run(self, flow_to_fuzz, message_to_fuzz, useSpdmEmu=False,
+                 heci_host_id=SPDM_MSRMNT_DEFAULT_HECI_HOST_ID):
+        if useSpdmEmu:
             spdm_req = self.tcp_server.receive_msg(SPDM_MSRMNT_HECI_MTU)
             add_info_message(f"msg : {spdm_req}")
             print(type(spdm_req))
@@ -202,8 +207,8 @@ class SpdmFlow:
             for req_name, spdm_req_data in flow_to_fuzz.items():
                 add_info_message(f"[SPDM TESTS] Going to send heci message => {req_name.name}")
                 full_msg = self.convert_req_to_heci_msg(bytes(spdm_req_data))
-                
-                if(req_name == message_to_fuzz):
+
+                if req_name == message_to_fuzz:
                     corrupted = self.data_gen.get_next_test_data(orig_data = bytes(full_msg.val))
                     add_info_message('after bit flipping:')
                     add_info_message(corrupted)
@@ -213,10 +218,11 @@ class SpdmFlow:
 
                 response = self.heci_exe.receive(SPDM_MSRMNT_HECI_MTU)
                 add_info_message("[SPDM TESTS] Complete receive heci message")
-    
-    def spdm_setup(self, spdm_emu_path, args = '', port_id = SPDM_MSRMNT_DEFAULT_PORT_ID, host = SPDM_MSRMNT_LOCAL_HOST):
+
+    def spdm_setup(self, spdm_emu_path, args='', port_id=SPDM_MSRMNT_DEFAULT_PORT_ID,
+                   host = SPDM_MSRMNT_LOCAL_HOST):
         add_info_message('[SPDM] spdm setup')
-        
+
         self.tcp_server = TcpServer(host, port_id)
         self.tcp_server.start_tcp_server()
         #args = f'--auth_opt NO_OPS --meas_op 255_unsign'
@@ -227,7 +233,7 @@ class SpdmFlow:
             add_error_message('spdm_msrmnt_utils: tcp connect failure')
             exit(1)
         add_info_message("[SPDM] Spdm emu app is connected")
-        
+
         return True
 
     def convert_req_to_heci_msg(self, request):
@@ -236,5 +242,3 @@ class SpdmFlow:
         payload = construct_heci_message(len(data_array))
         payload.val = c_uint8_array
         return payload
-
-    

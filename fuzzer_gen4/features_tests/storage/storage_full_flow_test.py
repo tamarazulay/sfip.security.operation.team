@@ -5,10 +5,11 @@ from utils.utility import _manuf_cfg_header_t_no_data, _manuf_cfg_header_t_with_
 class StorageFullFlowTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.spi_image_path  = Path(root_dir) / 'core' / 'build' / 'SPI_image.bin'
-        self.spi_image_corrupted_path = Path(root_dir) / 'core' / 'build' / 'SPI_image_corrupted.bin'
-        self.decompose_folder_location = Path(root_dir) / 'core' / 'build' / 'SPI_image'
-        self.sphy_file_location = find_file_in_dir(self.decompose_folder_location, 'sphy_cfg', 'bin')
+        self.spi_image_path  = root_dir_path / 'core' / 'build' / 'SPI_image.bin'
+        self.spi_image_corrupted_path = root_dir_path / 'core' / 'build' / 'SPI_image_corrupted.bin'
+        self.decompose_folder_location = root_dir_path / 'core' / 'build' / 'SPI_image'
+        self.sphy_file_location = find_file_in_dir(self.decompose_folder_location,
+                                                   'sphy_cfg', 'bin')
         self.ese_log_path = self.monitor.ese_log
         self.data = data
         self.sphy_offset = None
@@ -17,7 +18,7 @@ class StorageFullFlowTest(AbstractTestClass):
 
     def pre_test(self):
         add_info_message("[Pre Test][Storage]")
-        if not os.path.exists(self.spi_image_path) or not os.path.exists(self.sphy_file_location):
+        if not self.spi_image_path.exists() or not self.sphy_file_location.exists():
             add_error_message("[Pre Test][Storage] SPI image or sphy are not exist\nExiting test")
             exit(1)
 
@@ -36,16 +37,16 @@ class StorageFullFlowTest(AbstractTestClass):
         self.crack_bin = [extracted_sphy_from_spi_file]
 
         return super().pre_test()
-    
+
     def corrupt_storage_in_spi_image(self):
-        if not os.path.exists(self.sphy_file_location):
+        if not self.sphy_file_location.exists():
             raise FileNotFoundError(f"[storage_full_flow_test] file {self.sphy_file_location} is not exist")
 
         target_sequence =  b'\xFF' * 16
         fitc_offset = len(target_sequence) + self.search_target_bytes_in_spi_image(target_sequence,
-                                                                                    direction_forward = False,
-                                                                                    end_index = self.sphy_offset)
-        
+                                                                                    direction_forward=False,
+                                                                                    end_index=self.sphy_offset)
+
         with open(self.spi_image_corrupted_path, 'rb+') as file:
             new_sphy_content = self.data_generator.get_next_test_data(orig_data=self.sphy_content)
             file.seek(self.sphy_offset)
@@ -78,7 +79,8 @@ class StorageFullFlowTest(AbstractTestClass):
             offset = self.search_target_bytes_in_spi_image(target_bytes)
         return offset, size
 
-    def search_target_bytes_in_spi_image(self, target_bytes, direction_forward = True, end_index = -1):
+    def search_target_bytes_in_spi_image(self, target_bytes, direction_forward=True,
+                                         end_index=-1):
         add_info_message(f'[storage_full_flow_test] searching the target bytes {target_bytes[0:4]}...')
         with open(self.spi_image_corrupted_path, 'rb') as spi_image_file:
             buffer = spi_image_file.read()
@@ -106,9 +108,9 @@ class StorageFullFlowTest(AbstractTestClass):
             time.sleep(60)
             self.simics_handler.continue_simics()
             time.sleep(120)
-            
+
             self.feedback_interface.before_test()
-            
+
             if self.monitor.is_crashed():
                 self.crash_flow()
                 add_info_message('[storage_full_flow_test] Exiting execute test')
@@ -118,7 +120,7 @@ class StorageFullFlowTest(AbstractTestClass):
             self.feedback_interface.clear_bitmap()
 
             self.simics_handler.quit_simics()
-            
+
             return status
 
         except Exception as err:

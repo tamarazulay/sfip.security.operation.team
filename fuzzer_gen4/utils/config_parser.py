@@ -3,10 +3,10 @@
 # Copyright (c) 2023, Intel Corporation. All rights reserved.
 
 # ====================== Imports ======================
-import os
 import yaml
 import collections
 import random
+from pathlib import Path
 from enum import Enum
 from pprint import pformat
 import utils.log_wrapper as log
@@ -177,7 +177,7 @@ def parse_config(args):
             if yaml_data is None:
                 log_add_exception_and_exit('[ConfigParser] Could not open/parse the YAML file')
 
-        credentials_file_path = os.path.join(os.path.expanduser("~"), 'credentials.yaml')
+        credentials_file_path = Path.home() / 'credentials.yaml'
         with open(credentials_file_path, "r") as stream:
             global credentials_data
             credentials_data = yaml.safe_load(stream)

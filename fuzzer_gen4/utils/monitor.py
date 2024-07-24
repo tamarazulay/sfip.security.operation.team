@@ -1,16 +1,16 @@
-import os
 import re
-import inspect
 import subprocess
 import time
+from pathlib import Path
+
 from .log_wrapper import *
 from utils.utility import ProjectConfig
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-simics_logs_path = os.path.join(curr_dir, "..", "..","..", "simics_logs")
 
 class Monitor:
-    def __init__(self, ese_env="standalone", expected_print=["Unrecoverable Error path was taken"], non_expected_prints=["FW exception"]):
-        self.ese_log = os.path.join(simics_logs_path, ProjectConfig.ese_env_to_log_file[ese_env])
+    def __init__(self, ese_env="standalone", expected_print=["Unrecoverable Error path was taken"],
+                 non_expected_prints=["FW exception"]):
+        root_dir_path = Path(__file__).cwd().parent.parent
+        self.ese_log = root_dir_path / "simics_logs" / ProjectConfig.ese_env_to_log_file[ese_env]
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
         self.current_line = 0

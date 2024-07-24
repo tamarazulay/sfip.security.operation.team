@@ -4,8 +4,6 @@ which is an abstract base class for test classes.
 """
 
 from abc import ABC, abstractmethod
-import os
-import inspect
 import sys
 import time
 import signal
@@ -14,12 +12,10 @@ import shutil
 from pathlib import Path
 from typing import Optional
 
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-fuzzer_dir =  os.path.join(curr_dir, "..", "..", "fuzzer_gen4")
-sys.path.append(fuzzer_dir)
-simics_logs_path = os.path.join(curr_dir, "..", "..", "..", "simics_logs")  # TODO remove this line (check all usages)
+root_dir_path = Path(__file__).cwd().parent.parent
+fuzzer_dir_path = root_dir_path / "core" / "fuzzer_gen4"
+sys.path.append(fuzzer_dir_path)
 
-root_dir = Path(__file__).cwd().parent.parent
 
 from utils.peach_setup import PeachSmartFuzzer
 from utils.data_generator import DataGenerator
@@ -35,10 +31,11 @@ class AbstractTestClass(ABC):
     def __init__(self, data):
         signal.signal(signal.SIGTSTP, self.exit_handler)
         signal.signal(signal.SIGINT, self.exit_handler)
-        self.instance = str(os.path.basename(os.path.dirname(
-                                            os.path.dirname(
-                                                os.path.dirname(
-                                                    os.path.abspath(curr_dir))))))
+
+        self.root_dir_name = root_dir_path.name
+        self.simics_logs_path = root_dir_path / "simics_logs"
+
+        self.instance = root_dir_path.name
         self.instance_id = str(self.instance)[3:]
         self.create_monitor_file()
         try:
@@ -75,7 +72,7 @@ class AbstractTestClass(ABC):
     def pre_test(self):
         # preparation for the test
         add_info_message('[TestABC] Starting pre test...')
-        self.smart_fuzzer_setup = PeachSmartFuzzer(instance_id=self.simics_handler.root_dir)
+        self.smart_fuzzer_setup = PeachSmartFuzzer(instance_id=self.instance)
         self.log_manager = LogManager(str(self.data_from_test.host_data.log_server_ip), 8080)
         self.is_master = self.data_from_test.host_data.is_master
         ip =            self.data_from_test.host_data.ip  # get Host ip
@@ -124,9 +121,9 @@ class AbstractTestClass(ABC):
         self.simics_handler.write_message_to_simics(cmd, delay=5)
 
     def open_simics_log_file(self):
-        _path = os.path.join(simics_logs_path, "simics.log")
-        if os.path.isfile(_path):
-            os.remove(_path)
+        _path = self.simics_logs_path / "simics.log"
+        if _path.exists():
+            _path.unlink()
 
         with open(_path, 'w') as file:
             file.write('simics_log')
@@ -170,7 +167,7 @@ class AbstractTestClass(ABC):
                 num_bin_files = len(self.smart_fuzzer_setup.bin_list)
                 add_info_message(f'[TestABC] Sending {num_bin_files} Bin Files to server...')
                 for bin_path in self.smart_fuzzer_setup.bin_list:
-                    if not os.path.exists(bin_path):
+                    if not Path(bin_path).exists():
                         continue
 
                     bin_data = self.smart_fuzzer_setup.prepare_send_crack_bin_file_msg(bin_path)

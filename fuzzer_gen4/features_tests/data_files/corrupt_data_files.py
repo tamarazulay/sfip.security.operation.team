@@ -4,8 +4,8 @@ class CorruptDataFiles(AbstractTestClass):
 
     def __init__(self, data) -> None:
         super().__init__(data)
-        self.valid_file_name = ""
-        self.corrupted_file_name = ""
+        self.valid_file_name = Path()
+        self.corrupted_file_name = Path()
 
     def post_test(self):
         shutil.copy(self.valid_file_name, self.corrupted_file_name)
@@ -42,8 +42,8 @@ class CorruptDataFiles(AbstractTestClass):
             return TestStatus.TEST_ERROR
 
     def corrupt_and_trigger_flow(self):
-        if os.path.exists(self.monitor.ese_log):
-            os.remove(self.monitor.ese_log)
+        if self.monitor.ese_log.exists():
+            self.monitor.ese_log.unlink()
             time.sleep(1)
         
         with open(self.valid_file_name, "rb+") as f:
@@ -51,7 +51,7 @@ class CorruptDataFiles(AbstractTestClass):
 
         new_data = self.data_generator.get_next_test_data(orig_data=data)
         
-        os.remove(self.corrupted_file_name)
+        self.corrupted_file_name.unlink()
         with open(self.corrupted_file_name,"wb+") as f:
             f.write(new_data)
 
@@ -64,7 +64,7 @@ class CorruptDataFiles(AbstractTestClass):
         self.feedback_interface.before_test()
 
         counter = 0
-        while not os.path.exists(self.monitor.ese_log) and counter < 10:
+        while not self.monitor.ese_log.exists() and counter < 10:
             time.sleep(3)
             counter += 1
 

@@ -1,11 +1,7 @@
-import os
-import inspect
 import sys
 import argparse
 import importlib
 
-curr_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.append(curr_dir)
 
 import utils.log_wrapper as log
 import utils.config_parser as pars
