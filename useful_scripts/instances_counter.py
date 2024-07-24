@@ -18,7 +18,7 @@ def clean_and_count_heartbeats(directory, script_name):
             timestamp = file.read().strip()
 
             # If the file is empty or the timestamp is not a number, consider it valid
-            if not timestamp or not timestamp.isdigit():
+            if not timestamp:
                 valid_files_count += 1
                 continue
 
@@ -31,7 +31,7 @@ def clean_and_count_heartbeats(directory, script_name):
     return valid_files_count
 
 # Use the current working directory
-current_directory = os.getcwd()
+current_directory = "/mnt/c/instances_running/"
 # Get the name of the script file
 script_name = os.path.basename(__file__)
 count = clean_and_count_heartbeats(current_directory, script_name)
