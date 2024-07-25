@@ -1,16 +1,22 @@
+"""
+This module provides a SimicsHandler class that handles simics operations.
+"""
+
 import pty
 import time
 import threading
 import fcntl
-import signal
 import os
 import subprocess
 from pathlib import Path
 
-from .log_wrapper import *
+from .log_wrapper import add_info_message
 from utils.utility import ProjectConfig
 
 class SimicsHandler:
+    """
+    This is a class that handles the simics operations.
+    """
     def __init__(self):
         if not self.__initialized:
             self.stop_printing = False
@@ -19,8 +25,7 @@ class SimicsHandler:
             self.pty = None
             self.tty = None
             self.print_thread = None
-            self.simics_buf = ""
-            
+
             self.root_dir_path = Path(__file__).cwd().parent.parent
             self.root_dir_name = self.root_dir_path.name
             self.simics_logs_path = self.root_dir_path / "simics_logs"
@@ -40,65 +45,93 @@ class SimicsHandler:
         return cls.instance
 
     def open_simics(self, script="run_ideal_standalone.simics", spi_image=None , port=1235):
+        """
+        Open simics with the given script
+        """
+
         add_info_message("[SimicsHandler] Going to open simics...")
         if spi_image is None:
             spi_image = self.spi_image_path
         else:
             spi_image = self.spi_image_corrupted_path
 
-        # verify the same simics contianer is not running 
-        add_info_message("[SimicsHandler] Verifing old simics is not running...")
+        # verify the same simics contianer is not running
         docker_alive = self.verify_docker_alive()
         if docker_alive:
-            add_info_message(f"[SimicsHandler] Old simics is running, going to kill the docker #{self.root_dir_name}...")
-            proc = subprocess.Popen([f"docker kill {self.root_dir_name}"], stdout=subprocess.PIPE, shell=True)
-            (out, err) = proc.communicate()
-            proc.stdout.close()
+            self.docker_kill()
             time.sleep(10)
-        
+
         script = ProjectConfig.project_to_simics_script[self.project]
+
         add_info_message(f"[SimicsHandler] Simics script: {script}")
-        cmd = ['python3', 'start_simics_docker.py', "--container_name",f'{self.root_dir_name}',"--script", f'{script}',"--ifwi_path", f'{spi_image}', "--port", str(port)]
+        cmd = ['python3', 'start_simics_docker.py', "--container_name", f'{self.root_dir_name}',
+               "--script", f'{script}', "--ifwi_path", f'{spi_image}', "--port", str(port)]
+
         self.pty, self.tty = pty.openpty()
-        self.proc = subprocess.Popen(cmd, cwd = self.working_dir, stdout=self.tty, stdin=self.tty, stderr=self.tty)
+        self.proc = subprocess.Popen(cmd, cwd=self.working_dir, stdout=self.tty,
+                                     stdin=self.tty, stderr=self.tty)
 
         if self.proc:
             self.stop_printing = False
             self.print_thread = threading.Thread(target=self.print_thread_f,
-                                                    name="printer", args=(self.pty, ))
+                                                 name="printer", args=(self.pty,))
             self.print_thread.start()
             self.pid = self.proc.pid
-        
+
         add_info_message(f"[SimicsHandler] Simics is up with pid: {self.pid}")
         time.sleep(3)
 
     def verify_docker_alive(self):
-        cmd = f"docker ps | grep {self.root_dir_name}"
-        proc = subprocess.Popen([cmd], stdout=subprocess.PIPE, shell=True)
-        (out, _) = proc.communicate()
-        proc.stdout.close()
-        proc.kill()
+        """
+        Check if the simics docker container is running
+        """
 
-        for s in out.splitlines():
-            line = s.decode("utf-8")
-            if f"{self.root_dir_name}" in line.split():
+        add_info_message("[verify_docker_alive] Checking whether simics docker is up or not...")
+
+        cmd = ["docker", "ps"]
+
+        # Use context managers to ensure file descriptors are cleaned up
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as docker_ps:
+            # Communicate with the process to get its output
+            out, _ = docker_ps.communicate()
+
+        # Check if the root_dir_name is in the output
+        for line in out.splitlines():
+            if self.root_dir_name in line.split():
                 return True
 
+        # If the function hasn't returned True by now, the container wasn't found
         add_info_message('[verify_docker_alive] Simics not responding / not running...')
         return False
 
+    def docker_kill(self):
+        """
+        Kill the simics docker container
+        """
+
+        add_info_message(f"[SimicsHandler] Old simics is still running, \
+                            going to use 'docker kill #{self.root_dir_name}'...")
+
+        with subprocess.Popen(["docker", "kill", self.root_dir_name],
+                                stdout=subprocess.PIPE) as proc:
+            proc.communicate()
+
     def stop_simics(self):
+        """Stop simics"""
+
         add_info_message('[SimicsHandler] Stopping simics')
-        os.write(self.pty, b"\x03") #control-c  
+        os.write(self.pty, b"\x03") #control-c
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
+        """Write message to simics console"""
+
         docker_alive = self.verify_docker_alive()
         if not docker_alive:
             return -1
 
         if self.pty:
             add_info_message('[SimicsHandler] Writing the below message to simics console:')
-            
+
             if not encoded:
                 msg = f'{msg}\n'
                 msg = bytes(msg.encode())
@@ -107,69 +140,75 @@ class SimicsHandler:
             os.write(self.pty, msg)
             time.sleep(delay)
 
+        return 0
+
     def quit_simics(self):
+        """Quit simics"""
+
         add_info_message('[SimicsHandler] Going to quit simics')
         if self.proc:
             self.write_message_to_simics('q')
 
-            if self.print_thread and self.print_thread.is_alive:
-                # stop printing
+            self.stop_printing = True
+            if self.print_thread:
+                self.print_thread.join()
+                self.print_thread = None
+
+            if self.proc and self.proc.poll() is None:  # Check if the process is still running
                 try:
-                    self.stop_printing = True
-                    self.print_thread.join()
-                    self.print_thread = None
-                except: pass
-            try:
-                if self.pid:
-                    os.killpg(self.pid, signal.SIGTERM)
-            except: pass
+                    self.proc.terminate()  # Send SIGTERM signal
+                    self.proc.wait(timeout=10)  # Wait for the process to terminate
+                except subprocess.TimeoutExpired:
+                    self.proc.kill()  # Send SIGKILL signal as a last resort
 
             # kill simics subprocess
-            self.proc.kill()
-            self.proc = None
             os.close(self.pty)
             os.close(self.tty)
+
+            self.proc = None
+            self.pty = None
+            self.tty = None
 
             time.sleep(3)
 
             if self.verify_docker_alive():
-                add_info_message(f"[SimicsHandler] Old simics is still running, \
-                                    going to use 'docker kill #{self.root_dir_name}'...")
-                proc = subprocess.Popen([f"docker kill {self.root_dir_name}"],
-                                        stdout=subprocess.PIPE, shell=True)
-                (_, _) = proc.communicate()
-                proc.stdout.close()
+                self.docker_kill()
                 time.sleep(10)
 
             add_info_message('[SimicsHandler] Quit simics is done')
 
     def continue_simics(self, delay=1):
+        """Continue simics"""
+
         add_info_message('[SimicsHandler] Going to continue simics')
         self.write_message_to_simics('c', delay=delay)
         add_info_message('[SimicsHandler] Continue simics is done')
 
     def print_thread_f(self, tty):
+        """Print simics logs to a file"""
+
         # change tty operations to non-blocking
         curr_flags = fcntl.fcntl(tty, fcntl.F_GETFL)
         new_flags = curr_flags | os.O_NONBLOCK
         fcntl.fcntl(tty, fcntl.F_SETFL, new_flags)
 
-        while True:
-            if self.stop_printing: 
-                break
+        while not self.stop_printing:
             try:
                 buf = os.read(tty, 1024).decode()
                 path = self.simics_logs_path / 'simics.log'
                 with open(path, 'a') as file:
                     file.write(buf)
 
-                self.simics_buf += buf
-            except: 
+            except:
                 time.sleep(0.1)
 
     def simics_dump_memory(self, start, length, filename):
+        """Dump memory from simics"""
+
         filepath = self.simics_logs_path / filename
-        self.__remove_file(filepath)
+
+        if filepath.exists():
+            filepath.unlink()
 
         if not filepath.exists():
             dump_memory = f"esesbx.ese.processor0.mem[0][0].save-file -overwrite start = {hex(start)} length = {hex(length)} filename = {filename}"
@@ -179,16 +218,14 @@ class SimicsHandler:
             return filepath
 
         time.sleep(5)
-        
+
         if filepath.exists():
             return filepath
-        
+
         raise ConnectionError('[SimicsHandler] Cant create dump memory using simics')
 
     def simics_load_memory(self,filename,offset):
+        """Load memory to simics"""
+
         load_physical_memory = f"esesbx.ese.processor0.mem[0][0].load-file offset = {offset} filename = {filename}"
         self.write_message_to_simics(load_physical_memory, delay=0.1)
-
-    def __remove_file(self, filename):
-        if filename.exists():
-            filename.unlink()
