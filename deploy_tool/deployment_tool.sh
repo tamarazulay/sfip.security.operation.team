@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.4
+VERSION=2.1.5
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -546,6 +546,7 @@ inject_seed_or_iter_num() {
     # Check if the seed was provided
     if [[ -n "$SEED" && "$SEED" != "-1" ]]; then
         print "Seed provided: $SEED"
+        seed=$SEED
 
         # Prompt the user for an iteration number
         get_config_or_ask "CONFIG_ITERATION_NUMBER" "Enter an iteration number (or press Enter/-1 to skip): " "-1"
@@ -557,6 +558,7 @@ inject_seed_or_iter_num() {
                 exit 1
             fi
             print "Iteration number provided: $ITERATION_NUMBER"
+            iteration_number=$ITERATION_NUMBER
         else
             print "No iteration number provided. Continuing without an iteration number."
         fi
