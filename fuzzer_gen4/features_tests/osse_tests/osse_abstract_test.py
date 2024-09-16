@@ -76,7 +76,8 @@ class OsseTest(AbstractTestClass):
             time.sleep(5)
 
             self.feedback_interface.before_test()
-
+            if self.is_coverage_cpp_device:
+                self.coverage_handler.coverage_start()
             if self.monitor.is_crashed():
                 self.crash_flow()
                 add_info_message('[OsseTest] Exiting execute test')
@@ -84,6 +85,9 @@ class OsseTest(AbstractTestClass):
 
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
             self.feedback_interface.clear_bitmap()
+            if self.is_coverage_cpp_device:
+                self.coverage_handler.get_coverage()
+                self.coverage_handler.load_script = False
 
             docker_alive = self.simics_handler.verify_docker_alive()
             while docker_alive:

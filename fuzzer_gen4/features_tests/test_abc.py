@@ -17,6 +17,7 @@ fuzzer_dir_path = root_dir_path / "core" / "fuzzer_gen4"
 sys.path.append(fuzzer_dir_path)
 
 
+from utils.simics_coverage_cpp_device_utils import SimicsCoverageCppDeviceUtils
 from utils.peach_setup import PeachSmartFuzzer
 from utils.data_generator import DataGenerator
 from utils.simics_handler import SimicsHandler
@@ -62,6 +63,9 @@ class AbstractTestClass(ABC):
         self.log_manager: Optional[LogManager] = None
         self.monitor = Monitor(ese_env=self.data_from_test.project)
         self.feedback_interface = FeedbackInterface(self.data_from_test)
+        self.is_coverage_cpp_device = self.data_from_test.host_data.is_coverage_cpp_device
+        if self.is_coverage_cpp_device:
+            self.coverage_handler = SimicsCoverageCppDeviceUtils()
 
     @abstractmethod
     def execute_test(self):
@@ -217,7 +221,9 @@ class AbstractTestClass(ABC):
                     # in full flow tests, the before_test feedback
                     # is inside the tests after opening simics
                     self.feedback_interface.before_test()
-
+                    if self.is_coverage_cpp_device:
+                        self.coverage_handler.coverage_start()
+                        
                 status = self.execute_test()
                 self.send_log_record_to_server()
 
@@ -227,6 +233,9 @@ class AbstractTestClass(ABC):
                         # is inside the tests before closing simics
                         status = self.feedback_interface.after_test(self.soc,
                                                                     self.smart_fuzzer_setup)
+                        if self.is_coverage_cpp_device:
+                            self.coverage_handler.get_coverage()
+
                     if status == TestStatus.TEST_PASSED:
                         add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
                         continue
@@ -265,6 +274,8 @@ class AbstractTestClass(ABC):
 
             # will clear the bit map just in case we are in AFL feedback
             self.feedback_interface.clear_bitmap()
+            if self.is_coverage_cpp_device:
+                self.coverage_handler.load_script = False
 
     def crash_flow(self):
         add_info_message('[TestABC] Starting Flow In Crash...')
