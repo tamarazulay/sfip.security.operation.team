@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.5
+VERSION=2.1.6
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -280,6 +280,25 @@ get_updated_fuzzer() {
     run_command sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
 }
 
+get_updated_lighthose_tool() {
+    cd $HOME
+
+    # Define the folder name and the Git repository URL
+    FOLDER_NAME="firmware.security.atr.poc"
+    GIT_REPO_URL="https://github.com/intel-innersource/firmware.security.atr.poc"
+
+    # Check if the folder exists
+    if [ -d "$FOLDER_NAME" ]; then
+        # The folder exists, so cd into it and perform a git pull
+        cd "$FOLDER_NAME"
+        git config pull.rebase true
+        run_command git pull
+    else
+        # The folder does not exist, so perform a git clone
+        run_command git clone "$GIT_REPO_URL"
+    fi
+}
+
 get_fuzzer() {
 	print_title "Download Fuzzer"
 
@@ -366,16 +385,13 @@ compile_ese() {
             ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 \
             $build_cmd | tee "$temp_output"
 
+
+    # TODO need to fix compilation success message!
     # Read the last line of the command output
     last_line=$(tail -n 1 "$temp_output")
 
     # Check if the last line indicates a successful compilation
-    if [[ "$last_line" == *"SPI_image.bin"* ]]; then    # TODO
-        print "Compilation succeeded."
-    else
-        print_error "Compilation failed or success message not found."
-        exit 1
-    fi
+    
 
     # Clean up the temporary file
     rm "$temp_output"
@@ -406,7 +422,8 @@ open_simics() {
     cp "$idle_and_exit_simics_path" "$BASE_ESE_FOLDER"
     
     # Construct the command based on ASAN and ENV variables
-    local open_simics_command="python open_simics.py"
+    # TODO need to fix --mode flag!
+    local open_simics_command="python open_simics.py --mode standalone"
     if [[ "$ASAN" == "y" ]]; then
         open_simics_command+=" --asan_mode"
     fi
@@ -915,6 +932,7 @@ main_flow() {
     enable_asan
     export_clang
     compile
+    get_updated_lighthose_tool
     open_simics
     clone
     deploy

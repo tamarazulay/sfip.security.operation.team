@@ -52,6 +52,23 @@ class SimicsDockerRunner:
             print('Simics is not up yet, waiting 10 seconds...')
             time.sleep(10)
 
+        src = os.path.join(home_dir, 'firmware.security.atr.poc', 'simics', 'lighthouse', 'cpp_device', 'version2', 'cpp_dev')
+        dst = os.path.join(home_dir, 'ese1', 'simics_logs', 'modules')
+        
+        cmd = ["sudo", "cp","-R", src, dst]
+        return_code = subprocess.call(cmd)
+        if return_code == 0:
+            print("Copy lighthouse files successfully.")
+        else:
+            print("Copy lighthouse files failed with return code", return_code)
+
+        cmd = ["docker", "exec", "-it", "deployment_tool", "./build_cpp_device.sh"]
+        return_code = subprocess.call(cmd)
+        if return_code == 0:
+            print("Build_cpp_device executed successfully.")
+        else:
+            print("Build_cpp_device failed with return code", return_code)
+        
         print(f'Going to continue simics...')
 
         os.write(self.pty, b'run-command-file file = /workspace/idle_and_exit.simics\n')
