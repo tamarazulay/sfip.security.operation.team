@@ -35,7 +35,6 @@ class SimicsCoverageCppDeviceUtils:
         self.simics_handler.stop_simics()
         self.simics_handler.write_message_to_simics(f'@cpp_dev_instance.iface.lighthouse.end_trace("/workspace/simics_logs/ezcov_files/{destination_file}","/workspace/core/build/efw.elf")', delay=2)
         
-        time.sleep(10)
         self.union_cov(input_file1= destination_folder/'ezcov_merged.ezcov', input_file2=destination_file_path)
         try:
             os.remove(destination_file_path)
