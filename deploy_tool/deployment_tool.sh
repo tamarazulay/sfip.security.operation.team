@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.6
+VERSION=2.1.7
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -385,13 +385,15 @@ compile_ese() {
             ger-registry.caas.intel.com/sfip-sw/efw-build:22.04 \
             $build_cmd | tee "$temp_output"
 
+    # Define the path to the SPI_image.bin file
+    spi_image_path="$BASE_ESE_FOLDER/core/build/SPI_image.bin"
 
-    # TODO need to fix compilation success message!
-    # Read the last line of the command output
-    last_line=$(tail -n 1 "$temp_output")
-
-    # Check if the last line indicates a successful compilation
-    
+    # Check if the SPI_image.bin file exists
+    if [ -f "$spi_image_path" ]; then
+        echo "Compilation successful: $spi_image_path created."
+    else
+        echo "Compilation failed: $spi_image_path not found."
+    fi
 
     # Clean up the temporary file
     rm "$temp_output"
@@ -422,8 +424,7 @@ open_simics() {
     cp "$idle_and_exit_simics_path" "$BASE_ESE_FOLDER"
     
     # Construct the command based on ASAN and ENV variables
-    # TODO need to fix --mode flag!
-    local open_simics_command="python open_simics.py --mode standalone"
+    local open_simics_command="python open_simics.py"
     if [[ "$ASAN" == "y" ]]; then
         open_simics_command+=" --asan_mode"
     fi
