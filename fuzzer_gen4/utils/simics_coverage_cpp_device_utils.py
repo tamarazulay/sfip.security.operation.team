@@ -56,6 +56,22 @@ class SimicsCoverageCppDeviceUtils:
         with open(input_file2, "r") as f:
             unioun_cov|=set(f.readlines()[1:])
 
+        # before overwrinting the union file, i want to check if union_cov has new data that arent in the file and just print the new data
+        # Read the existing contents of the union file
+        try:
+            with open(union_file, "r") as f:
+                existing_data = set(f.readlines()[1:])
+        except FileNotFoundError:
+            existing_data = set()
+
+        # Find new data
+        new_data = unioun_cov - existing_data
+
+        # Print the new data
+        if new_data:
+            for line in new_data:
+                add_info_message(f'New data: {line}')
+
         with open(union_file,"w") as f:
             f.write('EZCOV VERSION: 1\n') 
             for line in unioun_cov:
