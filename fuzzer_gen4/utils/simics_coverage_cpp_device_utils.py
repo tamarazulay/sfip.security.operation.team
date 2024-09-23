@@ -53,8 +53,11 @@ class SimicsCoverageCppDeviceUtils:
         with open(input_file1, "r") as f:
             unioun_cov|=set(f.readlines()[1:])
         
-        with open(input_file2, "r") as f:
-            unioun_cov|=set(f.readlines()[1:])
+        try:
+            with open(input_file2, "r") as f:
+                unioun_cov|=set(f.readlines()[1:])
+        except FileNotFoundError:
+            pass
 
         # before overwrinting the union file, i want to check if union_cov has new data that arent in the file and just print the new data
         # Read the existing contents of the union file
