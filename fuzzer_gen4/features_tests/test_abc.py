@@ -124,6 +124,9 @@ class AbstractTestClass(ABC):
         cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"
         self.simics_handler.write_message_to_simics(cmd, delay=5)
 
+        if not self.check_simics_is_alive():
+            self.recovery()
+
     def open_simics_log_file(self):
         _path = self.simics_logs_path / "simics.log"
         if _path.exists():
@@ -224,6 +227,10 @@ class AbstractTestClass(ABC):
                     if self.is_coverage_cpp_device:
                         self.coverage_handler.coverage_start()
                         
+                    if not self.check_simics_is_alive():
+                        add_info_message('[TestABC:run_test] Recovering...')
+                        self.recovery()
+
                 status = self.execute_test()
                 self.send_log_record_to_server()
 
@@ -276,6 +283,28 @@ class AbstractTestClass(ABC):
             self.feedback_interface.clear_bitmap()
             if self.is_coverage_cpp_device:
                 self.coverage_handler.load_script = False
+
+        return TestStatus.TEST_PASSED
+
+    def check_simics_is_alive(self):
+        try:
+            # before and after the write_message_to_simics read esesbx.log, to make sure that something was written
+            log_file = self.simics_logs_path / "esesbx.log"
+
+            before_size = log_file.stat().st_size
+            self.simics_handler.write_message_to_simics("print-time", delay=1)
+            after_size = log_file.stat().st_size
+
+            # Check if the size has changed
+            if before_size != after_size:
+                return True
+            else:
+                add_info_message('[TestABC:check_simics_is_alive] Simics is not communicating')
+                return False
+
+        except Exception as e:
+            add_exception_message(f'[TestABC:check_simics_is_alive] {e}')
+            return False
 
     def crash_flow(self):
         add_info_message('[TestABC] Starting Flow In Crash...')
