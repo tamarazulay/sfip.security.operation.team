@@ -287,9 +287,14 @@ class AbstractTestClass(ABC):
         return TestStatus.TEST_PASSED
 
     def check_simics_is_alive(self):
+        # before and after the write_message_to_simics read esesbx.log, to make sure that something was written
         try:
-            # before and after the write_message_to_simics read esesbx.log, to make sure that something was written
-            log_file = self.simics_logs_path / "esesbx.log"
+            if self.data_from_test.project == 'standalone':
+                filename = 'esesbx.log'
+            else:
+                filename = 'lnl-m-a0.simics'
+            
+            log_file = self.simics_logs_path / filename
 
             before_size = log_file.stat().st_size
             self.simics_handler.write_message_to_simics("print-time", delay=1)
