@@ -120,9 +120,17 @@ xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloa
 			<Blob name="public_key" length="384" valueType="hex" />
 			<Number name="exponent" size="32" signed="false" />
 			<Blob name="signature" length="384" valueType="hex" />
+			<Block name="xmss_signature">
+				<Blob name="public_key_root" length="32" valueType="hex" />
+				<Blob name="public_key_seed" length="32" valueType="hex" />
+				<Number name="signature_index" size="32" signed="false" />
+				<Blob name="signature_r" length="32" valueType="hex" />
+				<Blob name="signature_ots" length="2144" valueType="hex" />
+				<Blob name="signature_auth_path" length="512" valueType="hex" />
+			</Block>
 		</Block>
 	</DataModel>
-	
+
 	<DataModel name="EXTENSION_DM" >
 		<Number name="extension_type" size="32" signed="false"  />
 		<Number name="extension_length" size="32" signed="false"  />
