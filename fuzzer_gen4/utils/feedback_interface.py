@@ -34,7 +34,7 @@ class FeedbackInterface:
 
             self.simics_coverage = simics_cpp_device_afl(cpu_name=cpu_name)
         
-        if config_data.host_data.peach_configuration['is_ngram_feedback']:
+        if config_data.host_data.ngram_size > 0:
             root_dir = Path(__file__).cwd().parent.parent
             file_list = ['afl_coverage.so']
             source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'feedback' / 'ngram'
