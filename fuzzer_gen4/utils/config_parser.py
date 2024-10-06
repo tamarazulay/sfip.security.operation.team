@@ -112,6 +112,7 @@ class HostData:
     log_server_host_name: None
     log_server_password: None
     is_coverage_cpp_device = None
+    ngram_size = None
 
     def __str__(self):
         return pformat(vars(self), indent=4)
@@ -245,6 +246,7 @@ def parse_config(args):
         host_data.xml_path = data.get('xml_path')
         host_data.crack_path = data.get('crack_path')
         host_data.is_coverage_cpp_device = data.get('is_coverage_cpp_device')
+        host_data.ngram_size = data.get('ngram_size', 0)
 
         host_data.instrument = data.get('instrument', 'None')
 

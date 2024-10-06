@@ -1,5 +1,4 @@
 from pathlib import Path
-import pathlib
 
 from utils.simics_handler import *
 

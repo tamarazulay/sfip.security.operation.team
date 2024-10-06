@@ -11,7 +11,8 @@ host_data:
     is_simics_feedback: false
     is_simics_cpp_feedback: false
     is_semi_smart: false
-
+  
+  ngram_size: 2
   data_model: ESE_MANIFEST_DM
   xml_path: data/bpdt/bpdt.xml
   crack_path:

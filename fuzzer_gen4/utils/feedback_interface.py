@@ -1,6 +1,7 @@
 from utils.coverage_feedback_utils import *
 from utils.simics_coverage_utils import *
 from utils.simics_cpp_device_afl import *
+from utils.simics_cpp_device_afl_ngram import *
 from utils.peach_setup import *
 from utils.utility import TestStatus, ProjectConfig
 
@@ -32,6 +33,19 @@ class FeedbackInterface:
                 shutil.copy(source_file, destination_file)
 
             self.simics_coverage = simics_cpp_device_afl(cpu_name=cpu_name)
+        
+        if config_data.host_data.peach_configuration['is_ngram_feedback']:
+            root_dir = Path(__file__).cwd().parent.parent
+            file_list = ['afl_coverage.so']
+            source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'feedback' / 'ngram'
+            destination_path = root_dir / 'simics_logs' / 'linux64' / 'lib'
+            for file_name in file_list:
+                source_file = source_path / file_name
+                destination_file = destination_path / file_name
+                destination_file.parent.mkdir(parents=True, exist_ok=True)  # Ensure the destination directory exists
+                shutil.copy(source_file, destination_file)
+
+            self.simics_coverage = simics_cpp_device_afl_ngram(cpu_name=cpu_name, ngram_size=config_data.host_data.ngram_size)
 
     def clear_bitmap(self):
         # Clean the bitmap
