@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.7
+VERSION=2.1.8
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -125,6 +125,8 @@ load_config() {
         source "$HOME/deploy_tool/config/templates/asan.ini"
     elif [[ "$CONFIG_IMPORT_UBSAN" == "y" ]]; then
         source "$HOME/deploy_tool/config/templates/ubsan.ini"
+    else
+        source "$HOME/deploy_tool/config/templates/no_sanitizer.ini"
     fi
 }
 
