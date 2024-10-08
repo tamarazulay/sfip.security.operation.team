@@ -27,33 +27,34 @@ class SimicsHandler:
             self.print_thread = None
 
             self.root_dir_path = Path(__file__).cwd().parent.parent
-            self.root_dir_name = self.root_dir_path.name
-            self.simics_logs_path = self.root_dir_path / "simics_logs"
-            self.build_path =           self.root_dir_path / "core" / "build"
-            self.build_path_no_instru = self.root_dir_path / "core" / "build_no_instru"
-            self.spi_image_path =           self.build_path / "SPI_image.bin"
-            self.spi_image_corrupted_path = self.build_path / "SPI_image_corrupted.bin"
-            self.working_dir = self.root_dir_path / "cicd" / "simics"
+            self.root_dir_name =            self.root_dir_path.name
+            self.simics_logs_path =         self.root_dir_path / "simics_logs"
+            self.build_path =               self.root_dir_path / "core" / "build"
+            self.build_path_no_instru =     self.root_dir_path / "core" / "build_no_instru"
+            self.spi_image_path =           self.build_path    / "SPI_image.bin"
+            self.spi_image_corrupted_path = self.build_path    / "SPI_image_corrupted.bin"
+            self.working_dir =              self.root_dir_path / "cicd" / "simics"
 
             self.project = None
             self.__initialized = True
 
     def __new__(cls):
+        """Singleton pattern"""
         if not hasattr(cls, 'instance'):
             cls.instance = super(SimicsHandler, cls).__new__(cls)
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, script="run_ideal_standalone.simics", spi_image=None , port=1235):
+    def open_simics(self, spi_image_corrupted=False , port=1235):
         """
         Open simics with the given script
         """
 
         add_info_message("[SimicsHandler] Going to open simics...")
-        if spi_image is None:
-            spi_image = self.spi_image_path
-        else:
+        if spi_image_corrupted:
             spi_image = self.spi_image_corrupted_path
+        else:
+            spi_image = self.spi_image_path
 
         # verify the same simics contianer is not running
         docker_alive = self.verify_docker_alive()
@@ -90,17 +91,15 @@ class SimicsHandler:
 
         cmd = ["docker", "ps"]
 
-        # Use context managers to ensure file descriptors are cleaned up
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as docker_ps:
-            # Communicate with the process to get its output
             out, _ = docker_ps.communicate()
 
         # Check if the root_dir_name is in the output
         for line in out.splitlines():
             if self.root_dir_name in line.split():
+                add_info_message('[verify_docker_alive] Simics is running')
                 return True
 
-        # If the function hasn't returned True by now, the container wasn't found
         add_info_message('[verify_docker_alive] Simics not responding / not running...')
         return False
 
@@ -110,7 +109,7 @@ class SimicsHandler:
         """
 
         add_info_message(f"[SimicsHandler] Old simics is still running, \
-                            going to use 'docker kill #{self.root_dir_name}'...")
+                            going to use 'docker kill {self.root_dir_name}'...")
 
         with subprocess.Popen(["docker", "kill", self.root_dir_name],
                                 stdout=subprocess.PIPE) as proc:

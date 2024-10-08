@@ -104,7 +104,7 @@ class StorageFullFlowTest(AbstractTestClass):
             self.corrupt_storage_in_spi_image()
             time.sleep(2)
 
-            self.simics_handler.open_simics(spi_image="spi_image_corrupted")
+            self.simics_handler.open_simics(spi_image_corrupted=True)
             time.sleep(60)
             self.simics_handler.continue_simics()
             time.sleep(120)
