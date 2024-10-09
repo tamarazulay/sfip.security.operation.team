@@ -33,6 +33,10 @@ class CorruptDataFiles(AbstractTestClass):
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
             self.feedback_interface.clear_bitmap()
 
+            if self.is_coverage_cpp_device:
+                self.coverage_handler.get_coverage()
+                self.coverage_handler.load_script = False
+
             self.simics_handler.quit_simics()
             
             return status
@@ -62,6 +66,9 @@ class CorruptDataFiles(AbstractTestClass):
         time.sleep(8)
 
         self.feedback_interface.before_test()
+
+        if self.is_coverage_cpp_device:
+            self.coverage_handler.coverage_start()
 
         counter = 0
         while not self.monitor.ese_log.exists() and counter < 10:

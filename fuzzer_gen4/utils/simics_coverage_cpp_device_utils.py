@@ -1,20 +1,22 @@
 from pathlib import Path
 
-from utils.simics_handler import *
+from utils.simics_handler import SimicsHandler
+from utils.log_wrapper import add_info_message
 
 class SimicsCoverageCppDeviceUtils:
     def __init__(self) -> None:
         self.simics_handler = SimicsHandler()
         self.load_script = False
+
         root_dir_path = Path(__file__).cwd().parent.parent
         self.simics_logs_path = root_dir_path / "simics_logs"
-  
 
     def coverage_start(self):
         if not self.load_script:
             self.simics_handler.write_message_to_simics(f"load-module module = cpp_dev", delay=2)
             self.simics_handler.write_message_to_simics(f'@cpp_dev_instance = SIM_create_object(SIM_get_class("cpp_dev"), "cpp_dev_instance", [])', delay=2)
             self.load_script = True
+
         self.simics_handler.stop_simics()
         self.simics_handler.write_message_to_simics(f"@cpp_dev_instance.iface.lighthouse.start_trace()", delay=2)
         self.simics_handler.continue_simics()
@@ -36,7 +38,7 @@ class SimicsCoverageCppDeviceUtils:
         
         self.union_cov(input_file1= destination_folder/'ezcov_merged.ezcov', input_file2=destination_file_path)
         try:
-            os.remove(destination_file_path)
+            destination_file_path.unlink()
             print(f"File '{destination_file_path}' deleted successfully.")
         except FileNotFoundError: 
             print(f"File '{destination_file_path}' not found.")
@@ -48,7 +50,6 @@ class SimicsCoverageCppDeviceUtils:
         union_file=input_file1
         unioun_cov=set()
 
-        # for file in os.listdir(input_dir):
         with open(input_file1, "r") as f:
             unioun_cov|=set(f.readlines()[1:])
         
