@@ -13,6 +13,7 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
+  is_coverage_cpp_device: true
   data_model: ESE_MANIFEST_DM
   xml_path: data/osse/osrt_ossr_mfst.xml
   crack_path:

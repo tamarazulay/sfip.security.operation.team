@@ -13,4 +13,5 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
+  is_coverage_cpp_device: true
   strategy: random

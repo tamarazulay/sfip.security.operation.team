@@ -13,6 +13,7 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
+  is_coverage_cpp_device: true
   data_model: OEM_NVAR_TABLE_HEADER_DM
   xml_path: data/storage/sphy.xml
   # crack_path:   # The crack path is given dynamically in the test

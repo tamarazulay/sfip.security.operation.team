@@ -13,6 +13,7 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
+  is_coverage_cpp_device: true
   data_model: CPD_DM
   xml_path: data/osse/osse_cpd.xml
   crack_path:
