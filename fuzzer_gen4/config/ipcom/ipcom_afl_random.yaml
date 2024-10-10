@@ -6,9 +6,9 @@ host_data:
   is_peach: true # if is_peach = false we will run local bit flipping
   peach_configuration:
     is_smart: false
-    is_feedback: true
+    is_feedback: false
     is_simics_feedback: false
-    is_simics_cpp_feedback: false
+    is_simics_cpp_feedback: true
     is_semi_smart: false
 
   is_coverage_cpp_device: true
