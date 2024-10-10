@@ -249,11 +249,6 @@ class AbstractTestClass(ABC):
 
                 if status == TestStatus.TEST_ERROR:
                     add_info_message('[TestABC:run_test] Some unexpected error occured.\n')
-                    error_counter += 1
-                    if error_counter == 3:
-                        add_info_message(f'[TestABC:run_test] Unexpected error count: {error_counter}. Going to Exit.\n')
-                        break
-
                     status = self.recovery()
 
                 if status == TestStatus.TEST_FAILED:
