@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.1.8
+VERSION=2.1.9
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -984,6 +984,19 @@ deploy_log_server_flow() {
     deploy_log_server
 }
 
+remove_fuzzer_mount_bug() {
+    # Removing the mount fuzzer_gen4 cmd that causes the fuzzer folder to revert to a very old version
+    # Define the line to remove
+    LINE_TO_REMOVE="/home/secop/secop_tools/sfip.security.operation.team/fuzzer_gen4 /home/secop/ese1/core/fuzzer_gen4/ none bind 0 0"
+
+    # Check if the line exists in the file
+    if sudo grep -Fxq "$LINE_TO_REMOVE" /etc/fstab; then
+        # If the line exists, remove it
+        sudo sed -i "\|$LINE_TO_REMOVE|d" /etc/fstab
+        echo "mount fuzzer_fen4 cmd removed from /etc/fstab"
+    fi
+}
+
 main() {
     print_title "Fuzzer Deployment Tool"
     print "===== Version: ${VERSION} ====="
@@ -994,6 +1007,8 @@ main() {
         CONFIG_FILE="$1"
         load_config "$CONFIG_FILE"
     fi
+
+    remove_fuzzer_mount_bug
 
     print "Select the flow you want to run:"
     print "1) Main Flow, Download everything from scratch & Deploy"
