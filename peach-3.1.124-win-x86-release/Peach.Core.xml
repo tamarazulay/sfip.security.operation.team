@@ -20,9 +20,9 @@
             called from the server side of agent channels.
             </summary>
         </member>
-        <member name="T:Peach.Core.Dom.INamed">
+        <member name="P:Peach.Core.Agent.Agent.Monitors">
             <summary>
-            Named object that is part of Peach DOM
+            Dictionary of currently loaded monitor instances.
             </summary>
         </member>
         <member name="M:Peach.Core.Agent.Agent.QueryMonitors(System.String)">
@@ -37,11 +37,6 @@
             </remarks>
             <param name="query">Query to send to each monitor</param>
             <returns>Query response or null</returns>
-        </member>
-        <member name="P:Peach.Core.Agent.Agent.Monitors">
-            <summary>
-            Dictionary of currently loaded monitor instances.
-            </summary>
         </member>
         <member name="T:Peach.Core.Agent.AgentClient">
             <summary>
@@ -172,188 +167,6 @@
             This is an agent that runs in the local
             process, instead of a remote process.  This
             is much faster for things like file fuzzing.
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Publisher">
-            <summary>
-            Publishers are I/O interfaces for Peach.  They glue the actions
-            in a state model to the target interface.  Publishers can be 
-            stream based such as files or sockets, and also call based like
-            COM and shared libraries.  They can also be hybrids using both
-            stream and call based methods to make more complex publishers.
-            
-            Multiple publishers can be used in a single state model to allow
-            for more complex opertions such as writeing to the registry and
-            then calling an RPC method.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnStart">
-            <summary>
-            Called when the publisher is started.  This method will be called
-            once per fuzzing "Session", not on every iteration.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnStop">
-            <summary>
-            Called when the publisher is stopped.  This method will be called
-            once per fuzzing "Session", not on every iteration.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnOpen">
-            <summary>
-            Open or connect to a resource.  Will be called
-            automatically if not called specifically.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnClose">
-            <summary>
-            Close a resource.  Will be called automatically when
-            state model exists.  Can also be called explicitly when
-            needed.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnAccept">
-            <summary>
-            Accept an incoming connection.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnCall(System.String,System.Collections.Generic.List{Peach.Core.Dom.ActionParameter})">
-            <summary>
-            Call a method on the Publishers resource
-            </summary>
-            <param name="method">Name of method to call</param>
-            <param name="args">Arguments to pass</param>
-            <returns>Returns resulting data</returns>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnSetProperty(System.String,Peach.Core.Variant)">
-            <summary>
-            Set a property on the Publishers resource.
-            </summary>
-            <param name="property">Name of property to set</param>
-            <param name="value">Value to set on property</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnGetProperty(System.String)">
-            <summary>
-            Get value of a property exposed by Publishers resource
-            </summary>
-            <param name="property">Name of property</param>
-            <returns>Returns value of property</returns>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnOutput(Peach.Core.IO.BitwiseStream)">
-            <summary>
-            Send data
-            </summary>
-            <param name="data">Data to send/write</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.OnInput">
-            <summary>
-            Read data
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.start">
-            <summary>
-            Called to Start publisher.  This action is always performed
-            even if not specifically called.  This method will be called
-            once per fuzzing "Session", not on every iteration.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.stop">
-            <summary>
-            Called to Stop publisher.  This action is always performed
-            even if not specifically called.  This method will be called
-            once per fuzzing "Session", not on every iteration.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.accept">
-            <summary>
-            Accept an incoming connection.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.open">
-            <summary>
-            Open or connect to a resource.  Will be called
-            automatically if not called specifically.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.close">
-            <summary>
-            Close a resource.  Will be called automatically when
-            state model exists.  Can also be called explicitly when
-            needed.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.call(System.String,System.Collections.Generic.List{Peach.Core.Dom.ActionParameter})">
-            <summary>
-            Call a method on the Publishers resource
-            </summary>
-            <param name="method">Name of method to call</param>
-            <param name="args">Arguments to pass</param>
-            <returns>Returns resulting data</returns>
-        </member>
-        <member name="M:Peach.Core.Publisher.setProperty(System.String,Peach.Core.Variant)">
-            <summary>
-            Set a property on the Publishers resource.
-            </summary>
-            <param name="property">Name of property to set</param>
-            <param name="value">Value to set on property</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.getProperty(System.String)">
-            <summary>
-            Get value of a property exposed by Publishers resource
-            </summary>
-            <param name="property">Name of property</param>
-            <returns>Returns value of property</returns>
-        </member>
-        <member name="M:Peach.Core.Publisher.output(Peach.Core.IO.BitwiseStream)">
-            <summary>
-            Send data
-            </summary>
-            <param name="data">Data to send/write</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.input">
-            <summary>
-            Read data
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Publisher.WantBytes(System.Int64)">
-            <summary>
-            Blocking stream based publishers override this to wait
-            for a certian amount of bytes to be available for reading.
-            </summary>
-            <param name="count">The requested byte count</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.output(Peach.Core.Dom.DataModel)">
-            <summary>
-            Send data model
-            </summary>
-            <param name="dataModel">DataModel to send/write</param>
-        </member>
-        <member name="M:Peach.Core.Publisher.PadBits(Peach.Core.IO.BitwiseStream)">
-            <summary>
-            Ensures that the data stream length is in full bytes
-            by padding with up to 7 bits of '0'
-            </summary>
-            <param name="data">Stream of bits</param>
-            <returns>Stream of bits padded to a byte boundary</returns>
-        </member>
-        <member name="P:Peach.Core.Publisher.Test">
-            <summary>
-            The top level test object.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Publisher.Iteration">
-            <summary>
-            Gets/sets the current fuzzing iteration.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Publisher.IsControlIteration">
-            <summary>
-            Gets/sets if the current iteration is a control iteration.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Publisher.Result">
-            <summary>
-            Get the result value (if any).
             </summary>
         </member>
         <member name="F:Peach.Core.Agent.Channels.AgentClientTcpRemoting._restartAgent">
@@ -504,12 +317,6 @@
         <member name="T:Peach.Core.Agent.Monitors.SaveFileMonitor">
             <summary>
             Save a file when a fault occurs.
-            </summary>
-        </member>
-        <member name="T:Peach.Core.PeachException">
-            <summary>
-            Unrecoverable error.  Causes Peach to exit with an error
-            message, but no stack trace.
             </summary>
         </member>
         <member name="T:Peach.Core.Analysis.Coverage">
@@ -698,345 +505,6 @@
             <param name="node">XmlNode tor read children elements from</param>
             <param name="element">Element to add items to</param>
         </member>
-        <member name="T:Peach.Core.Dom.DataElement">
-            <summary>
-            Base class for all data elements.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.Clone">
-            <summary>
-            Creates a deep copy of the DataElement, and updates the appropriate Relations.
-            </summary>
-            <returns>Returns a copy of the DataElement.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.Clone(System.String)">
-            <summary>
-            Creates a deep copy of the DataElement, and updates the appropriate Relations.
-            </summary>
-            <param name="name">What name to set on the cloned DataElement</param>
-            <returns>Returns a copy of the DataElement.</returns>
-        </member>
-        <member name="F:Peach.Core.Dom.DataElement._hasLength">
-            <summary>
-            Does this element have a defined length?
-            </summary>
-        </member>
-        <member name="F:Peach.Core.Dom.DataElement._length">
-            <summary>
-            Length in bits
-            </summary>
-        </member>
-        <member name="F:Peach.Core.Dom.DataElement._lengthType">
-            <summary>
-            Determines how the length property works.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.evaulateAnalyzers">
-            <summary>
-            Recursively execute analyzers
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.nextSibling">
-            <summary>
-            Find our next sibling.
-            </summary>
-            <returns>Returns sibling or null.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.previousSibling">
-            <summary>
-            Find our previous sibling.
-            </summary>
-            <returns>Returns sibling or null.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.Invalidate">
-            <summary>
-            Call to invalidate current element and cause rebuilding
-            of data elements dependent on this element.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.GenerateInternalValue">
-            <summary>
-            Generate the internal value of this data element
-            </summary>
-            <returns>Internal value in .NET form</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.GenerateValue">
-            <summary>
-            Generate the final value of this data element
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElementsFromHere(Peach.Core.Dom.DataElement)">
-            <summary>
-            Enumerates all DataElements starting from 'start.'
-            
-            This method will first return children, then siblings, then children
-            of siblings as it walks up the parent chain.  It will not return
-            any duplicate elements.
-            
-            Note: This is not the fastest way to enumerate all elements in the
-            tree, it's specifically intended for findings Elements in a search
-            pattern that matches a persons assumptions about name resolution.
-            </summary>
-            <param name="start">Starting DataElement</param>
-            <returns>All DataElements in model.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElementsFromHere(Peach.Core.Dom.DataElement,System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
-            <summary>
-            Enumerates all DataElements starting from 'start.'
-            
-            This method will first return children, then siblings, then children
-            of siblings as it walks up the parent chain.  It will not return
-            any duplicate elements.
-            
-            Note: This is not the fastest way to enumerate all elements in the
-            tree, it's specifically intended for findings Elements in a search
-            pattern that matches a persons assumptions about name resolution.
-            </summary>
-            <param name="start">Starting DataElement</param>
-            <param name="cache">Cache of DataElements already returned</param>
-            <returns>All DataElements in model.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateChildrenElements(Peach.Core.Dom.DataElement,System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
-            <summary>
-            Enumerates all children starting from, but not including
-            'start.'  Will also enumerate the children of children until
-            leaf nodes are hit.
-            </summary>
-            <param name="start">Starting DataElement</param>
-            <param name="cache">Cache of already seen elements</param>
-            <returns>Returns DataElement children of start.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.find(System.String)">
-            <summary>
-            Find data element with specific name.
-            </summary>
-            <remarks>
-            We will search starting at our level in the tree, then moving
-            to children from our level, then walk up node by node to the
-            root of the tree.
-            </remarks>
-            <param name="name">Name to search for</param>
-            <returns>Returns found data element or null.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateElementsUpTree">
-            <summary>
-            Enumerate all items in tree starting with our current position
-            then moving up towards the root.
-            </summary>
-            <remarks>
-            This method uses yields to allow for efficient use even if the
-            quired node is found quickely.
-            
-            The method in which we return elements should match a human
-            search pattern of a tree.  We start with our current position and
-            return all children then start walking up the tree towards the root.
-            At each parent node we return all children (excluding already returned
-            nodes).
-            
-            This method is ideal for locating objects in the tree in a way indented
-            a human user.
-            </remarks>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateElementsUpTree(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
-            <summary>
-            Enumerate all items in tree starting with our current position
-            then moving up towards the root.
-            </summary>
-            <remarks>
-            This method uses yields to allow for efficient use even if the
-            quired node is found quickely.
-            
-            The method in which we return elements should match a human
-            search pattern of a tree.  We start with our current position and
-            return all children then start walking up the tree towards the root.
-            At each parent node we return all children (excluding already returned
-            nodes).
-            
-            This method is ideal for locating objects in the tree in a way indented
-            a human user.
-            </remarks>
-            <param name="knownParents">List of known parents to stop duplicates</param>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElements">
-            <summary>
-            Enumerate all child elements recursevely.
-            </summary>
-            <remarks>
-            This method will return this objects direct children
-            and finally recursevely return children's children.
-            </remarks>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElements(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
-            <summary>
-            Enumerate all child elements recursevely.
-            </summary>
-            <remarks>
-            This method will return this objects direct children
-            and finally recursevely return children's children.
-            </remarks>
-            <param name="knownParents">List of known parents to skip</param>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.ReadSizedData(Peach.Core.IO.BitStream,System.Nullable{System.Int64},System.Int64)">
-            <summary>
-            Helper fucntion to obtain a bitstream sized for this element
-            </summary>
-            <param name="data">Source BitStream</param>
-            <param name="size">Length of this element</param>
-            <param name="read">Length of bits already read of this element</param>
-            <returns>BitStream of length 'size - read'</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.isChildOf(Peach.Core.Dom.DataElement,System.String@)">
-            <summary>
-            Determines whether or not a DataElement is a child of this DataElement.
-            Computes the relative name from 'this' to 'dataElement'.  If 'dataElement'
-            is not a child of 'this', the absolute path of 'dataElement' is computed.
-            </summary>
-            <param name="dataElement">The DataElement to test for a child relationship.</param>
-            <param name="relName">String to receive the realitive name of 'dataElement'.</param>
-            <returns>Returns true if 'dataElement' is a child, false otherwise.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElement.isChildOf(Peach.Core.Dom.DataElement)">
-            <summary>
-            Determines whether or not a DataElement is a child of this DataElement.
-            </summary>
-            <param name="dataElement">The DataElement to test for a child relationship.</param>
-            <returns>Returns true if 'dataElement' is a child, false otherwise.</returns>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.Properties">
-            <summary>
-            Dynamic properties
-            </summary>
-            <remarks>
-            Any objects added to properties must be serializable!
-            </remarks>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.fullName">
-            <summary>
-            Full qualified name of DataElement to
-            root DataElement.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.constraint">
-            <summary>
-            Constraint on value of data element.
-            </summary>
-            <remarks>
-            This
-            constraint is only enforced when loading data into
-            the object.  It will not affect values that are
-            produced during fuzzing.
-            </remarks>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.isReference">
-            <summary>
-            Is this DataElement created by a 
-            reference to another DataElement?
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.referenceName">
-            <summary>
-            If created by reference, has the reference name
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.isLeafNode">
-            <summary>
-            Is this a leaf of the DataModel tree?
-            
-            True if DataElement has no children.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.hasLength">
-            <summary>
-            Does element have a length?  This is
-            separate from Relations.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.isDeterministic">
-            <summary>
-            Is the length of the element deterministic.
-            This is the case if the element hasLength or
-            if the element has a specific end. For example,
-            a null terminated string.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.length">
-            <summary>
-            Length of element in lengthType units.
-            </summary>
-            <remarks>
-            In the case that LengthType == "Calc" we will evaluate the
-            expression.
-            </remarks>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.lengthAsBits">
-            <summary>
-            Returns length as bits.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.lengthType">
-            <summary>
-            Type of length.
-            </summary>
-            <remarks>
-            Not all DataElement implementations support "Chars".
-            </remarks>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.DefaultValue">
-            <summary>
-            Default value for this data element.
-            
-            Changing the default value will invalidate
-            the model.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.MutatedValue">
-            <summary>
-            Current mutated value (if any) for this data element.
-            
-            Changing the MutatedValue will invalidate the model.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.InternalValue">
-            <summary>
-            Get the Internal Value of this data element
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.Value">
-            <summary>
-            Get the final Value of this data element
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.GenerateCount">
-            <summary>
-            How many times GenerateValue has been called on this element
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.fixup">
-            <summary>
-            Fixup for this data element.  Can be null.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.placement">
-            <summary>
-            Placement for this data element. Can be null.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.transformer">
-            <summary>
-            Transformer for this data element.  Can be null.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Dom.DataElement.relations">
-            <summary>
-            Relations for this data element.
-            </summary>
-        </member>
         <member name="F:Peach.Core.Analyzers.StringTokenAnalyzer.TOKENS">
             <summary>
             Default token set.  Order is important!
@@ -1137,6 +605,12 @@
         <member name="T:Peach.Core.Cracker.DataCracker">
             <summary>
             Crack data into a DataModel.
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Cracker.DataCracker.SizedPosition">
+            <summary>
+            Helper class for tracking positions of cracked elements using
+            optionally available sizing information.
             </summary>
         </member>
         <member name="F:Peach.Core.Cracker.DataCracker._sizedElements">
@@ -1260,12 +734,6 @@
             False if a deterministic element was found.
             True if all elements are sized.</returns>
         </member>
-        <member name="T:Peach.Core.Cracker.DataCracker.SizedPosition">
-            <summary>
-            Helper class for tracking positions of cracked elements using
-            optionally available sizing information.
-            </summary>
-        </member>
         <member name="T:Peach.Core.Cracker.ICrackable">
             <summary>
             Interface required by data cracker
@@ -1313,23 +781,6 @@
             <summary>
             Performs an Action such as sending output, calling a method, etc.
             </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.Action.UpdateToOriginalDataModel">
-            <summary>
-            Update any DataModels we contain to new clones of
-            origionalDataModel.
-            </summary>
-            <remarks>
-            This should be performed in StateModel to every State/Action at
-            start of the iteration.
-            </remarks>
-        </member>
-        <member name="M:Peach.Core.Dom.Action.OnRun(Peach.Core.Publisher,Peach.Core.RunContext)">
-            <summary>
-            Run the action on the publisher
-            </summary>
-            <param name="publisher"></param>
-            <param name="context"></param>
         </member>
         <member name="P:Peach.Core.Dom.Action.schemaModel">
             <summary>
@@ -1412,6 +863,23 @@
             Action has finished executing
             </summary>
         </member>
+        <member name="M:Peach.Core.Dom.Action.UpdateToOriginalDataModel">
+            <summary>
+            Update any DataModels we contain to new clones of
+            origionalDataModel.
+            </summary>
+            <remarks>
+            This should be performed in StateModel to every State/Action at
+            start of the iteration.
+            </remarks>
+        </member>
+        <member name="M:Peach.Core.Dom.Action.OnRun(Peach.Core.Publisher,Peach.Core.RunContext)">
+            <summary>
+            Run the action on the publisher
+            </summary>
+            <param name="publisher"></param>
+            <param name="context"></param>
+        </member>
         <member name="P:Peach.Core.Dom.Action.allData">
             <summary>
             All Data (DataModels &amp; DataSets) used by this action.
@@ -1427,35 +895,14 @@
             All Data (DataModels &amp; DataSets) used for output (fuzzing) by this action.
             </summary>
         </member>
-        <member name="M:Peach.Core.Dom.ActionData.#ctor">
-            <summary>
-            Constructor
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.ActionData.UpdateToOriginalDataModel">
-            <summary>
-            Initialize dataModel to its original state.
-            If this is the first time through and a dataSet exists,
-            the data will be applied to the model.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.ActionData.Apply(Peach.Core.Dom.Data)">
-            <summary>
-            Apply data from the dataSet to the data model.
-            </summary>
-            <param name="option"></param>
-        </member>
-        <member name="M:Peach.Core.Dom.ActionData.Crack(Peach.Core.IO.BitStream)">
-            <summary>
-            Crack the BitStream into the data model.
-            Will automatically update to the original model
-            prior to cracking.  Used by InOut action parameters.
-            </summary>
-            <param name="bs"></param>
-        </member>
         <member name="P:Peach.Core.Dom.ActionData.schemaModel">
             <summary>
             Currently unused.  Exists for schema generation.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.ActionData.#ctor">
+            <summary>
+            Constructor
             </summary>
         </member>
         <member name="P:Peach.Core.Dom.ActionData.action">
@@ -1515,6 +962,27 @@
             Full name of this record when viewed as output data
             </summary>
         </member>
+        <member name="M:Peach.Core.Dom.ActionData.UpdateToOriginalDataModel">
+            <summary>
+            Initialize dataModel to its original state.
+            If this is the first time through and a dataSet exists,
+            the data will be applied to the model.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.ActionData.Apply(Peach.Core.Dom.Data)">
+            <summary>
+            Apply data from the dataSet to the data model.
+            </summary>
+            <param name="option"></param>
+        </member>
+        <member name="M:Peach.Core.Dom.ActionData.Crack(Peach.Core.IO.BitStream)">
+            <summary>
+            Crack the BitStream into the data model.
+            Will automatically update to the original model
+            prior to cracking.  Used by InOut action parameters.
+            </summary>
+            <param name="bs"></param>
+        </member>
         <member name="P:Peach.Core.Dom.ActionData.instanceName">
             <summary>
             The unique instance name for this action data.
@@ -1527,6 +995,14 @@
             The name of this action data.  Does not include the
             run count so the name will be the same across multiple
             runs of the action via a re-enterant state.
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Dom.ActionParameter.Type">
+            <summary>
+            Type of parameter used when calling a method.
+            'In' means output the data on call
+            'Out' means input the data after the call
+            'InOut' means the data is output on call and input afterwards
             </summary>
         </member>
         <member name="P:Peach.Core.Dom.ActionParameter.type">
@@ -1549,14 +1025,6 @@
             <summary>
             Full output name of this parameter.
             'In' parameters are input
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Dom.ActionParameter.Type">
-            <summary>
-            Type of parameter used when calling a method.
-            'In' means output the data on call
-            'Out' means input the data after the call
-            'InOut' means the data is output on call and input afterwards
             </summary>
         </member>
         <member name="P:Peach.Core.Dom.ActionResult.inputName">
@@ -1666,55 +1134,6 @@
             zero or more elements.
             </summary>
         </member>
-        <member name="T:Peach.Core.Dom.Block">
-            <summary>
-            Block element
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Dom.DataElementContainer">
-            <summary>
-            Abstract base class for DataElements that contain other
-            data elements.  Such as Block, Choice, or Flags.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElementContainer.evaulateAnalyzers">
-            <summary>
-            Recursively execute analyzers
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElementContainer.ContainsKey(System.String)">
-            <summary>
-            Does container contain child element with name key?
-            </summary>
-            <param name="key">Name of child element to check</param>
-            <returns>Returns true if child exits</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElementContainer.EnumerateAllElements(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
-            <summary>
-            Enumerate all child elements recursevely.
-            </summary>
-            <remarks>
-            This method will return this objects direct children
-            and finally recursevely return children's children.
-            </remarks>
-            <param name="knownParents">List of known parents to skip</param>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElementContainer.isParentOf(Peach.Core.Dom.DataElement)">
-            <summary>
-            Check if we are a parent of an element.  This is
-            true even if we are not the direct parent, but several
-            layers up.
-            </summary>
-            <param name="element">Element to check</param>
-            <returns>Returns true if we are a parent of element.</returns>
-        </member>
-        <member name="M:Peach.Core.Dom.DataElementContainer.prettyPrint(System.Text.StringBuilder,System.Int32)">
-            <summary>
-            Create a pretty string representation of model from here.
-            </summary>
-            <returns></returns>
-        </member>
         <member name="M:Peach.Core.Dom.Array.ExpandTo(System.Int32)">
             <summary>
             Expands the size of the array to be 'num' long.
@@ -1748,6 +1167,11 @@
             Binary large object data element
             </summary>
         </member>
+        <member name="T:Peach.Core.Dom.Block">
+            <summary>
+            Block element
+            </summary>
+        </member>
         <member name="T:Peach.Core.Dom.Choice">
             <summary>
             Choice allows the selection of a single
@@ -1761,69 +1185,6 @@
             <summary>
             Array count relation
             </summary>
-        </member>
-        <member name="T:Peach.Core.Dom.Relation">
-            <summary>
-            Base class for all data element relations
-            </summary>
-        </member>
-        <member name="M:Peach.Core.Dom.Relation.CalculateFromValue">
-            <summary>
-            Calculate the new From value based on Of
-            </summary>
-            <remarks>
-            This method is called every time our attached DataElement re-generates it's
-            value by calling DataElement.GenerateInteralValue().
-            </remarks>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Dom.Relation.GetValue">
-            <summary>
-            Get value from our "from" side.
-            </summary>
-            <remarks>
-            Gets the value from our "from" side and run it through expressionGet (if set).
-            This method is only called by the DataCracker and never from DataElement.
-            </remarks>
-        </member>
-        <member name="M:Peach.Core.Dom.Relation.SetValue(Peach.Core.Variant)">
-            <summary>
-            Set value on from side
-            </summary>
-            <remarks>
-            I'm not sure this method is used anymore.  It's been replaced by CalculateFromValue.
-            
-            TODO - Remove me?
-            </remarks>
-            <param name="value"></param>
-        </member>
-        <member name="P:Peach.Core.Dom.Relation.ExpressionGet">
-            <summary>
-            Expression that is run when getting the value.
-            </summary>
-            <remarks>
-            This expression is only run when the data cracker
-            has identified a size relation exists and is getting
-            the value from the "from" side of the relation.
-            
-            The expressionGet will only get executed when direcly calling
-            the Relation.GetValue() method directly.  It is not called from
-            DataElement by design.
-            </remarks>
-        </member>
-        <member name="P:Peach.Core.Dom.Relation.ExpressionSet">
-            <summary>
-            Expression that is run when setting the value.
-            </summary>
-            <remarks>
-            This expression can be called numerouse times.  It will be
-            executed any time the attached data element re-generates it's
-            value (internal or real).
-            
-            The ExpressionSet is executed typically from DataElement.GenerateInteralValue() via
-            Relation.CalculateFromValue().  As such this expression should limit the amount of
-            time intensive tasks it performs.
-            </remarks>
         </member>
         <member name="T:Peach.Core.Dom.Data">
             <summary>
@@ -1870,6 +1231,11 @@
             Indicates the length is specified in units of characters.
             </summary>
         </member>
+        <member name="F:Peach.Core.Dom.LengthType.Dword">
+            <summary>
+            Indicates the length is specified in dwords.
+            </summary>
+        </member>
         <member name="F:Peach.Core.Dom.ValueType.String">
             <summary>
             Regular string. C style &quot;\&quot; escaping can be used such as: \r, \n, \t, and \\.
@@ -1884,17 +1250,6 @@
             <summary>
             Treated as a python literal string.
             An example is "[1,2,3,4]" which would evaluate to a python list.
-            </summary>
-        </member>
-        <member name="F:Peach.Core.Dom.ValueType.IPv4">
-            <summary>
-            An IPv4 string address that is converted to an array of bytes.
-            An example is "127.0.0.1" which would evaluate to the bytes: 0x7f, 0x00, 0x00, 0x01.
-            </summary>
-        </member>
-        <member name="F:Peach.Core.Dom.ValueType.IPv6">
-            <summary>
-            An IPv6 string address that is converted to an array of bytes.
             </summary>
         </member>
         <member name="F:Peach.Core.Dom.EndianType.Big">
@@ -1958,6 +1313,389 @@
             Default mutate value
             </summary>
         </member>
+        <member name="T:Peach.Core.Dom.DataElement">
+            <summary>
+            Base class for all data elements.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.Clone">
+            <summary>
+            Creates a deep copy of the DataElement, and updates the appropriate Relations.
+            </summary>
+            <returns>Returns a copy of the DataElement.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.Clone(System.String)">
+            <summary>
+            Creates a deep copy of the DataElement, and updates the appropriate Relations.
+            </summary>
+            <param name="name">What name to set on the cloned DataElement</param>
+            <returns>Returns a copy of the DataElement.</returns>
+        </member>
+        <member name="F:Peach.Core.Dom.DataElement._hasLength">
+            <summary>
+            Does this element have a defined length?
+            </summary>
+        </member>
+        <member name="F:Peach.Core.Dom.DataElement._length">
+            <summary>
+            Length in bits
+            </summary>
+        </member>
+        <member name="F:Peach.Core.Dom.DataElement._lengthType">
+            <summary>
+            Determines how the length property works.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.Properties">
+            <summary>
+            Dynamic properties
+            </summary>
+            <remarks>
+            Any objects added to properties must be serializable!
+            </remarks>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.fullName">
+            <summary>
+            Full qualified name of DataElement to
+            root DataElement.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.evaulateAnalyzers">
+            <summary>
+            Recursively execute analyzers
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.constraint">
+            <summary>
+            Constraint on value of data element.
+            </summary>
+            <remarks>
+            This
+            constraint is only enforced when loading data into
+            the object.  It will not affect values that are
+            produced during fuzzing.
+            </remarks>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.isReference">
+            <summary>
+            Is this DataElement created by a 
+            reference to another DataElement?
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.referenceName">
+            <summary>
+            If created by reference, has the reference name
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.nextSibling">
+            <summary>
+            Find our next sibling.
+            </summary>
+            <returns>Returns sibling or null.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.previousSibling">
+            <summary>
+            Find our previous sibling.
+            </summary>
+            <returns>Returns sibling or null.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.Invalidate">
+            <summary>
+            Call to invalidate current element and cause rebuilding
+            of data elements dependent on this element.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.isLeafNode">
+            <summary>
+            Is this a leaf of the DataModel tree?
+            
+            True if DataElement has no children.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.hasLength">
+            <summary>
+            Does element have a length?  This is
+            separate from Relations.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.isDeterministic">
+            <summary>
+            Is the length of the element deterministic.
+            This is the case if the element hasLength or
+            if the element has a specific end. For example,
+            a null terminated string.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.length">
+            <summary>
+            Length of element in lengthType units.
+            </summary>
+            <remarks>
+            In the case that LengthType == "Calc" we will evaluate the
+            expression.
+            </remarks>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.lengthAsBits">
+            <summary>
+            Returns length as bits.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.lengthType">
+            <summary>
+            Type of length.
+            </summary>
+            <remarks>
+            Not all DataElement implementations support "Chars".
+            </remarks>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.DefaultValue">
+            <summary>
+            Default value for this data element.
+            
+            Changing the default value will invalidate
+            the model.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.MutatedValue">
+            <summary>
+            Current mutated value (if any) for this data element.
+            
+            Changing the MutatedValue will invalidate the model.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.InternalValue">
+            <summary>
+            Get the Internal Value of this data element
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.Value">
+            <summary>
+            Get the final Value of this data element
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.GenerateInternalValue">
+            <summary>
+            Generate the internal value of this data element
+            </summary>
+            <returns>Internal value in .NET form</returns>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.GenerateCount">
+            <summary>
+            How many times GenerateValue has been called on this element
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.GenerateValue">
+            <summary>
+            Generate the final value of this data element
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElementsFromHere(Peach.Core.Dom.DataElement)">
+            <summary>
+            Enumerates all DataElements starting from 'start.'
+            
+            This method will first return children, then siblings, then children
+            of siblings as it walks up the parent chain.  It will not return
+            any duplicate elements.
+            
+            Note: This is not the fastest way to enumerate all elements in the
+            tree, it's specifically intended for findings Elements in a search
+            pattern that matches a persons assumptions about name resolution.
+            </summary>
+            <param name="start">Starting DataElement</param>
+            <returns>All DataElements in model.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElementsFromHere(Peach.Core.Dom.DataElement,System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
+            <summary>
+            Enumerates all DataElements starting from 'start.'
+            
+            This method will first return children, then siblings, then children
+            of siblings as it walks up the parent chain.  It will not return
+            any duplicate elements.
+            
+            Note: This is not the fastest way to enumerate all elements in the
+            tree, it's specifically intended for findings Elements in a search
+            pattern that matches a persons assumptions about name resolution.
+            </summary>
+            <param name="start">Starting DataElement</param>
+            <param name="cache">Cache of DataElements already returned</param>
+            <returns>All DataElements in model.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateChildrenElements(Peach.Core.Dom.DataElement,System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
+            <summary>
+            Enumerates all children starting from, but not including
+            'start.'  Will also enumerate the children of children until
+            leaf nodes are hit.
+            </summary>
+            <param name="start">Starting DataElement</param>
+            <param name="cache">Cache of already seen elements</param>
+            <returns>Returns DataElement children of start.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.find(System.String)">
+            <summary>
+            Find data element with specific name.
+            </summary>
+            <remarks>
+            We will search starting at our level in the tree, then moving
+            to children from our level, then walk up node by node to the
+            root of the tree.
+            </remarks>
+            <param name="name">Name to search for</param>
+            <returns>Returns found data element or null.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateElementsUpTree">
+            <summary>
+            Enumerate all items in tree starting with our current position
+            then moving up towards the root.
+            </summary>
+            <remarks>
+            This method uses yields to allow for efficient use even if the
+            quired node is found quickely.
+            
+            The method in which we return elements should match a human
+            search pattern of a tree.  We start with our current position and
+            return all children then start walking up the tree towards the root.
+            At each parent node we return all children (excluding already returned
+            nodes).
+            
+            This method is ideal for locating objects in the tree in a way indented
+            a human user.
+            </remarks>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateElementsUpTree(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
+            <summary>
+            Enumerate all items in tree starting with our current position
+            then moving up towards the root.
+            </summary>
+            <remarks>
+            This method uses yields to allow for efficient use even if the
+            quired node is found quickely.
+            
+            The method in which we return elements should match a human
+            search pattern of a tree.  We start with our current position and
+            return all children then start walking up the tree towards the root.
+            At each parent node we return all children (excluding already returned
+            nodes).
+            
+            This method is ideal for locating objects in the tree in a way indented
+            a human user.
+            </remarks>
+            <param name="knownParents">List of known parents to stop duplicates</param>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElements">
+            <summary>
+            Enumerate all child elements recursevely.
+            </summary>
+            <remarks>
+            This method will return this objects direct children
+            and finally recursevely return children's children.
+            </remarks>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.EnumerateAllElements(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
+            <summary>
+            Enumerate all child elements recursevely.
+            </summary>
+            <remarks>
+            This method will return this objects direct children
+            and finally recursevely return children's children.
+            </remarks>
+            <param name="knownParents">List of known parents to skip</param>
+            <returns></returns>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.fixup">
+            <summary>
+            Fixup for this data element.  Can be null.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.placement">
+            <summary>
+            Placement for this data element. Can be null.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.transformer">
+            <summary>
+            Transformer for this data element.  Can be null.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.DataElement.relations">
+            <summary>
+            Relations for this data element.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.ReadSizedData(Peach.Core.IO.BitStream,System.Nullable{System.Int64},System.Int64)">
+            <summary>
+            Helper fucntion to obtain a bitstream sized for this element
+            </summary>
+            <param name="data">Source BitStream</param>
+            <param name="size">Length of this element</param>
+            <param name="read">Length of bits already read of this element</param>
+            <returns>BitStream of length 'size - read'</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.isChildOf(Peach.Core.Dom.DataElement,System.String@)">
+            <summary>
+            Determines whether or not a DataElement is a child of this DataElement.
+            Computes the relative name from 'this' to 'dataElement'.  If 'dataElement'
+            is not a child of 'this', the absolute path of 'dataElement' is computed.
+            </summary>
+            <param name="dataElement">The DataElement to test for a child relationship.</param>
+            <param name="relName">String to receive the realitive name of 'dataElement'.</param>
+            <returns>Returns true if 'dataElement' is a child, false otherwise.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElement.isChildOf(Peach.Core.Dom.DataElement)">
+            <summary>
+            Determines whether or not a DataElement is a child of this DataElement.
+            </summary>
+            <param name="dataElement">The DataElement to test for a child relationship.</param>
+            <returns>Returns true if 'dataElement' is a child, false otherwise.</returns>
+        </member>
+        <member name="T:Peach.Core.Dom.DataElementContainer">
+            <summary>
+            Abstract base class for DataElements that contain other
+            data elements.  Such as Block, Choice, or Flags.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElementContainer.evaulateAnalyzers">
+            <summary>
+            Recursively execute analyzers
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElementContainer.ContainsKey(System.String)">
+            <summary>
+            Does container contain child element with name key?
+            </summary>
+            <param name="key">Name of child element to check</param>
+            <returns>Returns true if child exits</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElementContainer.EnumerateAllElements(System.Collections.Generic.List{Peach.Core.Dom.DataElement})">
+            <summary>
+            Enumerate all child elements recursevely.
+            </summary>
+            <remarks>
+            This method will return this objects direct children
+            and finally recursevely return children's children.
+            </remarks>
+            <param name="knownParents">List of known parents to skip</param>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElementContainer.isParentOf(Peach.Core.Dom.DataElement)">
+            <summary>
+            Check if we are a parent of an element.  This is
+            true even if we are not the direct parent, but several
+            layers up.
+            </summary>
+            <param name="element">Element to check</param>
+            <returns>Returns true if we are a parent of element.</returns>
+        </member>
+        <member name="M:Peach.Core.Dom.DataElementContainer.prettyPrint(System.Text.StringBuilder,System.Int32)">
+            <summary>
+            Create a pretty string representation of model from here.
+            </summary>
+            <returns></returns>
+        </member>
         <member name="T:Peach.Core.Dom.DataModel">
             <summary>
             DataModel is just a top level Block.
@@ -2008,11 +1746,6 @@
             <param name="predicate">Selector predicate that returns the element collection</param>
             <returns>The named Dom element or null if not found.</returns>
         </member>
-        <member name="T:Peach.Core.Dom.Number">
-            <summary>
-            A numerical data element.
-            </summary>
-        </member>
         <member name="M:Peach.Core.Dom.Flag.Overlapps(System.Int32,System.Int32)">
             <summary>
             Determines if a flag at position 'position' with size 'size' overlapps this element
@@ -2032,12 +1765,22 @@
             Used to indicate a mutator supports a type of Hint
             </summary>
         </member>
+        <member name="T:Peach.Core.Dom.INamed">
+            <summary>
+            Named object that is part of Peach DOM
+            </summary>
+        </member>
         <member name="T:Peach.Core.Dom.Monitor">
             <summary>
             Monitors are agent modules that can perform a number of tasks such as
             monitoring a target application to detect faults, restarting virtual machines,
             recording network traffic, etc. Custom monitors can easily be created and used along
             with the included monitors.
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Dom.Number">
+            <summary>
+            A numerical data element.
             </summary>
         </member>
         <member name="T:Peach.Core.Dom.OffsetRelation">
@@ -2050,75 +1793,6 @@
             Caluclate the offset in bytes between two data elements.
             </summary>
             <returns>Returns the offset in bits between two elements.  Return can be negative.</returns>
-        </member>
-        <member name="T:Peach.Core.IOrderedDictionary`2">
-            <summary>
-            Represents a generic collection of key/value pairs that are ordered independently of the key and value.
-            </summary>
-            <typeparam name="TKey">The type of the keys in the dictionary</typeparam>
-            <typeparam name="TValue">The type of the values in the dictionary</typeparam>
-        </member>
-        <member name="T:Peach.Core.ITryGetValue`2">
-            <summary>
-            Simple interface that exposes TryGetValue.
-            Useful for generic functions that want to use
-            NamedCollection and OrderedDictionary
-            </summary>
-            <typeparam name="TKey"></typeparam>
-            <typeparam name="TValue"></typeparam>
-        </member>
-        <member name="M:Peach.Core.IOrderedDictionary`2.Insert(System.Int32,`0,`1)">
-            <summary>
-            Inserts a new entry into the <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> collection with the specified key and value at the specified index.
-            </summary>
-            <param name="index">The zero-based index at which the element should be inserted.</param>
-            <param name="key">The key of the entry to add.</param>
-            <param name="value">The value of the entry to add. The value can be <null/> if the type of the values in the dictionary is a reference type.</param>
-            <exception cref="T:System.ArgumentOutOfRangeException"><paramref name="index"/> is less than 0.<br/>
-            -or-<br/>
-            <paramref name="index"/> is greater than <see cref="P:System.Collections.ICollection.Count"/>.</exception>
-            <exception cref="T:System.ArgumentException">An element with the same key already exists in the <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see>.</exception>
-            <exception cref="T:System.NotSupportedException">The <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> is read-only.<br/>
-            -or-<br/>
-            The <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> has a fized size.</exception>
-        </member>
-        <member name="M:Peach.Core.IOrderedDictionary`2.IndexOfKey(`0)">
-            <summary>
-            Returns the zero-based index of the specified key in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>
-            </summary>
-            <param name="key">The key to locate in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see></param>
-            <returns>The zero-based index of <paramref name="key"/>, if <paramref name="key"/> is found in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>; otherwise, -1</returns>
-            <remarks>This method performs a linear search; therefore it has a cost of O(n) at worst.</remarks>
-        </member>
-        <member name="P:Peach.Core.IOrderedDictionary`2.Item(System.Int32)">
-            <summary>
-            Gets or sets the value at the specified index.
-            </summary>
-            <param name="index">The zero-based index of the value to get or set.</param>
-            <value>The value of the item at the specified index.</value>
-            <exception cref="T:System.ArgumentOutOfRangeException"><paramref name="index"/> is less than 0.<br/>
-            -or-<br/>
-            <paramref name="index"/> is equal to or greater than <see cref="P:System.Collections.ICollection.Count"/>.</exception>
-        </member>
-        <member name="T:Peach.Core.OrderedDictionary`2">
-            <summary>
-            Represents a generic collection of key/value pairs that are ordered independently of the key and value.
-            </summary>
-            <typeparam name="TKey">The type of the keys in the dictionary</typeparam>
-            <typeparam name="TValue">The type of the values in the dictionary</typeparam>
-        </member>
-        <member name="M:Peach.Core.OrderedDictionary`2.#ctor">
-            <summary>
-            Initializes a new instance of the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see> class.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.OrderedDictionary`2.IndexOfKey(`0)">
-            <summary>
-            Returns the zero-based index of the specified key in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>
-            </summary>
-            <param name="key">The key to locate in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see></param>
-            <returns>The zero-based index of <paramref name="key"/>, if <paramref name="key"/> is found in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>; otherwise, -1</returns>
-            <remarks>This method performs a linear search; therefore it has a cost of O(n) at worst.</remarks>
         </member>
         <member name="T:Peach.Core.Dom.Padding">
             <summary>
@@ -2151,6 +1825,69 @@
             Hints are attached to data elements providing information
             for mutators.
             </summary>
+        </member>
+        <member name="T:Peach.Core.Dom.Relation">
+            <summary>
+            Base class for all data element relations
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Dom.Relation.ExpressionGet">
+            <summary>
+            Expression that is run when getting the value.
+            </summary>
+            <remarks>
+            This expression is only run when the data cracker
+            has identified a size relation exists and is getting
+            the value from the "from" side of the relation.
+            
+            The expressionGet will only get executed when direcly calling
+            the Relation.GetValue() method directly.  It is not called from
+            DataElement by design.
+            </remarks>
+        </member>
+        <member name="P:Peach.Core.Dom.Relation.ExpressionSet">
+            <summary>
+            Expression that is run when setting the value.
+            </summary>
+            <remarks>
+            This expression can be called numerouse times.  It will be
+            executed any time the attached data element re-generates it's
+            value (internal or real).
+            
+            The ExpressionSet is executed typically from DataElement.GenerateInteralValue() via
+            Relation.CalculateFromValue().  As such this expression should limit the amount of
+            time intensive tasks it performs.
+            </remarks>
+        </member>
+        <member name="M:Peach.Core.Dom.Relation.CalculateFromValue">
+            <summary>
+            Calculate the new From value based on Of
+            </summary>
+            <remarks>
+            This method is called every time our attached DataElement re-generates it's
+            value by calling DataElement.GenerateInteralValue().
+            </remarks>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Dom.Relation.GetValue">
+            <summary>
+            Get value from our "from" side.
+            </summary>
+            <remarks>
+            Gets the value from our "from" side and run it through expressionGet (if set).
+            This method is only called by the DataCracker and never from DataElement.
+            </remarks>
+        </member>
+        <member name="M:Peach.Core.Dom.Relation.SetValue(Peach.Core.Variant)">
+            <summary>
+            Set value on from side
+            </summary>
+            <remarks>
+            I'm not sure this method is used anymore.  It's been replaced by CalculateFromValue.
+            
+            TODO - Remove me?
+            </remarks>
+            <param name="value"></param>
         </member>
         <member name="T:Peach.Core.Dom.RelationAttribute">
             <summary>
@@ -2243,22 +1980,6 @@
             one or more Action.  As Actions are executed the data can be moved between them as needed.
             </summary>
         </member>
-        <member name="M:Peach.Core.Dom.StateModel.SaveData(System.String,Peach.Core.IO.BitwiseStream)">
-            <summary>
-            Saves the data produced/consumed by an action for future logging.
-            </summary>
-            <param name="name"></param>
-            <param name="value"></param>
-        </member>
-        <member name="M:Peach.Core.Dom.StateModel.Run(Peach.Core.RunContext)">
-            <summary>
-            Start running the State Machine
-            </summary>
-            <remarks>
-            This will start the initial State.
-            </remarks>
-            <param name="context"></param>
-        </member>
         <member name="P:Peach.Core.Dom.StateModel.schemaGodel">
             <summary>
             Currently unused.  Exists for schema generation.
@@ -2298,6 +2019,22 @@
             <summary>
             StateModel has finished executing.
             </summary>
+        </member>
+        <member name="M:Peach.Core.Dom.StateModel.SaveData(System.String,Peach.Core.IO.BitwiseStream)">
+            <summary>
+            Saves the data produced/consumed by an action for future logging.
+            </summary>
+            <param name="name"></param>
+            <param name="value"></param>
+        </member>
+        <member name="M:Peach.Core.Dom.StateModel.Run(Peach.Core.RunContext)">
+            <summary>
+            Start running the State Machine
+            </summary>
+            <remarks>
+            This will start the initial State.
+            </remarks>
+            <param name="context"></param>
         </member>
         <member name="F:Peach.Core.Dom.StringType.ascii">
             <summary>
@@ -2376,6 +2113,11 @@
             Mark state model/data models as mutable at runtime.
             </summary>
         </member>
+        <member name="T:Peach.Core.Dom.ExcludeMutable">
+            <summary>
+            Mark state model/data models as non-mutable at runtime.
+            </summary>
+        </member>
         <member name="T:Peach.Core.Dom.MarkMutable">
             <summary>
             Mark state model/data models as mutable true/false at runtime.
@@ -2391,34 +2133,12 @@
             Xpath to elements to mark as mutable/non-mutable.
             </summary>
         </member>
-        <member name="T:Peach.Core.Dom.ExcludeMutable">
-            <summary>
-            Mark state model/data models as non-mutable at runtime.
-            </summary>
-        </member>
         <member name="T:Peach.Core.Dom.Test">
             <summary>
             Define a test to run. Currently a test is defined as a combination of a
             Template and optionally a Data set. In the future this will expand to include a state model,
             defaults for generation, etc.
             </summary>
-        </member>
-        <member name="F:Peach.Core.Dom.Test.includedMutators">
-            <summary>
-            List of mutators to include in run
-            </summary>
-            <remarks>
-            If exclude is empty, and this collection contains values, then remove all mutators and only
-            include these.
-            </remarks>
-        </member>
-        <member name="F:Peach.Core.Dom.Test.excludedMutators">
-            <summary>
-            List of mutators to exclude from run
-            </summary>
-            <remarks>
-            If include is empty then use all mutators excluding those in this list.
-            </remarks>
         </member>
         <member name="P:Peach.Core.Dom.Test.name">
             <summary>
@@ -2481,6 +2201,23 @@
             <summary>
             Currently unused.  Exists for schema generation.
             </summary>
+        </member>
+        <member name="F:Peach.Core.Dom.Test.includedMutators">
+            <summary>
+            List of mutators to include in run
+            </summary>
+            <remarks>
+            If exclude is empty, and this collection contains values, then remove all mutators and only
+            include these.
+            </remarks>
+        </member>
+        <member name="F:Peach.Core.Dom.Test.excludedMutators">
+            <summary>
+            List of mutators to exclude from run
+            </summary>
+            <remarks>
+            If include is empty then use all mutators excluding those in this list.
+            </remarks>
         </member>
         <member name="T:Peach.Core.Dom.XPath.PeachXPathNavigator">
             <summary>
@@ -2559,33 +2296,70 @@
             XML Namespace for element
             </summary>
         </member>
+        <member name="T:Peach.Core.IOrderedDictionary`2">
+            <summary>
+            Represents a generic collection of key/value pairs that are ordered independently of the key and value.
+            </summary>
+            <typeparam name="TKey">The type of the keys in the dictionary</typeparam>
+            <typeparam name="TValue">The type of the values in the dictionary</typeparam>
+        </member>
+        <member name="M:Peach.Core.IOrderedDictionary`2.Insert(System.Int32,`0,`1)">
+            <summary>
+            Inserts a new entry into the <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> collection with the specified key and value at the specified index.
+            </summary>
+            <param name="index">The zero-based index at which the element should be inserted.</param>
+            <param name="key">The key of the entry to add.</param>
+            <param name="value">The value of the entry to add. The value can be <null/> if the type of the values in the dictionary is a reference type.</param>
+            <exception cref="T:System.ArgumentOutOfRangeException"><paramref name="index"/> is less than 0.<br/>
+            -or-<br/>
+            <paramref name="index"/> is greater than <see cref="P:System.Collections.ICollection.Count"/>.</exception>
+            <exception cref="T:System.ArgumentException">An element with the same key already exists in the <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see>.</exception>
+            <exception cref="T:System.NotSupportedException">The <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> is read-only.<br/>
+            -or-<br/>
+            The <see cref="T:IOrderedDictionary`2">IOrderedDictionary&lt;TKey,TValue&gt;</see> has a fized size.</exception>
+        </member>
+        <member name="P:Peach.Core.IOrderedDictionary`2.Item(System.Int32)">
+            <summary>
+            Gets or sets the value at the specified index.
+            </summary>
+            <param name="index">The zero-based index of the value to get or set.</param>
+            <value>The value of the item at the specified index.</value>
+            <exception cref="T:System.ArgumentOutOfRangeException"><paramref name="index"/> is less than 0.<br/>
+            -or-<br/>
+            <paramref name="index"/> is equal to or greater than <see cref="P:System.Collections.ICollection.Count"/>.</exception>
+        </member>
+        <member name="M:Peach.Core.IOrderedDictionary`2.IndexOfKey(`0)">
+            <summary>
+            Returns the zero-based index of the specified key in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>
+            </summary>
+            <param name="key">The key to locate in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see></param>
+            <returns>The zero-based index of <paramref name="key"/>, if <paramref name="key"/> is found in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>; otherwise, -1</returns>
+            <remarks>This method performs a linear search; therefore it has a cost of O(n) at worst.</remarks>
+        </member>
+        <member name="T:Peach.Core.OrderedDictionary`2">
+            <summary>
+            Represents a generic collection of key/value pairs that are ordered independently of the key and value.
+            </summary>
+            <typeparam name="TKey">The type of the keys in the dictionary</typeparam>
+            <typeparam name="TValue">The type of the values in the dictionary</typeparam>
+        </member>
+        <member name="M:Peach.Core.OrderedDictionary`2.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see> class.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.OrderedDictionary`2.IndexOfKey(`0)">
+            <summary>
+            Returns the zero-based index of the specified key in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>
+            </summary>
+            <param name="key">The key to locate in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see></param>
+            <returns>The zero-based index of <paramref name="key"/>, if <paramref name="key"/> is found in the <see cref="T:OrderedDictionary`2">OrderedDictionary&lt;TKey,TValue&gt;</see>; otherwise, -1</returns>
+            <remarks>This method performs a linear search; therefore it has a cost of O(n) at worst.</remarks>
+        </member>
         <member name="T:Peach.Core.Engine">
             <summary>
             The main Peach fuzzing engine!
             </summary>
-        </member>
-        <member name="M:Peach.Core.Engine.startFuzzing(Peach.Core.Dom.Dom,Peach.Core.RunConfiguration)">
-            <summary>
-            Run the default fuzzing run in the specified dom.
-            </summary>
-            <param name="dom"></param>
-            <param name="config"></param>
-        </member>
-        <member name="M:Peach.Core.Engine.startFuzzing(Peach.Core.RunContext)">
-            <summary>
-            Start fuzzing using a RunContext object to provide
-            needed configuration.  This allows the caller to pre-configure
-            any Agents prior to calling the fuzzing engine.
-            </summary>
-            <param name="context">Fuzzing configuration</param>
-        </member>
-        <member name="M:Peach.Core.Engine.runTest(Peach.Core.Dom.Dom,Peach.Core.Dom.Test,Peach.Core.RunContext)">
-            <summary>
-            Run a test case.  Contains main fuzzing loop.
-            </summary>
-            <param name="dom"></param>
-            <param name="test"></param>
-            <param name="context"></param>
         </member>
         <member name="E:Peach.Core.Engine.TestStarting">
             <summary>
@@ -2644,6 +2418,29 @@
             <summary>
             Fired when we know the range of iterations the parallel Test will take.
             </summary>
+        </member>
+        <member name="M:Peach.Core.Engine.startFuzzing(Peach.Core.Dom.Dom,Peach.Core.RunConfiguration)">
+            <summary>
+            Run the default fuzzing run in the specified dom.
+            </summary>
+            <param name="dom"></param>
+            <param name="config"></param>
+        </member>
+        <member name="M:Peach.Core.Engine.startFuzzing(Peach.Core.RunContext)">
+            <summary>
+            Start fuzzing using a RunContext object to provide
+            needed configuration.  This allows the caller to pre-configure
+            any Agents prior to calling the fuzzing engine.
+            </summary>
+            <param name="context">Fuzzing configuration</param>
+        </member>
+        <member name="M:Peach.Core.Engine.runTest(Peach.Core.Dom.Dom,Peach.Core.Dom.Test,Peach.Core.RunContext)">
+            <summary>
+            Run a test case.  Contains main fuzzing loop.
+            </summary>
+            <param name="dom"></param>
+            <param name="test"></param>
+            <param name="context"></param>
         </member>
         <member name="M:Peach.Core.XmlExtensions.AsEnumerable(System.Xml.XmlNodeList)">
             <summary>
@@ -2751,6 +2548,11 @@
             <param name="name">Name of attribute</param>
             <param name="value">Value of attribute</param>
         </member>
+        <member name="P:Peach.Core.Fixup.references">
+            <summary>
+            Returns mapping of ref key to ref value, eg: ("ref1", "DataModel.Emenent_0")
+            </summary>
+        </member>
         <member name="M:Peach.Core.Fixup.fixup(Peach.Core.Dom.DataElement)">
             <summary>
             Perform fixup operation
@@ -2758,25 +2560,10 @@
             <param name="obj">Parent data element</param>
             <returns></returns>
         </member>
-        <member name="P:Peach.Core.Fixup.references">
-            <summary>
-            Returns mapping of ref key to ref value, eg: ("ref1", "DataModel.Emenent_0")
-            </summary>
-        </member>
         <member name="T:Peach.Core.Fixups.Libraries.CiscoCDPChecksum">
             <summary>
             Computes the checksum in Host order for an array of bytes and
             compensates for Cisco off-by-one.
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Fixups.Libraries.InternetChecksum">
-            <summary>
-            Computes the checksum in Host order for an array of bytes
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Fixups.Libraries.InternetFixup">
-            <summary>
-            Base class for internet checksum fixups
             </summary>
         </member>
         <member name="T:Peach.Core.Fixups.Libraries.CRCTool">
@@ -2814,6 +2601,16 @@
             CalcCRCITT is an algorithm found on the web for calculating the CRCITT checksum
             It is included to demonstrate that although it looks different it is the same 
             routine as the crcbitbybit* functions. But it is optimized and preconfigured for CRCITT.
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Fixups.Libraries.InternetChecksum">
+            <summary>
+            Computes the checksum in Host order for an array of bytes
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Fixups.Libraries.InternetFixup">
+            <summary>
+            Base class for internet checksum fixups
             </summary>
         </member>
         <member name="T:Peach.Core.Fixups.ScriptFixup">
@@ -2858,6 +2655,41 @@
             byte arrays.
             </summary>
         </member>
+        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.IsLittleEndian">
+            <summary>
+            Indicates the byte order ("endianess") in which data is converted using this class.
+            </summary>
+            <remarks>
+            Different computer architectures store data using different byte orders. "Big-endian"
+            means the most significant byte is on the left end of a word. "Little-endian" means the 
+            most significant byte is on the right end of a word.
+            </remarks>
+            <returns>true if this converter is little-endian, false otherwise.</returns>
+        </member>
+        <member name="P:Peach.Core.IO.Conversion.BigEndianBitConverter.Endianness">
+            <summary>
+            Indicates the byte order ("endianess") in which data is converted using this class.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.CopyBytesImpl(System.Int64,System.Int32,System.Byte[],System.Int32)">
+            <summary>
+            Copies the specified number of bytes from value to buffer, starting at index.
+            </summary>
+            <param name="value">The value to copy</param>
+            <param name="bytes">The number of bytes to copy</param>
+            <param name="buffer">The buffer to copy the bytes into</param>
+            <param name="index">The index to start at</param>
+        </member>
+        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.FromBytes(System.Byte[],System.Int32,System.Int32)">
+            <summary>
+            Returns a value built from the specified number of bytes from the given buffer,
+            starting at index.
+            </summary>
+            <param name="buffer">The data in byte array format</param>
+            <param name="startIndex">The first index to use</param>
+            <param name="bytesToConvert">The number of bytes to use</param>
+            <returns>The value built from the given bytes</returns>
+        </member>
         <member name="T:Peach.Core.IO.Conversion.EndianBitConverter">
             <summary>
             Equivalent of System.BitConverter, but with either endianness.
@@ -2873,6 +2705,23 @@
             most significant byte is on the right end of a word.
             </remarks>
             <returns>true if this converter is little-endian, false otherwise.</returns>
+        </member>
+        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Endianness">
+            <summary>
+            Indicates the byte order ("endianess") in which data is converted using this class.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Little">
+            <summary>
+            Returns a little-endian bit converter instance. The same instance is
+            always returned.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Big">
+            <summary>
+            Returns a big-endian bit converter instance. The same instance is
+            always returned.
+            </summary>
         </member>
         <member name="M:Peach.Core.IO.Conversion.EndianBitConverter.DoubleToInt64Bits(System.Double)">
             <summary>
@@ -3280,23 +3129,6 @@
             <param name="buffer">The byte array to copy the bytes into</param>
             <param name="index">The first index into the array to copy the bytes into</param>
         </member>
-        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Endianness">
-            <summary>
-            Indicates the byte order ("endianess") in which data is converted using this class.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Little">
-            <summary>
-            Returns a little-endian bit converter instance. The same instance is
-            always returned.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.IO.Conversion.EndianBitConverter.Big">
-            <summary>
-            Returns a big-endian bit converter instance. The same instance is
-            always returned.
-            </summary>
-        </member>
         <member name="T:Peach.Core.IO.Conversion.EndianBitConverter.Int32SingleUnion">
             <summary>
             Union used solely for the equivalent of DoubleToInt64Bits and vice versa.
@@ -3334,41 +3166,6 @@
             Returns the value of the instance as a floating point number.
             </summary>
         </member>
-        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.IsLittleEndian">
-            <summary>
-            Indicates the byte order ("endianess") in which data is converted using this class.
-            </summary>
-            <remarks>
-            Different computer architectures store data using different byte orders. "Big-endian"
-            means the most significant byte is on the left end of a word. "Little-endian" means the 
-            most significant byte is on the right end of a word.
-            </remarks>
-            <returns>true if this converter is little-endian, false otherwise.</returns>
-        </member>
-        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.CopyBytesImpl(System.Int64,System.Int32,System.Byte[],System.Int32)">
-            <summary>
-            Copies the specified number of bytes from value to buffer, starting at index.
-            </summary>
-            <param name="value">The value to copy</param>
-            <param name="bytes">The number of bytes to copy</param>
-            <param name="buffer">The buffer to copy the bytes into</param>
-            <param name="index">The index to start at</param>
-        </member>
-        <member name="M:Peach.Core.IO.Conversion.BigEndianBitConverter.FromBytes(System.Byte[],System.Int32,System.Int32)">
-            <summary>
-            Returns a value built from the specified number of bytes from the given buffer,
-            starting at index.
-            </summary>
-            <param name="buffer">The data in byte array format</param>
-            <param name="startIndex">The first index to use</param>
-            <param name="bytesToConvert">The number of bytes to use</param>
-            <returns>The value built from the given bytes</returns>
-        </member>
-        <member name="P:Peach.Core.IO.Conversion.BigEndianBitConverter.Endianness">
-            <summary>
-            Indicates the byte order ("endianess") in which data is converted using this class.
-            </summary>
-        </member>
         <member name="T:Peach.Core.IO.Conversion.Endianness">
             <summary>
             Endianness of a converter
@@ -3401,6 +3198,11 @@
             </remarks>
             <returns>true if this converter is little-endian, false otherwise.</returns>
         </member>
+        <member name="P:Peach.Core.IO.Conversion.LittleEndianBitConverter.Endianness">
+            <summary>
+            Indicates the byte order ("endianess") in which data is converted using this class.
+            </summary>
+        </member>
         <member name="M:Peach.Core.IO.Conversion.LittleEndianBitConverter.CopyBytesImpl(System.Int64,System.Int32,System.Byte[],System.Int32)">
             <summary>
             Copies the specified number of bytes from value to buffer, starting at index.
@@ -3419,11 +3221,6 @@
             <param name="startIndex">The first index to use</param>
             <param name="bytesToConvert">The number of bytes to use</param>
             <returns>The value built from the given bytes</returns>
-        </member>
-        <member name="P:Peach.Core.IO.Conversion.LittleEndianBitConverter.Endianness">
-            <summary>
-            Indicates the byte order ("endianess") in which data is converted using this class.
-            </summary>
         </member>
         <member name="T:Peach.Core.IWeighted">
             <summary>
@@ -3449,12 +3246,6 @@
         <member name="T:Peach.Core.Logger">
             <summary>
             A logging mechanism for fuzzing runs.
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Watcher">
-            <summary>
-            Watches the Peach Engine events.  This is how to 
-            add a UI or logging.
             </summary>
         </member>
         <member name="M:Peach.Core.Logger.GetLogPath(Peach.Core.RunContext,System.String)">
@@ -3486,6 +3277,38 @@
             <summary>
             The specific path used to log faults for a given test.
             </summary>
+        </member>
+        <member name="F:Peach.Core.MutationStrategies.RandomStrategy._mutations">
+            <summary>
+            container also contains states if we have mutations
+            we can apply to them.  State names are prefixed with "STATE_" to avoid
+            conflicting with data model names.
+            Use a list to maintain the order this strategy learns about data models
+            </summary>
+        </member>
+        <member name="F:Peach.Core.MutationStrategies.RandomStrategy.switchCount">
+            <summary>
+            How often to switch files.
+            </summary>
+        </member>
+        <member name="F:Peach.Core.MutationStrategies.RandomStrategy.maxFieldsToMutate">
+            <summary>
+            Maximum number of fields to mutate at once.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.MutationStrategies.RandomStrategy.MutateChangingState(Peach.Core.Dom.State)">
+            <summary>
+            Allows mutation strategy to affect state change.
+            </summary>
+            <param name="state"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.MutationStrategies.Sequential.MutateChangingState(Peach.Core.Dom.State)">
+            <summary>
+            Allows mutation strategy to affect state change.
+            </summary>
+            <param name="state"></param>
+            <returns></returns>
         </member>
         <member name="T:Peach.Core.MutationStrategy">
             <summary>
@@ -3527,38 +3350,6 @@
             </remarks>
             <returns></returns>
         </member>
-        <member name="M:Peach.Core.MutationStrategies.Sequential.MutateChangingState(Peach.Core.Dom.State)">
-            <summary>
-            Allows mutation strategy to affect state change.
-            </summary>
-            <param name="state"></param>
-            <returns></returns>
-        </member>
-        <member name="F:Peach.Core.MutationStrategies.RandomStrategy._mutations">
-            <summary>
-            container also contains states if we have mutations
-            we can apply to them.  State names are prefixed with "STATE_" to avoid
-            conflicting with data model names.
-            Use a list to maintain the order this strategy learns about data models
-            </summary>
-        </member>
-        <member name="F:Peach.Core.MutationStrategies.RandomStrategy.switchCount">
-            <summary>
-            How often to switch files.
-            </summary>
-        </member>
-        <member name="F:Peach.Core.MutationStrategies.RandomStrategy.maxFieldsToMutate">
-            <summary>
-            Maximum number of fields to mutate at once.
-            </summary>
-        </member>
-        <member name="M:Peach.Core.MutationStrategies.RandomStrategy.MutateChangingState(Peach.Core.Dom.State)">
-            <summary>
-            Allows mutation strategy to affect state change.
-            </summary>
-            <param name="state"></param>
-            <returns></returns>
-        </member>
         <member name="T:Peach.Core.Mutator">
             <summary>
             Base class for Mutators.
@@ -3595,6 +3386,13 @@
             <param name="obj">State to check</param>
             <returns>True if object is supported, else False</returns>
         </member>
+        <member name="P:Peach.Core.Mutator.count">
+            <summary>
+            Returns the total number of mutations this
+            mutator is able to perform.
+            </summary>
+            <returns>Returns number of mutations mutater can generate.</returns>
+        </member>
         <member name="M:Peach.Core.Mutator.sequentialMutation(Peach.Core.Dom.DataElement)">
             <summary>
             Perform a sequential mutation.
@@ -3613,13 +3411,6 @@
             </summary>
             <param name="obj"></param>
             <returns></returns>
-        </member>
-        <member name="P:Peach.Core.Mutator.count">
-            <summary>
-            Returns the total number of mutations this
-            mutator is able to perform.
-            </summary>
-            <returns>Returns number of mutations mutater can generate.</returns>
         </member>
         <member name="T:Peach.Core.MutatorAttribute">
             <summary>
@@ -3647,6 +3438,15 @@
             </remarks>
             <param name="max">Max index</param>
             <returns></returns>
+        </member>
+        <member name="T:Peach.Core.ITryGetValue`2">
+            <summary>
+            Simple interface that exposes TryGetValue.
+            Useful for generic functions that want to use
+            NamedCollection and OrderedDictionary
+            </summary>
+            <typeparam name="TKey"></typeparam>
+            <typeparam name="TValue"></typeparam>
         </member>
         <member name="T:Peach.Core.NamedCollection`1">
             <summary>
@@ -3755,6 +3555,12 @@
             <param name="value">String value to convert.</param>
             <returns></returns>
         </member>
+        <member name="T:Peach.Core.PeachException">
+            <summary>
+            Unrecoverable error.  Causes Peach to exit with an error
+            message, but no stack trace.
+            </summary>
+        </member>
         <member name="T:Peach.Core.RedoIterationException">
             <summary>
             Thrown to cause the Peach Engine to re-run
@@ -3791,13 +3597,6 @@
             If unable to parse the current XML, just return null.
             </remarks>
         </member>
-        <member name="M:Peach.Core.PitParsableAttribute.#ctor(System.String)">
-            <summary>
-            Indicate a class implements methods required
-            to support PIT Parsing.
-            </summary>
-            <param name="xmlElementName">XML element name that corresponds to this type.</param>
-        </member>
         <member name="P:Peach.Core.PitParsableAttribute.xmlElementName">
             <summary>
             XML element name that corresponds to this type.
@@ -3807,6 +3606,13 @@
             <summary>
             Is this a top level XML element.
             </summary>
+        </member>
+        <member name="M:Peach.Core.PitParsableAttribute.#ctor(System.String)">
+            <summary>
+            Indicate a class implements methods required
+            to support PIT Parsing.
+            </summary>
+            <param name="xmlElementName">XML element name that corresponds to this type.</param>
         </member>
         <member name="T:Peach.Core.Platform">
             <summary>
@@ -3854,6 +3660,188 @@
             <param name="data">String containing single cookie</param>
             <returns></returns>
         </member>
+        <member name="T:Peach.Core.Publisher">
+            <summary>
+            Publishers are I/O interfaces for Peach.  They glue the actions
+            in a state model to the target interface.  Publishers can be 
+            stream based such as files or sockets, and also call based like
+            COM and shared libraries.  They can also be hybrids using both
+            stream and call based methods to make more complex publishers.
+            
+            Multiple publishers can be used in a single state model to allow
+            for more complex opertions such as writeing to the registry and
+            then calling an RPC method.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Publisher.Test">
+            <summary>
+            The top level test object.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Publisher.Iteration">
+            <summary>
+            Gets/sets the current fuzzing iteration.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Publisher.IsControlIteration">
+            <summary>
+            Gets/sets if the current iteration is a control iteration.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Publisher.Result">
+            <summary>
+            Get the result value (if any).
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnStart">
+            <summary>
+            Called when the publisher is started.  This method will be called
+            once per fuzzing "Session", not on every iteration.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnStop">
+            <summary>
+            Called when the publisher is stopped.  This method will be called
+            once per fuzzing "Session", not on every iteration.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnOpen">
+            <summary>
+            Open or connect to a resource.  Will be called
+            automatically if not called specifically.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnClose">
+            <summary>
+            Close a resource.  Will be called automatically when
+            state model exists.  Can also be called explicitly when
+            needed.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnAccept">
+            <summary>
+            Accept an incoming connection.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnCall(System.String,System.Collections.Generic.List{Peach.Core.Dom.ActionParameter})">
+            <summary>
+            Call a method on the Publishers resource
+            </summary>
+            <param name="method">Name of method to call</param>
+            <param name="args">Arguments to pass</param>
+            <returns>Returns resulting data</returns>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnSetProperty(System.String,Peach.Core.Variant)">
+            <summary>
+            Set a property on the Publishers resource.
+            </summary>
+            <param name="property">Name of property to set</param>
+            <param name="value">Value to set on property</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnGetProperty(System.String)">
+            <summary>
+            Get value of a property exposed by Publishers resource
+            </summary>
+            <param name="property">Name of property</param>
+            <returns>Returns value of property</returns>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnOutput(Peach.Core.IO.BitwiseStream)">
+            <summary>
+            Send data
+            </summary>
+            <param name="data">Data to send/write</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.OnInput">
+            <summary>
+            Read data
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.start">
+            <summary>
+            Called to Start publisher.  This action is always performed
+            even if not specifically called.  This method will be called
+            once per fuzzing "Session", not on every iteration.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.stop">
+            <summary>
+            Called to Stop publisher.  This action is always performed
+            even if not specifically called.  This method will be called
+            once per fuzzing "Session", not on every iteration.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.accept">
+            <summary>
+            Accept an incoming connection.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.open">
+            <summary>
+            Open or connect to a resource.  Will be called
+            automatically if not called specifically.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.close">
+            <summary>
+            Close a resource.  Will be called automatically when
+            state model exists.  Can also be called explicitly when
+            needed.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.call(System.String,System.Collections.Generic.List{Peach.Core.Dom.ActionParameter})">
+            <summary>
+            Call a method on the Publishers resource
+            </summary>
+            <param name="method">Name of method to call</param>
+            <param name="args">Arguments to pass</param>
+            <returns>Returns resulting data</returns>
+        </member>
+        <member name="M:Peach.Core.Publisher.setProperty(System.String,Peach.Core.Variant)">
+            <summary>
+            Set a property on the Publishers resource.
+            </summary>
+            <param name="property">Name of property to set</param>
+            <param name="value">Value to set on property</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.getProperty(System.String)">
+            <summary>
+            Get value of a property exposed by Publishers resource
+            </summary>
+            <param name="property">Name of property</param>
+            <returns>Returns value of property</returns>
+        </member>
+        <member name="M:Peach.Core.Publisher.output(Peach.Core.IO.BitwiseStream)">
+            <summary>
+            Send data
+            </summary>
+            <param name="data">Data to send/write</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.input">
+            <summary>
+            Read data
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Publisher.WantBytes(System.Int64)">
+            <summary>
+            Blocking stream based publishers override this to wait
+            for a certian amount of bytes to be available for reading.
+            </summary>
+            <param name="count">The requested byte count</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.output(Peach.Core.Dom.DataModel)">
+            <summary>
+            Send data model
+            </summary>
+            <param name="dataModel">DataModel to send/write</param>
+        </member>
+        <member name="M:Peach.Core.Publisher.PadBits(Peach.Core.IO.BitwiseStream)">
+            <summary>
+            Ensures that the data stream length is in full bytes
+            by padding with up to 7 bits of '0'
+            </summary>
+            <param name="data">Stream of bits</param>
+            <returns>Stream of bits padded to a byte boundary</returns>
+        </member>
         <member name="T:Peach.Core.PublisherAttribute">
             <summary>
             Used to indicate a class is a valid Publisher and 
@@ -3869,12 +3857,6 @@
             Most derived classes should only need to override OnOpen()
             and in the implementation open _client and call StartClient()
             to begin async reads from _client to _buffer.
-            </summary>
-        </member>
-        <member name="T:Peach.Core.Publishers.StreamPublisher">
-            <summary>
-            Helper class for creating stream based publishers.
-            Derived classes should only need to override OnOpen and OnClose
             </summary>
         </member>
         <member name="M:Peach.Core.Publishers.HttpPublisher.OnOutput(Peach.Core.IO.BitwiseStream)">
@@ -3894,20 +3876,6 @@
             Mac raw sockets don't support TCP or UDP receptions.
             See the "b. FreeBSD" section at: http://sock-raw.org/papers/sock_raw
             </remarks>
-        </member>
-        <member name="M:Peach.Core.Publishers.SocketPublisher.GetScopeId(System.Net.IPAddress)">
-            <summary>
-            Resolves the ScopeId for a Link-Local IPv6 address
-            </summary>
-            <param name="ip"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Peach.Core.Publishers.SocketPublisher.GetLocalIp(System.Net.IPEndPoint)">
-            <summary>
-            Returns the local ip that should be used to talk to 'remote'
-            </summary>
-            <param name="remote"></param>
-            <returns></returns>
         </member>
         <member name="T:Peach.Core.Publishers.RawIPv4Publisher">
             <summary>
@@ -3934,6 +3902,31 @@
             Perform our remoting call with a forced timeout.
             </summary>
             <param name="method"></param>
+        </member>
+        <member name="M:Peach.Core.Publishers.SocketPublisher.GetScopeId(System.Net.IPAddress)">
+            <summary>
+            Resolves the ScopeId for a Link-Local IPv6 address
+            </summary>
+            <param name="ip"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Peach.Core.Publishers.SocketPublisher.GetLocalIp(System.Net.IPEndPoint)">
+            <summary>
+            Returns the local ip that should be used to talk to 'remote'
+            </summary>
+            <param name="remote"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Peach.Core.Publishers.StreamPublisher">
+            <summary>
+            Helper class for creating stream based publishers.
+            Derived classes should only need to override OnOpen and OnClose
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Publishers.WebServiceInvoker.AvailableServices">
+            <summary>
+            Text description of the available services within this web service.
+            </summary>
         </member>
         <member name="M:Peach.Core.Publishers.WebServiceInvoker.#ctor(System.Uri)">
             <summary>
@@ -3980,11 +3973,6 @@
             </summary>
             <param name="webServiceUri">Location of WSDL.</param>
             <returns>A web service assembly.</returns>
-        </member>
-        <member name="P:Peach.Core.Publishers.WebServiceInvoker.AvailableServices">
-            <summary>
-            Text description of the available services within this web service.
-            </summary>
         </member>
         <member name="M:Peach.Core.Random.Shuffle``1(``0[])">
             <summary>
@@ -4063,11 +4051,6 @@
             Date and time of run (used by logger)
             </summary>
         </member>
-        <member name="F:Peach.Core.RunConfiguration.shouldStop">
-            <summary>
-            Called every iteration by the engine to check if it should stop
-            </summary>
-        </member>
         <member name="P:Peach.Core.RunConfiguration.randomSeed">
             <summary>
             Random number generator SEED
@@ -4092,9 +4075,20 @@
             Function that returns true if the engine should stop
             </summary>
         </member>
+        <member name="F:Peach.Core.RunConfiguration.shouldStop">
+            <summary>
+            Called every iteration by the engine to check if it should stop
+            </summary>
+        </member>
         <member name="T:Peach.Core.RunContext">
             <summary>
             Contains state information regarding the current fuzzing run.
+            </summary>
+        </member>
+        <member name="E:Peach.Core.RunContext.CollectFaults">
+            <summary>
+            This event is triggered after an interation has occured to allow
+            collection of faults into RunContext.faults collection.
             </summary>
         </member>
         <member name="F:Peach.Core.RunContext.config">
@@ -4261,12 +4255,6 @@
             Initializes to 1, then multiply against reproducingSkipMultiple
             </remarks>
         </member>
-        <member name="E:Peach.Core.RunContext.CollectFaults">
-            <summary>
-            This event is triggered after an interation has occured to allow
-            collection of faults into RunContext.faults collection.
-            </summary>
-        </member>
         <member name="T:Peach.Core.FaultType">
             <summary>
             Type of fault
@@ -4275,6 +4263,11 @@
         <member name="T:Peach.Core.Fault">
             <summary>
             Fault detected during fuzzing run
+            </summary>
+        </member>
+        <member name="T:Peach.Core.Fault.Data">
+            <summary>
+            Data contained in fault.
             </summary>
         </member>
         <member name="F:Peach.Core.Fault.iteration">
@@ -4363,11 +4356,6 @@
             List of all states run when fault was detected.
             </summary>
         </member>
-        <member name="T:Peach.Core.Fault.Data">
-            <summary>
-            Data contained in fault.
-            </summary>
-        </member>
         <member name="T:Peach.Core.Runtime.Program">
             <summary>
             Command line interface for Peach 3.  Mostly backwards compatable with
@@ -4386,17 +4374,6 @@
             </remarks>
             <param name="level"></param>
         </member>
-        <member name="M:Peach.Core.Runtime.Program.AddCustomOptions(Peach.Core.Runtime.OptionSet)">
-            <summary>
-            Override to add custom options
-            </summary>
-            <param name="options"></param>
-        </member>
-        <member name="M:Peach.Core.Runtime.Program.Syntax">
-            <summary>
-            Override to change syntax message.
-            </summary>
-        </member>
         <member name="P:Peach.Core.Runtime.Program.Copyright">
             <summary>
             Copyright message
@@ -4410,6 +4387,17 @@
         <member name="P:Peach.Core.Runtime.Program.ErrorOnArchitecture">
             <summary>
             Error on 64 vs 32bit missmatch? Override to change.
+            </summary>
+        </member>
+        <member name="M:Peach.Core.Runtime.Program.AddCustomOptions(Peach.Core.Runtime.OptionSet)">
+            <summary>
+            Override to add custom options
+            </summary>
+            <param name="options"></param>
+        </member>
+        <member name="M:Peach.Core.Runtime.Program.Syntax">
+            <summary>
+            Override to change syntax message.
             </summary>
         </member>
         <member name="T:Peach.Core.Scripting">
@@ -4478,11 +4466,6 @@
             It is used to randomly chose two characters for use in the encryption.
             </value>
         </member>
-        <member name="F:Peach.Core.Transformers.Crypto.UnixCryptTool.m_desIterations">
-            <value>
-            Marks the size of the dynamically created schedule lookup-table.
-            </value>
-        </member>
         <member name="F:Peach.Core.Transformers.Crypto.UnixCryptTool.m_saltTranslation">
             <value>
             A lookup-table, presumably filled with some sort of encryption key. 
@@ -4512,6 +4495,11 @@
             A lookup-table filled with printable characters.
             It is used to make sure the encrypted password contains only printable characters. It is filled with
             ASCII characters 46 - 122 (from the dot (.) untill (including) the lowercase 'z').
+            </value>
+        </member>
+        <member name="F:Peach.Core.Transformers.Crypto.UnixCryptTool.m_desIterations">
+            <value>
+            Marks the size of the dynamically created schedule lookup-table.
             </value>
         </member>
         <member name="M:Peach.Core.Transformers.Crypto.UnixCryptTool.FourBytesToInt(System.Byte[],System.UInt32)">
@@ -4716,6 +4704,12 @@
             </summary>
             <param name="v">Variant to cast</param>
             <returns>byte[] representation of value</returns>
+        </member>
+        <member name="T:Peach.Core.Watcher">
+            <summary>
+            Watches the Peach Engine events.  This is how to 
+            add a UI or logging.
+            </summary>
         </member>
         <member name="T:Peach.Core.Xml.Defaults">
             <summary>
@@ -5097,22 +5091,6 @@
             Specifies a set of default data values for a template.
             </summary>
         </member>
-        <member name="P:Peach.Core.Xsd.Data.refData">
-            <summary>
-            Name of other data template to reference.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Xsd.Data.name">
-            <summary>
-            Name of the data template.
-            </summary>
-        </member>
-        <member name="P:Peach.Core.Xsd.Data.fileName">
-            <summary>
-            Use contents of file to populate data model.
-            Peach will try and crack the file  based on the data model.
-            </summary>
-        </member>
         <member name="T:Peach.Core.Xsd.Data.Field">
             <summary>
             Specifies a value for a field in a template.
@@ -5132,6 +5110,22 @@
         <member name="P:Peach.Core.Xsd.Data.Field.valueType">
             <summary>
             Format of value attribute.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Xsd.Data.refData">
+            <summary>
+            Name of other data template to reference.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Xsd.Data.name">
+            <summary>
+            Name of the data template.
+            </summary>
+        </member>
+        <member name="P:Peach.Core.Xsd.Data.fileName">
+            <summary>
+            Use contents of file to populate data model.
+            Peach will try and crack the file  based on the data model.
             </summary>
         </member>
         <member name="M:Peach.Core.Xsd.Extensions.GetAttributes``1(System.Reflection.MemberInfo)">

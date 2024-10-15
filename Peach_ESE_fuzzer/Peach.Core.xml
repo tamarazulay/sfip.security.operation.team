@@ -1231,6 +1231,11 @@
             Indicates the length is specified in units of characters.
             </summary>
         </member>
+        <member name="F:Peach.Core.Dom.LengthType.Dword">
+            <summary>
+            Indicates the length is specified in dwords.
+            </summary>
+        </member>
         <member name="F:Peach.Core.Dom.ValueType.String">
             <summary>
             Regular string. C style &quot;\&quot; escaping can be used such as: \r, \n, \t, and \\.
