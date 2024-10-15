@@ -285,6 +285,11 @@ such as \xNN, \r, \n, etc.</xs:documentation>
               <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
             </xs:annotation>
           </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
@@ -372,6 +377,11 @@ An example is "[1,2,3,4]" which would evaluate to a python list.</xs:documentati
             <xs:annotation>
               <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
             </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
           </xs:enumeration>
         </xs:restriction>
       </xs:simpleType>
@@ -548,6 +558,11 @@ An example is "[1,2,3,4]" which would evaluate to a python list.</xs:documentati
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -637,6 +652,11 @@ An example is "[1,2,3,4]" which would evaluate to a python list.</xs:documentati
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -1088,6 +1108,11 @@ for mutators.</xs:documentation>
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+            <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+            </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -1217,6 +1242,11 @@ for mutation by the mutators.</xs:documentation>
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -1612,6 +1642,11 @@ etc.</xs:documentation>
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -1712,6 +1747,11 @@ An example is "[1,2,3,4]" which would evaluate to a python list.</xs:documentati
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
@@ -1802,6 +1842,11 @@ An example is "[1,2,3,4]" which would evaluate to a python list.</xs:documentati
                 <xs:documentation>Indicates the length is specified in units of characters.</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
+          <xs:enumeration value="dword">
+              <xs:annotation>
+                <xs:documentation>Indicates the length is specified in units of dwords.</xs:documentation>
+              </xs:annotation>
+          </xs:enumeration>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
