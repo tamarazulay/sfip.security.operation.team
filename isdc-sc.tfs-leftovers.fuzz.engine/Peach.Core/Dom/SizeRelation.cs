@@ -97,8 +97,12 @@ namespace Peach.Core.Dom
 
 				if (lengthType == LengthType.Bytes)
 					size = size * 8;
+				else if (lengthType == LengthType.Dword)
+					size = size * 8 * 4;
+                
 
-				return size;
+
+                return size;
 			}
 			finally
 			{
@@ -137,7 +141,22 @@ namespace Peach.Core.Dom
 
 					size = size / 8;
 				}
-				else
+				else if (lengthType == LengthType.Dword)
+                {
+                    if (_expressionSet != null)
+                    {
+                        Dictionary<string, object> state = new Dictionary<string, object>();
+                        state["size"] = size / 8 /4;
+                        state["value"] = size / 8 /4;
+                        state["self"] = From;
+
+                        object newValue = Scripting.EvalExpression(_expressionSet, state);
+                        size = Convert.ToInt64(newValue) * 8 * 4 ;
+                    }
+
+                    size = size / 8 / 4;
+                }
+                else
 				{
 					if (_expressionSet != null)
 					{

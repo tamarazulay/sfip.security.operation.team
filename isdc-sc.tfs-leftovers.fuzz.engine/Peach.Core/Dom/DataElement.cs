@@ -74,7 +74,13 @@ namespace Peach.Core.Dom
 		/// </summary>
 		[XmlEnum("chars")]
 		Chars,
-	}
+
+        /// <summary>
+        /// Indicates the length is specified in dwords.
+        /// </summary>
+        [XmlEnum("dword")]
+        Dword,
+    }
 
 	public enum ValueType
 	{
@@ -649,7 +655,9 @@ namespace Peach.Core.Dom
 							return _length;
 						case LengthType.Bits:
 							return _length;
-						case LengthType.Chars:
+                        case LengthType.Dword:
+                            return _length;
+                        case LengthType.Chars:
 							throw new NotSupportedException("Length type of Chars not supported by DataElement.");
 					}
 				}
@@ -661,7 +669,9 @@ namespace Peach.Core.Dom
 							return Value.Length;
 						case LengthType.Bits:
 							return Value.LengthBits;
-						case LengthType.Chars:
+                        case LengthType.Dword:
+                            return Value.Length;
+                        case LengthType.Chars:
 							throw new NotSupportedException("Length type of Chars not supported by DataElement.");
 					}
 				}
@@ -678,7 +688,10 @@ namespace Peach.Core.Dom
 					case LengthType.Bits:
 						_length = value;
 						break;
-					case LengthType.Chars:
+                    case LengthType.Dword:
+                        _length = value;
+                        break;
+                    case LengthType.Chars:
 						throw new NotSupportedException("Length type of Chars not supported by DataElement.");
 					default:
 						throw new NotSupportedException("Error setting length.");
@@ -701,7 +714,9 @@ namespace Peach.Core.Dom
 						return length * 8;
 					case LengthType.Bits:
 						return length;
-					case LengthType.Chars:
+                    case LengthType.Dword:
+                        return length * 8 * 4 ;
+                    case LengthType.Chars:
 						throw new NotSupportedException("Length type of Chars not supported by DataElement.");
 					default:
 						throw new NotSupportedException("Error calculating lengthAsBits.");
