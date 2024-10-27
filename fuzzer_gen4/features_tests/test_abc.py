@@ -185,6 +185,12 @@ class AbstractTestClass(ABC):
                 if self.data_from_test.host_data.strategy:
                     self.smart_fuzzer_setup.send_smart_fuzzer_strategy(self.soc, self.data_from_test.host_data.strategy)
                 self.ids = self.smart_fuzzer_setup.send_smart_fuzzer_generate_model(self.soc , self.max_data_size)
+        except OSError as err:
+            add_exception_message(f"[TestABC] Exception in connect_to_peach\n{err}")
+            # if error msg is "out of pty devices" we need to exit
+            if "out of pty devices" in str(err):
+                add_exception_message(f"[TestABC] Out of pty devices, exiting...")
+                raise_exit_code()
 
         except Exception as e:
             add_exception_message(f"[TestABC] Exception in pre_test\n{e}")

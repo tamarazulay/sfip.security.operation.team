@@ -103,6 +103,9 @@ class OsseTest(AbstractTestClass):
             time.sleep(3)
             return status
 
+        except OSError as err:
+            raise err
+
         except Exception as err:
             add_exception_message(f"[OsseTest] Exception in execute_test!!!\n {err}")
             return TestStatus.TEST_ERROR
