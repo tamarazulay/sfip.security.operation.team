@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.0
+VERSION=2.2.1
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -36,7 +36,9 @@ declare -a build_commands=(
 )
 
 # Define a list of available manifests
-manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml" "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml" "efwm-ese_soc_ptl_p-base.xml")
+manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml"
+            "efwm-osse_softrom_lnl_m-base.xml" "efwm-ese_soc_lnl_m-base.xml"
+            "efwm-ese_soc_ptl_p-base.xml" "efwm-tdx_ult-base.xml")
 
 print() {
     # Function to echo and log a message
