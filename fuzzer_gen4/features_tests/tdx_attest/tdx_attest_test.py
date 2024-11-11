@@ -1,0 +1,51 @@
+from ..test_abc import *
+
+class TdxAttestTest(AbstractTestClass):
+    def __init__(self, data) -> None:
+        super().__init__(data)
+        self.tdx_attest_path = root_dir_path / 'apps' / 'tdx' / 'tests' / 'bb_e2e' / 'tdx_attest.py'
+
+    def pre_test(self):
+        super().pre_test()
+
+        tdx_attest_utils_path = root_dir_path / 'apps' / 'tdx' / 'tests' / 'utils' / 'tdx_attest_utils.py'
+        if tdx_attest_utils_path.exists():
+            tdx_attest_utils_path.unlink()
+
+        tdx_attest_utils_data_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'tdx' / 'tdx_attest_utils.py'
+        shutil.copy(tdx_attest_utils_data_path, tdx_attest_utils_path)
+
+        with open(self.valid_data_path, 'rb') as f:
+            self.valid_data = f.read()
+
+    def execute_test(self):
+        add_info_message('[spdm_Test] Starting execute SPDM test...')
+        try:            
+            add_info_message(f"{'='*30}New Test Case{'='*30}")
+
+            print(f"valid_data: {self.valid_data}")
+            testcase = self.data_generator.get_next_test_data(orig_data=self.valid_data)
+            print(f"test_case: {testcase}")
+
+            test_case_path = self.simics_logs_path / 'testcase.bin'
+            with open(test_case_path, 'wb') as f:
+                f.write(testcase)
+
+            self.simics_handler.open_simics(extra_args=self.extra_args)
+
+            while self.simics_handler.verify_docker_alive():
+                add_info_message('[spdm_Test] Waiting for ult to finish...')
+                time.sleep(5)
+
+            self.simics_handler.quit_simics()
+
+            if self.monitor.is_crashed():
+                self.crash_flow()
+                add_info_message('[heci_Test] Exiting execute test')
+                return TestStatus.TEST_FAILED
+
+            return TestStatus.TEST_PASSED
+
+        except Exception as e:
+            add_exception_message(f"[heci_Test] Exception in execute_test!!!\n {e}")
+            return TestStatus.TEST_ERROR

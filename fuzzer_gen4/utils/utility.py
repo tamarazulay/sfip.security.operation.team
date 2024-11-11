@@ -26,21 +26,24 @@ class ProjectConfig:
         'mtl_s':        'run_mtl_s.simics',
         'mtl_m':        'run_mtl_m.simics',
         'lnl_m':        'run_lnl_m.simics',
-        'lnl_osse':     'run_lnl_m.simics'
+        'lnl_osse':     'run_lnl_m.simics',
+        'ptl_p':        'run_ptl_p.simics',
     }
 
     ese_env_to_log_file = {
         "standalone": "esesbx.ese.qemu.log",
         "mtl"       : "mtl.ese.qemu.log",
         "lnl_m"     : "lnl.ese.qemu.log",
-        "lnl_osse"  : "lnl.osse.qemu.log"
+        "lnl_osse"  : "lnl.osse.qemu.log",
+        "ptl_p"     : "ptl.ese.qemu.log"
     }
 
     feedback_env_to_cpu = {
         "standalone": "esesbx.ese.processor0.core[0][0]",
         "mtl"       : "esesbx.ese.processor0.core[0][0]",
         "lnl_m"     : "lnl.mb.south.ese.processor0.core[0][0]",
-        "lnl_osse"  : "lnl.mb.south.osse.processor0.core[0][0]"
+        "lnl_osse"  : "lnl.mb.south.osse.processor0.core[0][0]",
+        "ptl_p"     : "ptl.mb.south.ese.processor0.core[0][0]"
     }
 
 class MyRandom:

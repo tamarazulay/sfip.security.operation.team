@@ -49,6 +49,9 @@ def main():
     "feature.layout_pointer_flow.full_flow":        "features_tests.osse_tests.osse_abstract_test.OsseTest",
     "feature.oem_debug_unlock_flow.full_flow":      "features_tests.data_files.debug_unlock_test.DebugUnlockTest",
     "feature.uep_flow.full_flow":                   "features_tests.data_files.uep_test.UepTest",
+    "feature.tdx_cert_chain_flow.full_flow":        "features_tests.tdx_attest.tdx_cert_chain_test.TdxCertChainTest",
+    "feature.tdx_template_flow.full_flow":          "features_tests.tdx_attest.tdx_template_test.TdxTemplateTest",
+    "feature.tdx_certify_key_flow.full_flow":       "features_tests.tdx_attest.tdx_certify_key_test.TdxCertifyKeyTest",
     }
 
     args = parse_args()

@@ -54,6 +54,9 @@ class feature(Enum):
     spdm_get_measurements_unsigned = 22
     spdm_get_measurements_signed = 23
     heci_client_full_message = 24
+    tdx_cert_chain = 25
+    tdx_template = 26
+    tdx_certify_key = 27
 
 class fuzzer_type(Enum):
     """fuzzer_type"""

@@ -1,0 +1,15 @@
+feature: tdx_template
+inject_method:
+  external: bb
+flow: full_flow
+host_data:
+  is_peach: false # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: false
+    is_feedback: false
+    is_simics_feedback: false
+    is_simics_cpp_feedback: false
+    is_semi_smart: false
+
+  is_coverage_cpp_device: true
+  strategy: random

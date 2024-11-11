@@ -45,7 +45,7 @@ class SimicsHandler:
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, spi_image_corrupted=False , port=1235):
+    def open_simics(self, spi_image_corrupted=False, port=1235, extra_args=None):
         """
         Open simics with the given script
         """
@@ -67,6 +67,9 @@ class SimicsHandler:
         add_info_message(f"[SimicsHandler] Simics script: {script}")
         cmd = ['python3', 'start_simics_docker.py', "--container_name", f'{self.root_dir_name}',
                "--script", f'{script}', "--ifwi_path", f'{spi_image}', "--port", str(port)]
+
+        if extra_args:
+            cmd.extend(extra_args)
 
         self.pty, self.tty = pty.openpty()
         self.proc = subprocess.Popen(cmd, cwd=self.working_dir, stdout=self.tty,
