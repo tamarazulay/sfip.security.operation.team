@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.1
+VERSION=2.2.2
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -613,7 +613,7 @@ deploy() {
 
     # Prompt the user for the type of instrumentation to inject
     default_instrument="no_instrument"
-    get_config_or_ask "CONFIG_INSTRUMENT_TYPE" "Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: " "None"
+    get_config_or_ask "CONFIG_INSTRUMENT_TYPE" "Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: " "$default_instrument"
 
 	# Run the PowerShell script using Windows PowerShell and pass the arguments
 	# Construct the command
