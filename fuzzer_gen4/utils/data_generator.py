@@ -24,11 +24,12 @@ class DataGenerator:
         self.test_gen_method = test_gen_method
         self.peach_obj = peach_obj
 
-    def bit_flipping(self, data):
+    def bit_flipping(self, data, verbose=True):
         """Bit flipping data generation method."""
         try:
-            add_info_message(f"[DataGenerator] Before bitflipping data length: {len(data)}")
-            add_info_message(f"[DataGenerator] {data[:200]}{'...' if len(data) > 200 else ''}")
+            if verbose:
+                add_info_message(f"[DataGenerator] Before bitflipping data length: {len(data)}")
+                add_info_message(f"[DataGenerator] {data[:200]}{'...' if len(data) > 200 else ''}")
 
             length = len(data)
 
@@ -65,7 +66,7 @@ class DataGenerator:
 
         return test_case
 
-    def get_next_test_data(self, orig_data=None):
+    def get_next_test_data(self, orig_data=None, verbose=True):
         """Get the next test data based on the method."""
         test_case = None
 
@@ -74,7 +75,7 @@ class DataGenerator:
                 add_exception_message("[DataGenerator] No original data to modify. Exiting fuzzer")
                 sys.exit(1)
 
-            test_case = self.bit_flipping(orig_data)
+            test_case = self.bit_flipping(orig_data, verbose)
 
         else:
             # use peach to get test case

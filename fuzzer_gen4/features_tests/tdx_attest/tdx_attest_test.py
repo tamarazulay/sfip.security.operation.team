@@ -4,6 +4,7 @@ class TdxAttestTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
         self.tdx_attest_path = root_dir_path / 'apps' / 'tdx' / 'tests' / 'bb_e2e' / 'tdx_attest.py'
+        self.testcase_path = self.simics_logs_path / 'testcase.bin'
 
     def pre_test(self):
         super().pre_test()
@@ -18,34 +19,44 @@ class TdxAttestTest(AbstractTestClass):
         with open(self.valid_data_path, 'rb') as f:
             self.valid_data = f.read()
 
+        with open(self.testcase_path, 'wb') as f:
+            f.write(self.valid_data)
+
+        self.simics_handler.open_simics(extra_args=self.extra_args)
+
     def execute_test(self):
-        add_info_message('[spdm_Test] Starting execute SPDM test...')
+        add_info_message('[TdxAttestationTest] Starting execute test...')
         try:            
             add_info_message(f"{'='*30}New Test Case{'='*30}")
 
-            print(f"valid_data: {self.valid_data}")
-            testcase = self.data_generator.get_next_test_data(orig_data=self.valid_data)
-            print(f"test_case: {testcase}")
-
-            test_case_path = self.simics_logs_path / 'testcase.bin'
-            with open(test_case_path, 'wb') as f:
-                f.write(testcase)
-
-            self.simics_handler.open_simics(extra_args=self.extra_args)
-
-            while self.simics_handler.verify_docker_alive():
-                add_info_message('[spdm_Test] Waiting for ult to finish...')
-                time.sleep(5)
-
-            self.simics_handler.quit_simics()
+            # wait for testcase to be used and removed
+            testcase_used = False
+            time_waited = 0
+            interval = 3
+            while not testcase_used:
+                if not self.testcase_path.exists():
+                    testcase_used = True
+                    print('[TdxAttestationTest] Testcase used, continuing test')
+                    break
+                time.sleep(interval)
+                time_waited += interval
+                if time_waited >= 60:
+                    print('[TdxAttestationTest] Timeout waiting for testcase to be used')
+                    print('[TdxAttestationTest] Exiting loop')
+                    return TestStatus.TEST_FAILED
 
             if self.monitor.is_crashed():
                 self.crash_flow()
-                add_info_message('[heci_Test] Exiting execute test')
+                add_info_message('[TdxAttestationTest] Exiting execute test')
                 return TestStatus.TEST_FAILED
+
+            testcase = self.data_generator.get_next_test_data(orig_data=self.valid_data, verbose=False)
+            
+            with open(self.testcase_path, 'wb') as f:
+                f.write(testcase)
 
             return TestStatus.TEST_PASSED
 
         except Exception as e:
-            add_exception_message(f"[heci_Test] Exception in execute_test!!!\n {e}")
+            add_exception_message(f"[TdxAttestationTest] Exception in execute_test!!!\n {e}")
             return TestStatus.TEST_ERROR
