@@ -147,12 +147,12 @@ def send_receive(tdx_msg_req, resp_size):
 def tdx_command(file_path, cmd_id, fuzz=True):
     if fuzz:
         file_path = 'testcase.bin'
-    print('\n\n')
-    print(file_path)
-    print('\n\n')
+
     with open(file_path, 'rb') as f:
         bin_data = f.read()
-    
+
+    print(bin_data[:100])
+
     tdx_heci_msg = build_req_msg_hdr(len(bin_data), cmd_id)
     tdx_heci_msg.payload = (ctypes.c_uint8 * len(bin_data))(*bin_data)
     resp = send_receive(tdx_heci_msg, TDX_ATTEST_RESP_MAX_SIZE)
@@ -172,6 +172,8 @@ def get_cert_chain_payload():
     testcase_path = EFW_BASE / 'simics_logs' / 'testcase.bin'
     with open(testcase_path, 'rb') as f:
         bin_data = f.read()
+
+    print(bin_data[:100])
 
     tdx_heci_msg = build_req_msg_hdr(len(bin_data), CmdId.GET_CERT_CHAIN)
     tdx_heci_msg.payload = (ctypes.c_uint8 * len(bin_data))(*bin_data)
