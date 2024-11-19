@@ -9,6 +9,8 @@ class TdxAttestTest(AbstractTestClass):
     def pre_test(self):
         super().pre_test()
 
+        self.crack_bin = [self.valid_data_path]
+
         cicd_infra_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'cicd_infra'
         base_test_path = cicd_infra_path / 'base_test.py'
         e2e_runner_path = cicd_infra_path / 'run_e2e_test_simics.py'
@@ -45,13 +47,13 @@ class TdxAttestTest(AbstractTestClass):
             while not testcase_used:
                 if not self.testcase_path.exists():
                     testcase_used = True
-                    print('[TdxAttestationTest] Testcase used, continuing test')
+                    add_info_message('[TdxAttestationTest] Testcase used, continuing test')
                     break
                 time.sleep(interval)
                 time_waited += interval
                 if time_waited >= 60:
-                    print('[TdxAttestationTest] Timeout waiting for testcase to be used')
-                    print('[TdxAttestationTest] Exiting loop')
+                    add_info_message('[TdxAttestationTest] Timeout waiting for testcase to be used')
+                    add_info_message('[TdxAttestationTest] Exiting loop')
                     return TestStatus.TEST_FAILED
 
             if self.monitor.is_crashed():

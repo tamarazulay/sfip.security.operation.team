@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\Users\sys_secop\Downloads\peach-3.1.124-win-x86-release\peach.xsd">
+
+	<DataModel name="CERTIFY_KEY_DM"  >
+		<!--<Number name="cmd_id" size="4" signed="false" />
+		<Blob name="reserved" length="1" />
+		<Number name="size" size="4"  signed="false" >
+			<Relation of="CERTIFY_KEY_DM" type="size"/>
+		</Number>-->
+		
+		<!-- REPORTMACSTRUCT -->
+		<Number name="REPORT_TYPE_TYPE" size="8" signed="false" />
+		<Number name="REPORT_TYPE_SUBTYPE" size="8" signed="false" />
+		<Number name="REPORT_TYPE_VERSION" size="8" signed="false" />
+		<Blob name="REPORT_TYPE_RESERVED" length="1" />
+		<Blob name="RESERVED0" length="12" />
+		
+		<Number name="CPU_SVN_PR_RESET_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_Last_Patch_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_SINIT" size="8" signed="false" />
+		<Number name="CPU_SVN_CAN/SCLEAN" size="8" signed="false" />
+		<Number name="CPU_SVN_ACTM_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_PFAT_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_Reserved_for_CXL_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_SEAMLDR_ACM_SVN" size="8" signed="false" />
+		<Number name="CPU_SVN_??" size="8" signed="false" />
+		<Blob name="CPU_SVN_RESERVED" length="6" />
+		<Number name="CPU_SVN_Feature_Byte" size="8" signed="false" />
+		
+		<Blob name="TEE_TCB_INFO_HASH" length="48" />
+		<Blob name="TEE_INFO_HASH" length="48" />
+		<Blob name="REPORTDATA" length="64" />
+		<Blob name="RESERVED2" length="32" />
+		<Blob name="MAC" length="32" />
+		
+		<!-- TEE_TCB_INFO -->
+		<Number name="VALID" size="64" signed="false" />
+		<Number name="TEE_TCB_SVN_MINOR" size="8" signed="false" />
+		<Number name="TEE_TCB_SVN_MAJOR" size="8" signed="false" />
+		<Number name="TEE_TCB_SVN_UPDATE" size="8" signed="false" />
+		<Blob name="TEE_TCB_SVN_RESERVED" length="13" />
+		<Blob name="MRSEAM" length="48" />
+		<Blob name="MRSIGNERSEAM" length="48" />
+		<Number name="ATTRIBUTES" size="64" signed="false" />
+		<Number name="TEE_TCB_SVN2_MINOR" size="8" signed="false" />
+		<Number name="TEE_TCB_SVN2_MAJOR" size="8" signed="false" />
+		<Number name="TEE_TCB_SVN2_UPDATE" size="8" signed="false" />
+		<Blob name="TEE_TCB_SVN2_RESERVED" length="13" />
+		<Blob name="RESERVED3" length="95" />
+		
+		<Blob name="RESERVED4" length="17" />
+		
+		<!-- TEE INFO -->
+		<Number name="ATTRIBUTES2" size="64" signed="false" />
+		<Number name="XFAM" size="64" signed="false" />
+		<Blob name="MRTD" length="48" />
+		<Blob name="MRCONFIGID" length="48" />
+		<Blob name="MROWNER" length="48" />
+		<Blob name="MROWNERCONFIG" length="48" />
+		<Blob name="RTMR0" length="48" />
+		<Blob name="RTMR1" length="48" />
+		<Blob name="RTMR2" length="48" />
+		<Blob name="RTMR3" length="48" />
+		<Blob name="SERVTD_HASH" length="48" />
+		<Blob name="MRSIGROOT" length="48" />
+		<Blob name="MRSIGNER" length="48" />
+		<Blob name="ISVPRODID" length="16" />
+		<Number name="ISVSVN" size="16" signed="false" />
+		<Number name="MRCONFIGSVN" size="16" signed="false" />
+		<Number name="MROWNERCONFIGSVN" size="16" signed="false" />
+		<Blob name="RESERVED5" length="202" />
+		
+		<!-- TEE_PUB_KEY -->
+		<Number name="ALGORITHM_ID" size="32" signed="false" />
+		<Blob name="ECC_X_POINT" length="48" />
+		<Blob name="ECC_Y_POINT" length="48" />
+		
+		<Blob name="SIGNATURE" length="96" />
+	</DataModel>
+
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="CERTIFY_KEY_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
