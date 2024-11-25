@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.4
+VERSION=2.2.5
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -432,6 +432,11 @@ open_simics() {
     if [[ "$ASAN" == "y" ]]; then
         open_simics_command+=" --asan_mode"
     fi
+
+    if [[ -z "$ENV" ]]; then
+        get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
+    fi
+
     if [[ "$ENV" == "standalone" ]]; then
         open_simics_command+=" --mode standalone"
     elif [[ "$ENV" == "lnl" ]]; then
