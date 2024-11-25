@@ -7,9 +7,9 @@ class TdxAttestTest(AbstractTestClass):
         self.testcase_path = self.simics_logs_path / 'testcase.bin'
 
     def pre_test(self):
-        super().pre_test()
-
         self.crack_bin = [self.valid_data_path]
+
+        super().pre_test()
 
         cicd_infra_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'cicd_infra'
         base_test_path = cicd_infra_path / 'base_test.py'
