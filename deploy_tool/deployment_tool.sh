@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.2
+VERSION=2.2.3
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -706,7 +706,7 @@ export_clang() {
     # If the user wants to use clang, modify the build.sh file
     if [[ "$USE_CLANG" == "y" || "$USE_CLANG" == "yes" ]]; then
         # Use sed to modify the CC line in build.sh to use clang
-        run_command sed -i 's/CC=${CC:-gcc}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
+        run_command sed -i 's/CC=${CC:-${CC_DEF}}/CC=${CC:-clang}/' "$BUILD_SH_FILE"
         print "Compiler set to clang in build.sh."
     fi
 }
