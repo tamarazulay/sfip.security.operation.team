@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Peach xmlns="http://peachfuzzer.com/2012/Peach" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://peachfuzzer.com/2012/Peach C:\peach-3.1.124-win-x86-release\peach.xsd">
+
+	
+
+	<DataModel name="MANIFEST_HEADER_DM"  >
+		<Block name ="headerr">
+			<Number name="header_type" size="32"  signed="false" />
+			<Number name="header_size_dw" size="32" signed="false" endian="little"  >
+				<!-- ASK SHAI? <Relation of="headerr" type="size"/>-->
+			</Number>
+			<Number name="header_version" size="32"  signed="false" />
+			<Flags name ="flags" size="32">
+				<Flag name ="pv_bit" position="0" size="1" />
+				<Flag name="reserved0" position="1" size="24" />
+				<Flag name="bits_25_28_eps_period" position="25" size="4" />
+				<Flag name="bit_29_pid" position="29" size="1" />
+				<Flag name="reserved3" position="30" size="1" />
+				<Flag name="bit_31_dbg_signed" position="31" size="1" />
+			</Flags>
+			<Number name="vendor" size="32" signed="false" />
+			<Number name="date" size="32" signed="false" />
+			<Number name="mfst_size_dw" size="32" signed="false" >
+				<!-- NEED TO CHECK? <Relation of="headerr" type="size"/>-->
+			</Number>
+			<Number name="header_id" size="32" signed="false" />
+			<Number name="reserved1" size="32" signed="false" />
+			<Number name="manifest_fw_version" size="64" signed="false" />
+			<Number name="svn" size="32" signed="false" />
+			<Blob name="meu_kit_version" length="8" valueType="hex"  />
+			<Number name="meu_manifest_version" size="32" signed="false" />
+			<Number name="general_data" size="32" signed="false" />
+			<Blob name="reserved" length="56" valueType="hex"  />
+
+			<Number name="module_size" size="32" signed="false" />
+			<Number name="exponent_size" size="32" signed="false" />
+			<Blob name="public_key" length="384" valueType="hex" />
+			<Number name="exponent" size="32" signed="false" />
+			<Blob name="signature" length="384" valueType="hex" />
+			
+		</Block>
+	</DataModel>
+
+
+	<DataModel name="manifest_tbs_template_ext" >
+		<Number name="Type" size="32" signed="false"  />
+		<Number name="length" size="32" signed="false">
+			<Relation of="manifest_tbs_template_ext" type="size"/>
+		</Number>
+
+		<Number name="tbs_template_size" size="32" signed="false"  >
+			<Relation of="tbs_template" type="size"/>
+		</Number>
+		<Blob name="tbs_template" valueType="hex" />
+		<Blob name="reserved" length="3" valueType="hex"  />
+	</DataModel>
+
+
+	<DataModel name="tbs_field_dm" >
+		<Number name="Type" size="32" signed="false"  />
+		<Number name="length" size="32" signed="false" >
+		<Relation of="tbs_field_dm" type="size"/>
+		</Number>
+		<Number name="number_tbs_fields" size="32" signed="false"  >
+			<Relation of="tbs_fields" type="count"/>
+		</Number>
+		<Block name="tbs_fields" minOccurs="1"  >
+			<Number name="field" size="32" signed="false" />
+			<Number name="offset" size="32" signed="false" />
+
+		</Block>
+
+	</DataModel>
+
+
+	<DataModel name="ca_mgr_sdl_ext" >
+		<Number name="type" size="32" signed="false"  />
+		<Number name="length" size="32" >
+			<Relation of="ca_mgr_sdl_ext" type="size"/>
+		</Number>
+		<Blob name="reserved" length="8" valueType="hex"  />
+		<Number name="fields_count" size="32" signed="false" >
+			<Relation of="fields" type="count"/>
+		</Number>
+		<Block name="fields" minOccurs="1">
+			<Number name="src" size="32" signed="false"/>
+			<Number name="dst" size="32"  signed="false" />
+			<Number name="len" size="32" signed="false" />
+		</Block>
+	</DataModel>
+
+	
+
+	<DataModel name="ca_mgr_certify_key_info_ext" >
+
+		<Number name="type" size="32" signed="false"  />
+		<Number name="length" size="32" />
+		<Blob name="reserved" length="16" valueType="hex"  />
+		<Number name="version" size="32" signed="false"  />
+		<Number name="tee_tcb_info_offs" size="32" signed="false"  />
+		<Number name="tee_tcb_info_length" size="32" />
+		<Number name="tee_info_offset" size="32" signed="false"  />
+		<Number name="tee_info_length" size="32" signed="false"  />
+		<Number name="tee_tcb_svn" size="32" signed="false"  />
+		<Number name="tee_tcb_svn_length" size="32" signed="false"  mutable="false"/>
+		<Number name="tee_tcb_svn2" size="32" signed="false"  />
+		<Number name="tee_tcb_svn2_length" size="32" signed="false"  />
+		<Number name="tee_pub_key_offset" size="32" signed="false"  />
+		<Number name="tee_pub_key_length" size="32" signed="false"  />
+		
+	</DataModel>
+
+
+
+
+
+	<DataModel name="TDX_DM">
+		<Block name="manifest_header" ref="MANIFEST_HEADER_DM"/>
+		<Block name="tbs_template_ext" ref="manifest_tbs_template_ext"/>
+		<Block name="tbs_fieldss" ref="tbs_field_dm"/>
+		<Block name="ca_mgr_certify_key_info_ext1" ref="ca_mgr_certify_key_info_ext"/>
+		<Block name="ca_mgr_sdl_ext1" ref="ca_mgr_sdl_ext"/>
+	
+	</DataModel>
+	
+	
+	
+	
+	<StateModel name="TheState" initialState="Initial">
+		<State name="Initial">
+			<Action type="output">
+				<DataModel ref="TDX_DM"/> 
+			</Action> 
+		</State> 
+	</StateModel>
+
+	<Test name="Default">
+		<!--<Agent ref="LocalAgent"/>-->
+		<StateModel ref="TheState"/>
+		<Publisher class="ConsoleHex"/> 
+		<Strategy class="RandomDeterministic"/> 
+		<Publisher class="stdout.Stdout"/>
+	</Test>
+</Peach>
