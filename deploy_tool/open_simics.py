@@ -39,7 +39,7 @@ class SimicsDockerRunner:
         ]
 
         if self.asan_mode and args.mode == 'standalone':
-            cmd += ["--rom_path", "ese_rom=core/fw/no_prod/asan/asan_rom.bin"]
+            cmd += ["--asan"]
 
         print(f'Simics cmd: {" ".join(cmd)}')
 

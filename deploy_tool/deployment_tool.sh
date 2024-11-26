@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.5
+VERSION=2.2.6
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -197,22 +197,26 @@ download_ese_script() {
 
     ASAN=${ASAN:-y}
     if [ "$ASAN" == "y" ]; then
-        # Verify the branch with the user or let them type the desired branch
-        get_config_or_ask "CONFIG_ASAN_BRANCH_CHOICE" "Is 'private/hroash/asan2' the right branch for you? (y/n): " "n"
+        # # Verify the branch with the user or let them type the desired branch
+        # get_config_or_ask "CONFIG_ASAN_BRANCH_CHOICE" "Is 'private/hroash/asan2' the right branch for you? (y/n): " "n"
 
-        ASAN_BRANCH_CHOICE=${ASAN_BRANCH_CHOICE:-y}
-        if [ "$ASAN_BRANCH_CHOICE" == "y" ]; then
-            BRANCH_NAME="private/hroash/asan2"
-        else
-            get_config_or_ask "CONFIG_ASAN_BRANCH" "Please type the desired branch: " "0"
-            BRANCH_NAME="$ASAN_BRANCH"
-        fi
+        # ASAN_BRANCH_CHOICE=${ASAN_BRANCH_CHOICE:-y}
+        # if [ "$ASAN_BRANCH_CHOICE" == "y" ]; then
+        #     BRANCH_NAME="private/hroash/asan2"
+        # else
+        #     get_config_or_ask "CONFIG_ASAN_BRANCH" "Please type the desired branch: " "0"
+        #     BRANCH_NAME="$ASAN_BRANCH"
+        # fi
 
         # Checkout to the specified branch in ~/ese1/core
-        cd $HOME/ese1/core
-        git checkout "$BRANCH_NAME"
-        git lfs pull
-        cd ..
+        # cd $HOME/ese1/core
+        # git checkout "$BRANCH_NAME"
+        # git lfs pull
+        # cd ..
+
+        if [ ! -f $HOME/ese1/products/tests/cfg/asan/asan_cfg.py ]; then
+            run_command sudo cp -r $HOME/sfip.security.operation.team/fuzzer_gen4/data/asan/asan_cfg.py $HOME/ese1/products/tests/cfg/asan/
+        fi
 
         if [ "$ENV" == "lnl" ]; then
             # Modify the file ~/ese1/cicd/simics/run_lnl_m.simics
@@ -429,6 +433,11 @@ open_simics() {
     
     # Construct the command based on ASAN and ENV variables
     local open_simics_command="python open_simics.py"
+
+    if [[ -z "$ASAN" ]]; then
+        get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
+    fi
+
     if [[ "$ASAN" == "y" ]]; then
         open_simics_command+=" --asan_mode"
     fi
