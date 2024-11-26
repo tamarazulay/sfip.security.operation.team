@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.6
+VERSION=2.2.7
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -214,8 +214,12 @@ download_ese_script() {
         # git lfs pull
         # cd ..
 
+        # Copy the ASAN configuration file to the correct location, if folders do not exist, create them
         if [ ! -f $HOME/ese1/products/tests/cfg/asan/asan_cfg.py ]; then
-            run_command sudo cp -r $HOME/sfip.security.operation.team/fuzzer_gen4/data/asan/asan_cfg.py $HOME/ese1/products/tests/cfg/asan/
+            if [ ! -d $HOME/ese1/products/tests/cfg/asan ]; then
+                run_command mkdir -p $HOME/ese1/products/tests/cfg/asan
+            fi
+            run_command sudo cp $HOME/sfip.security.operation.team/fuzzer_gen4/data/asan/asan_cfg.py $HOME/ese1/products/tests/cfg/asan/asan_cfg.py
         fi
 
         if [ "$ENV" == "lnl" ]; then
