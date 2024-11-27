@@ -87,8 +87,8 @@ class PeachSmartFuzzer:
         add_info_message(f'[handle_received_header] Header received: {parsed_header.__dict__}')
 
         if parsed_header.status != self.FuzzerStatus.SUCCESS.value:
-            add_exception_message('[send_and_receive_data][ERROR] Received status error from peach, Exiting Fuzzer')
-            exit(1)
+            add_exception_message('[send_and_receive_data][ERROR] Received status error from peach')
+            return None
 
         return parsed_header
 
@@ -150,6 +150,9 @@ class PeachSmartFuzzer:
 
         header = self.handle_received_header(recv_header)
 
+        if not header:
+            return None
+
         recv_data = message_from_server[header_size:]
         expected_data_size_from_server = header.data_size
         add_info_message(f'[PeachSetup] The data_size_from_server: {expected_data_size_from_server}')
@@ -170,6 +173,10 @@ class PeachSmartFuzzer:
 
         add_info_message('[PeachSetup] Done receiving from server')
         add_debug_message(f"[PeachSetup] Data received: {repr(recv_data)[:200]}{'...' if rec_data_size > 200 else ''}")
+
+        if data is None:
+            data = ""
+
         return data
 
     def send_bitmap(self, soc, bitmap):

@@ -85,11 +85,13 @@ class DataGenerator:
 
             test_case = self.peach_pop_testcase()
 
-        if test_case is None:
+        if test_case == "":
             add_exception_message('[DataGenerator] test_case is None. Exiting fuzzer')
             sys.exit(1)
 
-        save_testcase(test_case)
+        if test_case is not None:
+            save_testcase(test_case)
+
         return test_case
 
 def save_testcase(data):

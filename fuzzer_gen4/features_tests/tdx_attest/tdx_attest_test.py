@@ -61,8 +61,10 @@ class TdxAttestTest(AbstractTestClass):
                 add_info_message('[TdxAttestationTest] Exiting execute test')
                 return TestStatus.TEST_FAILED
 
-            testcase = self.data_generator.get_next_test_data(orig_data=self.valid_data, verbose=False)
-            
+            testcase = None
+            while not testcase:
+                testcase = self.data_generator.get_next_test_data(orig_data=self.valid_data, verbose=False)
+
             with open(self.testcase_path, 'wb') as f:
                 f.write(testcase)
 
