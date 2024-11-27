@@ -294,7 +294,6 @@
     <Compile Include="Mutators\ArrayRandomizeOrderMutator.cs" />
     <Compile Include="Mutators\ArrayReverseOrderMutator.cs" />
     <Compile Include="Mutators\ArrayVarianceMutator.cs" />
-    <Compile Include="Mutators\BlobBitFlipper7PercentMutator.cs" />
     <Compile Include="Mutators\BlobBitFlipperMutator.cs" />
     <Compile Include="Mutators\BlobDWORDSliderMutator.cs" />
     <Compile Include="Mutators\BlobMutator.cs" />
