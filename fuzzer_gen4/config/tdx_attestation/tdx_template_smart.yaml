@@ -12,7 +12,7 @@ host_data:
     is_semi_smart: false
 
   is_coverage_cpp_device: true
-  strategy: random
+  strategy: shuffle
   data_model: TDX_DM
   xml_path: data/tdx/install_template.xml
   # crack_path:   # The crack path is given dynamically in the test
