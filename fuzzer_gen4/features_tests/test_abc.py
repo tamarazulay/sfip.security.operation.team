@@ -118,7 +118,7 @@ class AbstractTestClass(ABC):
         self.log_manager.send_and_receive_data(self.rec)
 
     def open_simics(self):
-        self.simics_handler.open_simics()
+        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
         self.simics_handler.continue_simics()
 
         cmd = "bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60"

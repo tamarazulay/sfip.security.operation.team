@@ -59,7 +59,7 @@ class CorruptDataFiles(AbstractTestClass):
         with open(self.corrupted_file_name,"wb+") as f:
             f.write(new_data)
 
-        self.simics_handler.open_simics()
+        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
         time.sleep(2)
 
         self.simics_handler.continue_simics()

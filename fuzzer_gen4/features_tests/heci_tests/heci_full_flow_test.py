@@ -18,7 +18,7 @@ class HeciFullFlowTest(AbstractTestClass):
         heci_pre_test(new_port= self.single_port)
         super().pre_test()
 
-        self.simics_handler.open_simics(port = self.single_port)
+        self.simics_handler.open_simics(port = self.single_port, is_asan=self.data_from_test.host_data.is_asan)
         time.sleep(30)
         self.feedback_interface.clear_bitmap()
         self.simics_handler.write_message_to_simics("run-command-file ./simics-tcp-server.simics")

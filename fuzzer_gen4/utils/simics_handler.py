@@ -45,7 +45,7 @@ class SimicsHandler:
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, spi_image_corrupted=False, port=1235, extra_args=None):
+    def open_simics(self, spi_image_corrupted=False, port=1235, extra_args=None, is_asan=False):
         """
         Open simics with the given script
         """
@@ -70,6 +70,9 @@ class SimicsHandler:
 
         if extra_args:
             cmd.extend(extra_args)
+
+        if is_asan:
+            cmd.extend(["--asan"])
 
         self.pty, self.tty = pty.openpty()
         self.proc = subprocess.Popen(cmd, cwd=self.working_dir, stdout=self.tty,

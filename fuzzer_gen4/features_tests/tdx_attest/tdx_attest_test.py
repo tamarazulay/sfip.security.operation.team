@@ -33,7 +33,7 @@ class TdxAttestTest(AbstractTestClass):
         with open(self.testcase_path, 'wb') as f:
             f.write(self.valid_data)
 
-        self.simics_handler.open_simics(extra_args=self.extra_args)
+        self.simics_handler.open_simics(extra_args=self.extra_args, is_asan=self.data_from_test.host_data.is_asan)
 
     def execute_test(self):
         add_info_message('[TdxAttestationTest] Starting execute test...')
