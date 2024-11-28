@@ -65,7 +65,7 @@ for ($i = $start; $i -le $end; $i++) {
         5
     } else {
         if ($null -ne $iterationNumber) {
-            30 + ($iterationNumber / 1000 * 3)
+            30 + ($iterationNumber / 1000 * 12)
         } else {
             30
         }
