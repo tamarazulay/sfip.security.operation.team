@@ -72,10 +72,14 @@ for ($i = $start; $i -le $end; $i++) {
     }
 
     # Print the number of seconds to wait
-    Write-Host "Waiting for $sleepDuration seconds..."
+    Write-Host "Waiting for $sleepDuration seconds... (Press any key to skip)"
 
-    # Wait with a countdown on the same line
+    # Wait with a countdown on the same line and allow skipping by pressing any key
     for ($countdown = $sleepDuration; $countdown -gt 0; $countdown--) {
+        if ($Host.UI.RawUI.KeyAvailable) {
+            Write-Host -NoNewline "`rSkipping wait time...    "
+            break
+        }
         Write-Host -NoNewline "`rRemaining wait time: $countdown second(s)...    "
         Start-Sleep -Seconds 1
     }
