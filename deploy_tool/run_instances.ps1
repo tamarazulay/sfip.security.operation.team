@@ -5,29 +5,37 @@ $end = [int]$args[1]
 # Get the config path from the command line arguments
 $file = $args[2]
 
+# Get the is_asan flag from the command line arguments
+$is_asan = $args[3]
+
 # Initialize variables for seed, iteration number, and instrument with default values
 $seed = $null
 $iterationNumber = $null
 $instrument = $null
 
-# Check if the instrument is provided (4th argument)
-if ($args.Count -gt 3 -and $args[3] -ne $null) {
-    $instrument = $args[3]
-}
-
-# Check if the seed is provided (5th argument)
+# Check if the instrument is provided (5th argument)
 if ($args.Count -gt 4 -and $args[4] -ne $null) {
-    $seed = [int]$args[4]
+    $instrument = $args[4]
 }
 
-# Check if the iteration number is provided (6th argument)
+# Check if the seed is provided (6th argument)
 if ($args.Count -gt 5 -and $args[5] -ne $null) {
-    $iterationNumber = [int]$args[5]
+    $seed = [int]$args[5]
+}
+
+# Check if the iteration number is provided (7th argument)
+if ($args.Count -gt 6 -and $args[6] -ne $null) {
+    $iterationNumber = [int]$args[6]
 }
 
 for ($i = $start; $i -le $end; $i++) {
     # Construct the base command
     $command = "wt -w 0 --title ese$i -d ~/ese$i/core/fuzzer_gen4 --% wsl python ./runner.py --config_path $file"
+
+    # Append the is_asan flag if equals to 'y'
+    if ($is_asan -eq 'y') {
+        $command += " --asan"
+    }
 
     # Append the instrument, seed, and iteration number if provided
     if ($null -ne $instrument) {

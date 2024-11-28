@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.7
+VERSION=2.2.8
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -633,9 +633,13 @@ deploy() {
     default_instrument="no_instrument"
     get_config_or_ask "CONFIG_INSTRUMENT_TYPE" "Enter type of instrumentation to inject (asan / ubsan / no_instrument) or press Enter for [$default_instrument]: " "$default_instrument"
 
+    if [[ -z "$ASAN" ]]; then
+        get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
+    fi
+
 	# Run the PowerShell script using Windows PowerShell and pass the arguments
 	# Construct the command
-    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\" \"$INSTRUMENT_TYPE\""
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$config_file_path\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
 
     # Append the seed to the command if provided
     if [[ -n "$seed" ]]; then
