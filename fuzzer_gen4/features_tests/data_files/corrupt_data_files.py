@@ -1,3 +1,4 @@
+from utils.micro_checkpoints import MicroCheckpointsInterface
 from ..test_abc import *
 
 class CorruptDataFiles(AbstractTestClass):
@@ -6,6 +7,15 @@ class CorruptDataFiles(AbstractTestClass):
         super().__init__(data)
         self.valid_file_name = Path()
         self.corrupted_file_name = Path()
+        self.micro_checkpoints_interface = MicroCheckpointsInterface(self.simics_handler)
+
+    def pre_test(self):
+        super().pre_test()
+        
+        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
+        time.sleep(2)
+
+        self.micro_checkpoints_interface.save_checkpoint()
 
     def post_test(self):
         shutil.copy(self.valid_file_name, self.corrupted_file_name)
@@ -15,9 +25,18 @@ class CorruptDataFiles(AbstractTestClass):
         add_info_message('[Corrupt_data_files] Starting execute test...')
         try:
             add_info_message(f"{'='*30}New Test Case{'='*30}")
-            
-            self.corrupt_and_trigger_flow()
-            
+
+            self.micro_checkpoints_interface.restore_checkpoint()
+            self.write_new_testcase()
+            self.simics_handler.continue_simics(delay=5)
+
+            self.feedback_interface.before_test()
+
+            if self.is_coverage_cpp_device:
+                self.coverage_handler.coverage_start()
+
+            self.execute_commands()
+
             if self.monitor.is_crashed():
                 self.crash_flow()
                 add_info_message('[Corrupt_data_files] Exiting execute test')
@@ -27,9 +46,9 @@ class CorruptDataFiles(AbstractTestClass):
             if not self.is_simics_in_idle():
                 add_info_message('[Corrupt_data_files] *** FW is not in GO IDLE ***')
                 return TestStatus.TEST_FAILED
-            
+
             add_info_message('[Corrupt_data_files] Finish - FW in GO IDLE')
-            
+
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
             self.feedback_interface.clear_bitmap()
 
@@ -37,50 +56,30 @@ class CorruptDataFiles(AbstractTestClass):
                 self.coverage_handler.get_coverage()
                 self.coverage_handler.load_script = False
 
-            self.simics_handler.quit_simics()
-            
             return status
 
         except Exception as err:
             add_exception_message(f"[Corrupt_data_files] Exception in execute_test!!!\n {err}")
             return TestStatus.TEST_ERROR
 
-    def corrupt_and_trigger_flow(self):
-        if self.monitor.ese_log.exists():
-            self.monitor.ese_log.unlink()
-            time.sleep(1)
-        
+    def write_new_testcase(self):
         with open(self.valid_file_name, "rb+") as f:
             data = f.read()
 
         new_data = self.data_generator.get_next_test_data(orig_data=data)
-        
+
         self.corrupted_file_name.unlink()
         with open(self.corrupted_file_name,"wb+") as f:
             f.write(new_data)
 
-        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
-        time.sleep(2)
-
-        self.simics_handler.continue_simics()
-        time.sleep(8)
-
-        self.feedback_interface.before_test()
-
-        if self.is_coverage_cpp_device:
-            self.coverage_handler.coverage_start()
-
-        counter = 0
-        while not self.monitor.ese_log.exists() and counter < 10:
-            time.sleep(3)
-            counter += 1
-
-        self.execute_commands()
+        src = self.corrupted_file_name
+        dst = self.simics_logs_path / self.corrupted_file_name.name
+        self.simics_handler.write_message_to_simics(f'@corrupt_data_file({src}, {dst})', delay=2)
 
     def is_simics_in_idle(self):
         with open(self.monitor.ese_log, 'r') as f:
             lines = f.readlines()
-        
+
         # Workaround, TODO understand why the file is still empty
         if len(lines) == 0:
             return True
