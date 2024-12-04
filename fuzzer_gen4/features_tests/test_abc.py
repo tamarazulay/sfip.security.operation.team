@@ -4,6 +4,7 @@ which is an abstract base class for test classes.
 """
 
 from abc import ABC, abstractmethod
+import os
 import sys
 import time
 import signal
@@ -203,13 +204,31 @@ class AbstractTestClass(ABC):
             # Remove instance monitor file before exiting
             if self.instance_monitor_file.exists():
                 self.instance_monitor_file.unlink()
+        except:
+            pass
 
+        try:
             self.simics_handler.quit_simics()
+        except:
+            pass
 
+        try:
             if self.data_from_test.fuzzer_type == fuzzer_type.peach_smart:
                 self.smart_fuzzer_setup.clean_process(self.cli, self.rc)
                 if self.soc:
                     self.soc.close()
+        except:
+            pass
+
+        try:
+            # Objdump the elf file
+            add_info_message('[TestABC] Objdumping the elf file...')
+            build_folder_path = root_dir_path / 'core' / 'build'
+            elf_path = build_folder_path / 'efw.elf'
+            dump_path = build_folder_path / 'efw.dump'
+            objdump_cmd = f'objdump -d {elf_path} > {dump_path}'
+            os.system(objdump_cmd)
+            add_info_message('[TestABC] Objdump completed')
         except:
             pass
 
@@ -218,7 +237,7 @@ class AbstractTestClass(ABC):
     def run_test(self):
         try:
             tests_counter = 0
-            error_counter = 0
+            # error_counter = 0
 
             self.pre_test()
 
@@ -232,7 +251,7 @@ class AbstractTestClass(ABC):
                     self.feedback_interface.before_test()
                     if self.is_coverage_cpp_device:
                         self.coverage_handler.coverage_start()
-                        
+
                     if not self.check_simics_is_alive():
                         add_info_message('[TestABC:run_test] Recovering...')
                         self.recovery()
