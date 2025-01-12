@@ -10,6 +10,8 @@ class StorageFullFlowTest(AbstractTestClass):
         self.decompose_folder_location = root_dir_path / 'core' / 'build' / 'SPI_image'
         self.sphy_file_location = find_file_in_dir(self.decompose_folder_location,
                                                    'sphy_cfg', 'bin')
+        if not self.sphy_file_location:
+            raise FileNotFoundError("[StorageFullFlowTest] sphy file is not exist")
         self.ese_log_path = self.monitor.ese_log
         self.data = data
         self.sphy_offset = None

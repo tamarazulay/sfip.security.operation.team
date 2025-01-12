@@ -293,12 +293,10 @@ def find_file_in_dir(directory, file_name, extension=None):
     directory_path = Path(directory)
     
     # Prepare the search pattern
-    search_pattern = f"**/{file_name}"
+    search_pattern = "**/*"
     if extension:
-        search_pattern += f"*.{extension}"
-    else:
-        search_pattern += "*"
-    
+        search_pattern += f".{extension}"
+
     # Search for the file using rglob, which recursively searches for the pattern
     for file_path in directory_path.rglob(search_pattern):
         # Check if the file name contains the specified file_name
