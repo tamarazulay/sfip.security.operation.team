@@ -2,7 +2,7 @@ feature: oskm_mfst
 inject_method:
   external: file
 flow: full_flow
-project: lnl_osse
+project: ptl_osse
 
 host_data:
   is_peach: true # if is_peach = false we will run local bit flipping
