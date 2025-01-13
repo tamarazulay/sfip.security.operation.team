@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.3.0
+VERSION=2.3.1
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -451,10 +451,8 @@ open_simics() {
         get_config_or_ask "CONFIG_ENV" "Select the right environment: (standalone/lnl/ptl): " "standalone"
     fi
 
-    if [[ "$ENV" == "standalone" ]]; then
-        open_simics_command+=" --mode standalone"
-    elif [[ "$ENV" == "lnl" ]]; then
-        open_simics_command+=" --mode lnl"
+    if [[ -n "$ENV" ]]; then
+        open_simics_command+=" --mode $ENV"
     fi
 
     # Run the constructed command
