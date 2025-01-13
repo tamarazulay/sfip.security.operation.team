@@ -9,6 +9,12 @@ import subprocess
 import time
 import argparse
 
+mode_to_script = {
+    'standalone':   'run_ideal_standalone.simics',
+    'lnl':          'run_lnl_m.simics',
+    'ptl':          'run_ptl_p.simics',
+}
+
 class SimicsDockerRunner:
     """Class to run Simics in Docker with the specified mode and ASAN mode."""
     def __init__(self, kwargs):
@@ -18,13 +24,6 @@ class SimicsDockerRunner:
         self.tty = None
         self.proc = None
         self.container_name = 'deployment_tool'
-
-        mode_to_script = {
-            'standalone':   'run_ideal_standalone.simics',
-            'lnl':          'run_lnl_m.simics',
-            'ptl':          'run_ptl_p.simics',
-        }
-
         self.script = mode_to_script[self.mode]
 
     def run_simics_docker(self):
@@ -98,7 +97,7 @@ class SimicsDockerRunner:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Run Simics in Docker with specified mode and ASAN mode.')
-    parser.add_argument('--mode', type=str, choices=['standalone', 'lnl'],
+    parser.add_argument('--mode', type=str, choices=mode_to_script.keys(),
                         required=True, help='Mode to run Simics in: "standalone" or "lnl".')
     parser.add_argument('--asan_mode', action='store_true',
                         help='Enable ASAN mode if this flag is set.')
