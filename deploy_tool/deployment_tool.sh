@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.2.9
+VERSION=2.3.0
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -189,8 +189,8 @@ download_ese_script() {
 
     run_command repo forall -c git lfs pull
 
-    # Ask the user if they run LNL or standalone
-    get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
+    # Ask the user which env needed
+    get_config_or_ask "CONFIG_ENV" "Select the right environment: (standalone/lnl/ptl): " "standalone"
 
     # Ask the user if they need to run in ASAN mode
     get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
@@ -447,7 +447,8 @@ open_simics() {
     fi
 
     if [[ -z "$ENV" ]]; then
-        get_config_or_ask "CONFIG_ENV" "Do you run LNL or standalone? (lnl/standalone): " "standalone"
+        # Ask the user which env needed
+        get_config_or_ask "CONFIG_ENV" "Select the right environment: (standalone/lnl/ptl): " "standalone"
     fi
 
     if [[ "$ENV" == "standalone" ]]; then

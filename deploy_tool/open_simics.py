@@ -12,17 +12,20 @@ import argparse
 class SimicsDockerRunner:
     """Class to run Simics in Docker with the specified mode and ASAN mode."""
     def __init__(self, kwargs):
-        self.mode = kwargs.mode       # lnl / standalone
+        self.mode = kwargs.mode       # lnl / ptl / standalone
         self.asan_mode = kwargs.asan_mode
         self.pty = None
         self.tty = None
         self.proc = None
         self.container_name = 'deployment_tool'
 
-        if self.mode == 'standalone':
-            self.script = 'run_ideal_standalone.simics'
-        elif self.mode == 'lnl':
-            self.script = 'run_lnl_m.simics'
+        mode_to_script = {
+            'standalone':   'run_ideal_standalone.simics',
+            'lnl':          'run_lnl_m.simics',
+            'ptl':          'run_ptl_p.simics',
+        }
+
+        self.script = mode_to_script[self.mode]
 
     def run_simics_docker(self):
         """Run Simics in Docker with the specified mode and ASAN mode."""
