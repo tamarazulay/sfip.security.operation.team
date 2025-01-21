@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.3.2
+VERSION=2.3.3
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -36,10 +36,15 @@ declare -a build_commands=(
 )
 
 # Define a list of available manifests
-manifests=("efwm-core_ult-base.xml" "efwm-core_ext_ult-base.xml"
-            "efwm-osse_softrom_lnl_m-base.xml" "efwm-osse_softrom_ptl_p-base.xml"
-            "efwm-ese_soc_lnl_m-base.xml"
-            "efwm-ese_soc_ptl_p-base.xml" "efwm-tdx_ult-base.xml")
+manifests=(
+    "efwm-core_ult-base.xml"
+    "efwm-core_ext_ult-base.xml"
+    "efwm-osse_softrom_lnl_m-base.xml"
+    "efwm-osse_softrom_ptl_p-base.xml"
+    "efwm-ese_soc_lnl_m-base.xml"
+    "efwm-ese_soc_ptl_p-base.xml"
+    "efwm-tdx_ult-base.xml"
+)
 
 print() {
     # Function to echo and log a message
@@ -147,9 +152,6 @@ copy_new_peach() {
         # Prompt the user for action, defaulting to 'yes' if Enter is pressed
         get_config_or_ask "CONFIG_OVERWRITE_PEACH_FOLDER" "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " "n"
 
-        # Default to 'yes' if the user presses Enter without any input
-        OVERWRITE_PEACH_FOLDER=${OVERWRITE_PEACH_FOLDER:-y}
-
         # Convert the user input to lowercase
         OVERWRITE_PEACH_FOLDER=$(echo "$OVERWRITE_PEACH_FOLDER" | tr '[:upper:]' '[:lower:]')
 
@@ -196,25 +198,7 @@ download_ese_script() {
     # Ask the user if they need to run in ASAN mode
     get_config_or_ask "CONFIG_ASAN" "Do you need to run in ASAN mode? (y/n): " "n"
 
-    ASAN=${ASAN:-y}
     if [ "$ASAN" == "y" ]; then
-        # # Verify the branch with the user or let them type the desired branch
-        # get_config_or_ask "CONFIG_ASAN_BRANCH_CHOICE" "Is 'private/hroash/asan2' the right branch for you? (y/n): " "n"
-
-        # ASAN_BRANCH_CHOICE=${ASAN_BRANCH_CHOICE:-y}
-        # if [ "$ASAN_BRANCH_CHOICE" == "y" ]; then
-        #     BRANCH_NAME="private/hroash/asan2"
-        # else
-        #     get_config_or_ask "CONFIG_ASAN_BRANCH" "Please type the desired branch: " "0"
-        #     BRANCH_NAME="$ASAN_BRANCH"
-        # fi
-
-        # Checkout to the specified branch in ~/ese1/core
-        # cd $HOME/ese1/core
-        # git checkout "$BRANCH_NAME"
-        # git lfs pull
-        # cd ..
-
         # Copy the ASAN configuration file to the correct location, if folders do not exist, create them
         if [ ! -f $HOME/ese1/products/tests/cfg/asan/asan_cfg.py ]; then
             if [ ! -d $HOME/ese1/products/tests/cfg/asan ]; then
@@ -432,10 +416,10 @@ open_simics() {
     cd "$HOME/deploy_tool"
 
     idle_and_exit_simics_path="idle_and_exit.simics"
-    
+
     # Copy idle_and_exit.simics to BASE_ESE_FOLDER
     cp "$idle_and_exit_simics_path" "$BASE_ESE_FOLDER"
-    
+
     # Construct the command based on ASAN and ENV variables
     local open_simics_command="python open_simics.py"
 
@@ -461,7 +445,6 @@ open_simics() {
 
     # Remove idle_and_exit.simics from BASE_ESE_FOLDER
     rm "$BASE_ESE_FOLDER/$idle_and_exit_simics_path"
-
 	cd "$starting_cwd"
 
     print "Simics successfully booted."
@@ -472,9 +455,6 @@ ask_for_num_of_instances() {
 
     # Prompt the user for input with a default value
     get_config_or_ask "CONFIG_NUM_OF_INSTANCES" "Enter number of instances or press Enter for [$default_instances_num]: " "$default_instances_num"
-
-    # Use the default value if no input was provided
-    NUM_OF_INSTANCES=${NUM_OF_INSTANCES:-$default_instances_num}
 
     # Check if the input is a valid number
     if ! [[ "$NUM_OF_INSTANCES" =~ ^[0-9]+$ ]]; then
@@ -495,7 +475,7 @@ clone_script() {
 
     run_command sudo chown -R secop:secop "${folder_to_clone}"
 
-    # Clone 'ese1' folder 5 times to names 'ese2'-'ese6'
+    # Clone 'ese1' folder to create multiple instances
     for ((i = 2; i <= num_of_instances; i++))
     do
     clone_name="${base_name}${i}"
@@ -563,6 +543,7 @@ choose_yaml_file() {
             print_error "Invalid file path or file is not a YAML file. Exiting."
             exit 1
         fi
+
     elif [[ $YAML_FILE_CHOICE =~ ^[0-9]+$ ]] && [ "$YAML_FILE_CHOICE" -ge 1 ] && [ "$YAML_FILE_CHOICE" -le "${#yaml_files[@]}" ]; then
         selected_yaml="${yaml_files[$((YAML_FILE_CHOICE-1))]}"
         # Extract the relative path from the "config" subdirectory for the selected file
@@ -722,9 +703,6 @@ export_clang() {
     # Convert the user input to lowercase
     USE_CLANG=$(echo "$USE_CLANG" | tr '[:upper:]' '[:lower:]')
 
-    # Default to 'yes' if the user presses Enter without any input
-    USE_CLANG=${USE_CLANG:-y}
-
     # If the user wants to use clang, modify the build.sh file
     if [[ "$USE_CLANG" == "y" || "$USE_CLANG" == "yes" ]]; then
         # Use sed to modify the CC line in build.sh to use clang
@@ -753,7 +731,7 @@ enable_ubsan() {
 
     # Ask the user if they want to change the value
     print "The current value for UBSAN SANITIZE is $CURRENT_VALUE."
-    get_config_or_ask "CONFIG_ENABLE_UBSAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
+    get_config_or_ask "CONFIG_ENABLE_UBSAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "y"
 
     # Determine the new value based on user input
     NEW_VALUE="OFF"
@@ -788,7 +766,7 @@ enable_asan() {
 
     # Ask the user if they want to change the value
     print "The current value for ASAN HALT is $CURRENT_VALUE."
-    get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "n"
+    get_config_or_ask "CONFIG_ENABLE_ASAN" "Press Enter or type 'y' to toggle to ON, any other key to toggle to OFF: " "y"
 
     # Determine the new value based on user input
     NEW_VALUE="OFF"
@@ -814,140 +792,23 @@ check_and_setup_repo() {
     fi
 }
 
-copy_new_log_server() {
-    print_title "Update Log Server Code"
+remove_fuzzer_mount_bug() {
+    # Removing the mount fuzzer_gen4 cmd that causes the fuzzer folder to revert to a very old version
+    # Define the line to remove
+    LINE_TO_REMOVE="/home/secop/secop_tools/sfip.security.operation.team/fuzzer_gen4 /home/secop/ese1/core/fuzzer_gen4/ none bind 0 0"
 
-    # Define the source directory within WSL
-    SOURCE_DIR="$HOME/sfip.security.operation.team/log_server"
-
-    # Define the destination directory on the C: drive in Windows
-    DEST_DIR="/mnt/c/log_server"
-
-    # Variable to track if the copy operation was performed
-    should_compile=false
-
-    # Check if the destination directory already exists
-    if [ -d "$DEST_DIR" ]; then
-        # Prompt the user for action, defaulting to 'yes' if Enter is pressed        
-        get_config_or_ask "CONFIG_COPY_UPDATED_LOG_SERVER" "The folder $DEST_DIR already exists. Do you want to delete it and copy the new one? (Y/n): " "y"
-
-        # Default to 'yes' if the user presses Enter without any input
-        COPY_UPDATED_LOG_SERVER=${COPY_UPDATED_LOG_SERVER:-y}
-
-        # Convert the user input to lowercase
-        COPY_UPDATED_LOG_SERVER=$(echo "$COPY_UPDATED_LOG_SERVER" | tr '[:upper:]' '[:lower:]')
-
-        # If the user agrees, delete the existing directory
-        if [[ "$COPY_UPDATED_LOG_SERVER" == "y" || "$COPY_UPDATED_LOG_SERVER" == "yes" ]]; then
-            # ask the user if to backup the exist data.csv
-            backup_log_server_data
-
-            print "Deleting existing folder..."
-            run_command sudo rm -rf "$DEST_DIR"
-            print "Deleted existing Log Server successfully."
-            should_compile=true
-
-        elif [[ "$COPY_UPDATED_LOG_SERVER" == "n" || "$COPY_UPDATED_LOG_SERVER" == "no" ]]; then
-            print "Copy operation aborted by user."
-            return 0
-        fi
-    else
-        # If the directory does not exist, we will copy and compile
-        should_compile=true
-    fi
-
-    # Copy the folder from WSL to the C: drive
-    print "Copying $SOURCE_DIR ..."
-    run_command cp -r "$SOURCE_DIR" "$DEST_DIR"
-    print "Copy operation completed successfully."
-    should_compile=true
-
-    # Ask the user if they want to compile, only if the copy operation wasn't performed
-    if [ "$should_compile" == false ]; then
-        get_config_or_ask "CONFIG_COMPILE_LOG_SERVER" "Do you want to compile the Log Server files? (Y/n): " "y"
-        COMPILE_LOG_SERVER=${COMPILE_LOG_SERVER:-y}
-        COMPILE_LOG_SERVER=$(echo "$COMPILE_LOG_SERVER" | tr '[:upper:]' '[:lower:]')
-
-        if [[ "$COMPILE_LOG_SERVER" == "n" || "$COMPILE_LOG_SERVER" == "no" ]]; then
-            print "Compilation skipped by user."
-            return 0
-        fi
-    fi
-
-    # Compile Log Server Files
-    cd $DEST_DIR
-    powershell.exe -Command "dotnet build"
-}
-
-backup_log_server_data() {
-    # Define the filename you want to check (replace 'data.csv' with the actual file name)
-    FILENAME="data.csv"
-
-    # Define the Windows Desktop path
-    DESKTOP_PATH="/mnt/c"
-
-    # Define the folder path where the file is located
-    FOLDER_PATH="$DESKTOP_PATH/log_server"
-
-    # Full path to the file
-    FILE_PATH="$FOLDER_PATH/$FILENAME"
-
-    # Check if the file exists
-    if [ -f "$FILE_PATH" ]; then
-        while true; do
-            # Prompt the user for backup
-            get_config_or_ask "CONFIG_BACKUP_LOG_SERVER_DATA" "The file $FILENAME exists on the Server files. Do you want to back it up before overwriting? (y/n) [y]: " "y"
-            
-            BACKUP_LOG_SERVER_DATA=${BACKUP_LOG_SERVER_DATA:-y} # Set default value to 'y' if no input is given
-
-            # Check the user's answer
-            case $BACKUP_LOG_SERVER_DATA in
-                [Yy]* | "" )
-                    # Create a backup directory if it doesn't exist
-                    BACKUP_DIR="$DESKTOP_PATH/log_server_data_backup"
-                    mkdir -p "$BACKUP_DIR"
-
-                    # Create a backup of the file with a timestamp
-                    TIMESTAMP=$(date +%d_%m_%Y_%H_%M_%S)
-                    cp "$FILE_PATH" "$BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
-                    print "Backup created at $BACKUP_DIR/${FILENAME}_backup_$TIMESTAMP.csv"
-                    break # Exit the loop after successful backup
-                    ;;
-                [Nn]* )
-                    print "No backup will be created. Proceeding to overwrite the files..."
-                    break # Exit the loop and continue with the script
-                    ;;
-                * )
-                    print_warning "Invalid response. Please answer 'y' for yes or 'n' for no."
-                    # The loop will continue, prompting the user again
-                    ;;
-            esac
-        done
+    # Check if the line exists in the file
+    if sudo grep -Fxq "$LINE_TO_REMOVE" /etc/fstab; then
+        # If the line exists, remove it
+        sudo sed -i "\|$LINE_TO_REMOVE|d" /etc/fstab
+        echo "mount fuzzer_fen4 cmd removed from /etc/fstab"
     fi
 }
 
-deploy_log_server() {
-    # Path to your PowerShell script
-    server_path="C:\\log_server\\LogServer\\bin\\Debug\\LogServer.exe"
 
-    # Default IP address
-    default_ip="10.12.229.32"
-
-    # Ask the user for an IP address with a default value
-    get_config_or_ask "CONFIG_LOG_SERVER_IP" "Enter the IP address for the Log Server [$default_ip]: " "$default_ip"
-
-    LOG_SERVER_IP=${LOG_SERVER_IP:-$default_ip} # If the user presses Enter, use the default IP
-
-    # Run the PowerShell script using Windows PowerShell and pass the arguments
-    # Construct the command
-    command="cmd.exe /C \"$server_path\" \"$LOG_SERVER_IP\""
-
-    # Print the command
-    print "Executing command: $command"
-
-    # Execute the command
-    eval $command
-}
+# =========================
+#       Flows Section
+# =========================
 
 main_flow() {
     check_and_setup_repo
@@ -997,30 +858,6 @@ only_open_simics_flow() {
     open_simics
 }
 
-update_and_deploy_log_server_flow() {
-    print_title "Update & Deploy Log Server"
-    copy_new_log_server
-    deploy_log_server
-}
-
-deploy_log_server_flow() {
-    print_title "Deploy Log Server"
-    deploy_log_server
-}
-
-remove_fuzzer_mount_bug() {
-    # Removing the mount fuzzer_gen4 cmd that causes the fuzzer folder to revert to a very old version
-    # Define the line to remove
-    LINE_TO_REMOVE="/home/secop/secop_tools/sfip.security.operation.team/fuzzer_gen4 /home/secop/ese1/core/fuzzer_gen4/ none bind 0 0"
-
-    # Check if the line exists in the file
-    if sudo grep -Fxq "$LINE_TO_REMOVE" /etc/fstab; then
-        # If the line exists, remove it
-        sudo sed -i "\|$LINE_TO_REMOVE|d" /etc/fstab
-        echo "mount fuzzer_fen4 cmd removed from /etc/fstab"
-    fi
-}
-
 main() {
     print_title "Fuzzer Deployment Tool"
     print "===== Version: ${VERSION} ====="
@@ -1042,10 +879,8 @@ main() {
     print "5) ONLY Deploy Flow"
     print "6) ONLY Compile Flow"
     print "7) ONLY Open Simics Flow"
-    print "8) Update & Deploy Log Server"
-    print "9) Deploy Log Server"
 
-    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-9): " "0"
+    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-7): " "0"
 
     case $FLOW in
         1)
@@ -1068,12 +903,6 @@ main() {
             ;;
         7)
             only_open_simics_flow
-            ;;
-        8)
-            update_and_deploy_log_server_flow
-            ;;
-        9)
-            deploy_log_server_flow
             ;;
         *)
             print_error "Invalid choice. Exiting."
