@@ -4,7 +4,7 @@ Abstract class for all OSSE tests.
 
 from ..test_abc import AbstractTestClass, Path, shutil, time,\
                         add_info_message, add_exception_message, TestStatus,\
-                        extract_data_from_bin_file
+                        extract_data_from_bin_file, root_dir_path
 from utils.parse_spi_image_map import get_all_osse_info
 
 class OsseTest(AbstractTestClass):
@@ -16,7 +16,7 @@ class OsseTest(AbstractTestClass):
 
         self.expected_print = ["Unrecoverable Error path was taken"]
         self.ese_log_path = self.monitor.ese_log
-        self.build_folder_path = Path('../build')
+        self.build_folder_path = root_dir_path / 'core' / 'build'
         self.spi_image_path = self.build_folder_path / "SPI_image.bin"
         self.spi_image_backup_path = self.build_folder_path / "SPI_image_backup.bin"
         self.extracted_osse = None

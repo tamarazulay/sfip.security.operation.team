@@ -8,8 +8,9 @@ import smtplib
 import sys
 import zlib
 from enum import Enum
-from pathlib import Path
 from ctypes import c_uint8, c_uint32, c_uint16,c_uint64, Structure, memmove, sizeof, addressof
+
+from runner import fuzzer_dir_path
 from .log_wrapper import *
 
 
@@ -215,11 +216,12 @@ def split_features_into_bin_files():
     add_info_message("[split_features_into_bin_files] Creating bin files from the ese_image")
     offset_and_length = {}
 
-    with open('ese_image.bin', 'rb+') as ese_img:
+    with open(fuzzer_dir_path / 'ese_image.bin', 'rb+') as ese_img:
         bpdt_header = BpdtHeader()
         bpdt_entries = []
         ese_img.readinto(bpdt_header)
-        with open('data/bpdt/bpdt.bin', 'wb+') as f_img:
+        bpdt_bin_path = fuzzer_dir_path / 'data' / 'bpdt' / 'bpdt.bin'
+        with open(bpdt_bin_path, 'wb+') as f_img:
             f_img.write(bpdt_header)
             for x in range(bpdt_header.descriptor_count):
                 bpdt_entry = BpdtEntry()
@@ -234,7 +236,8 @@ def split_features_into_bin_files():
         cpd_header = CpdHeader()
         cpd_entries = []
         ese_img.readinto(cpd_header)
-        with open('data/cpd/cpd.bin', 'wb+') as f_img:
+        cpd_bin_path = fuzzer_dir_path / 'data' / 'cpd' / 'cpd.bin'
+        with open(cpd_bin_path, 'wb+') as f_img:
             f_img.write(cpd_header)
             for x in range(cpd_header.num_of_entries):
                 cpd_entry = CpdEntry()
@@ -257,7 +260,8 @@ def split_features_into_bin_files():
         manifest_ext = ManifestExt()
         ese_img.readinto(manifest_header)
         ese_img.readinto(manifest_ext)
-        with open('data/mfst/manifest.bin', 'wb+') as f_img:
+        mfst_bin_path = fuzzer_dir_path / 'data' / 'mfst' / 'manifest.bin'
+        with open(mfst_bin_path, 'wb+') as f_img:
             f_img.write(manifest_header)
             f_img.write(manifest_ext)
             for x in range(manifest_ext.num_of_modules):
@@ -274,7 +278,7 @@ def split_features_into_bin_files():
 def send_mail(msg):
     smtp_server='smtp.intel.com'
     from_addr='secop@intel.com'
-    to_addr=['tamar.azulay@intel.com', 'idan.levy@intel.com', 'idan.mashriki@intel.com']
+    to_addr=['idan.mashriki@intel.com']
     msg = msg + f'\n\nHost name: {socket.gethostname()}'
 
     server = smtplib.SMTP(smtp_server,25)
@@ -291,9 +295,8 @@ Please take a look, the log exists under {folder_name} folder.\n\nHost Name: {da
 '''
     send_mail(msg)
 
-def find_file_in_dir(directory, file_name, extension=None):
+def find_file_in_dir(directory_path, file_name, extension=None):
     # Create a Path object for the directory
-    directory_path = Path(directory)
     
     # Prepare the search pattern
     search_pattern = "**/*"

@@ -31,7 +31,7 @@ class StorageFullFlowTest(AbstractTestClass):
             file.seek(self.sphy_offset)
             self.sphy_content = file.read(self.sphy_size)
 
-        extracted_sphy_from_spi_file = 'extracted_sphy.bin'
+        extracted_sphy_from_spi_file = fuzzer_dir_path / 'extracted_sphy.bin'
 
         with open(extracted_sphy_from_spi_file, 'wb') as file:
             file.write(self.sphy_content)

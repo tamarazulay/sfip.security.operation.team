@@ -4,7 +4,7 @@ import re
 from ..test_abc import *
 
 try:
-    heci_e2e_path = Path(root_dir_path) / 'core' / 'fw' / 'tests' / 'heci_e2e'
+    heci_e2e_path = root_dir_path / 'core' / 'fw' / 'tests' / 'heci_e2e'
     sys.path.append(heci_e2e_path)
     from ese_heci_exerciser.heci_exerciser import HECIExerciser, HeciAux, FwNotReadyException
 except:
@@ -106,8 +106,8 @@ class HeciUtils():
 def heci_pre_test(new_port):
     file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
 
-    source_path = root_dir / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
-    destination_path = root_dir / 'simics_logs'
+    source_path = fuzzer_dir_path / 'data' / 'heci'
+    destination_path = root_dir_path / 'simics_logs'
 
     change_port_for_tcp_connection(path=source_path/'simics-tcp-server.simics', new_port=new_port)
 

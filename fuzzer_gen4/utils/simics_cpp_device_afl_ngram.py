@@ -1,8 +1,8 @@
 import shutil
-from pathlib import Path
 
 from .simics_handler import *
 from .log_wrapper import *
+from runner import root_dir_path
 
 class simics_cpp_device_afl_ngram:
     def __init__(self, cpu_name, ngram_size) -> None:
@@ -11,7 +11,6 @@ class simics_cpp_device_afl_ngram:
         self.cpu_name = cpu_name
         self.ngram_size = ngram_size
 
-        root_dir_path = Path(__file__).cwd().parent.parent
         self.simics_logs_path = root_dir_path / "simics_logs"
 
     def afl_start(self):
@@ -48,7 +47,7 @@ class simics_cpp_device_afl_ngram:
         # Copy the source file to the destination with the new name
         shutil.copy2(source_file, destination_file)
 
-        print(f'File saved as {destination_file}')
+        add_info_message(f'File saved as {destination_file}')
 
         with open(source_file, "rb") as f:
             res = f.read()

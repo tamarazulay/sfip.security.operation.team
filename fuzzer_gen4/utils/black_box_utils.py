@@ -57,14 +57,17 @@ class BlackBoxUtils:
 
         add_info_message("[BlackBoxUtils] Going to trigger fw update flow using black box...")
 
-        cmd = "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_enabled_features_notify(0)"
-        self.simics_handler.write_message_to_simics(cmd, delay=delay)
-        cmd = "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_mem_stolen(0,0)"
-        self.simics_handler.write_message_to_simics(cmd, delay=delay)
-        cmd = f"esesbx.ese.uma_dram_image.load-file filename = ../core/fuzzer_gen4/corrupted.bin offset = {IMR_FWU_ADDRESS_LO}"
-        self.simics_handler.write_message_to_simics(cmd, delay=delay)
-        cmd = f"@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.send_fw_update_verification(0, {ese_size})"
-        self.simics_handler.write_message_to_simics(cmd, delay=delay)
+        cmds = [
+            "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_enabled_features_notify(0)",
+            "@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.imr_send_mem_stolen(0,0)",
+            f"esesbx.ese.uma_dram_image.load-file filename = /workspace/core/fuzzer_gen4/corrupted.bin offset = {IMR_FWU_ADDRESS_LO}",
+            f"@conf.esesbx.me.gsk_ipc.iface.ipc_bboxi.send_fw_update_verification(0, {ese_size})"
+        ]
+
+        for cmd in cmds:
+            self.simics_handler.write_message_to_simics(cmd, delay=delay)
+            if running_in_simics:
+                self.simics_handler.infra_wait_for_idle()
 
         add_info_message("[BlackBoxUtils] FW update flow completed")
 

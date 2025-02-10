@@ -1,7 +1,6 @@
-from pathlib import Path
-
 from .simics_handler import *
 from .log_wrapper import *
+from runner import root_dir_path
 
 class simics_coverage_utils:
     def __init__(self, cpu_name) -> None:
@@ -9,7 +8,6 @@ class simics_coverage_utils:
         self.load_script = False
         self.cpu_name = cpu_name
 
-        root_dir_path = Path(__file__).cwd().parent.parent
         self.simics_logs_path = root_dir_path / "simics_logs"
 
     def afl_start(self):

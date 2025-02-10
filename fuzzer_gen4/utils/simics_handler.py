@@ -8,10 +8,13 @@ import threading
 import fcntl
 import os
 import subprocess
-from pathlib import Path
-
+try:
+    import cli
+except Exception:
+    pass
 from .log_wrapper import add_info_message
 from utils.utility import ProjectConfig
+from runner import running_in_simics, root_dir_path
 
 class SimicsHandler:
     """
@@ -26,17 +29,17 @@ class SimicsHandler:
             self.tty = None
             self.print_thread = None
 
-            self.root_dir_path = Path(__file__).cwd().parent.parent
-            self.root_dir_name =            self.root_dir_path.name
-            self.simics_logs_path =         self.root_dir_path / "simics_logs"
-            self.build_path =               self.root_dir_path / "core" / "build"
-            self.build_path_no_instru =     self.root_dir_path / "core" / "build_no_instru"
+            self.root_dir_name =            root_dir_path.name
+            self.simics_logs_path =         root_dir_path / "simics_logs"
+            self.build_path =               root_dir_path / "core" / "build"
+            self.build_path_no_instru =     root_dir_path / "core" / "build_no_instru"
             self.spi_image_path =           self.build_path    / "SPI_image.bin"
             self.spi_image_corrupted_path = self.build_path    / "SPI_image_corrupted.bin"
-            self.working_dir =              self.root_dir_path / "cicd" / "simics"
+            self.working_dir =              root_dir_path / "cicd" / "simics"
 
             self.project = None
             self.__initialized = True
+
 
     def __new__(cls):
         """Singleton pattern"""
@@ -49,6 +52,9 @@ class SimicsHandler:
         """
         Open simics with the given script
         """
+        if running_in_simics:
+            add_info_message("[SimicsHandler] Running inside-simics, simics is already up")
+            return
 
         add_info_message("[SimicsHandler] Going to open simics...")
         if spi_image_corrupted:
@@ -93,6 +99,9 @@ class SimicsHandler:
         Check if the simics docker container is running
         """
 
+        if running_in_simics:
+            return True
+
         add_info_message("[verify_docker_alive] Checking whether simics docker is up or not...")
 
         cmd = ["docker", "ps"]
@@ -125,10 +134,20 @@ class SimicsHandler:
         """Stop simics"""
 
         add_info_message('[SimicsHandler] Stopping simics')
+        
+        if running_in_simics:
+            self.infra_stop()
+            return
+
         os.write(self.pty, b"\x03") #control-c
 
     def write_message_to_simics(self, msg, delay=1, encoded=False):
         """Write message to simics console"""
+
+        if running_in_simics:
+            self.infra_write(msg)
+            # time.sleep(delay)
+            return 0
 
         docker_alive = self.verify_docker_alive()
         if not docker_alive:
@@ -151,6 +170,11 @@ class SimicsHandler:
         """Quit simics"""
 
         add_info_message('[SimicsHandler] Going to quit simics')
+        
+        if running_in_simics:
+            self.infra_quit()
+            return
+
         if self.proc:
             self.write_message_to_simics('q')
 
@@ -185,9 +209,14 @@ class SimicsHandler:
     def continue_simics(self, delay=1):
         """Continue simics"""
 
-        add_info_message('[SimicsHandler] Going to continue simics')
-        self.write_message_to_simics('c', delay=delay)
-        add_info_message('[SimicsHandler] Continue simics is done')
+        add_info_message('[SimicsHandler] Going to boot simics')
+        
+        if running_in_simics:
+            self.infra_boot()
+        else:
+            self.write_message_to_simics('c', delay=delay)
+
+        add_info_message('[SimicsHandler] Simics booted')
 
     def print_thread_f(self, tty):
         """Print simics logs to a file"""
@@ -234,3 +263,21 @@ class SimicsHandler:
 
         load_physical_memory = f"esesbx.ese.processor0.mem[0][0].load-file offset = {offset} filename = {filename}"
         self.write_message_to_simics(load_physical_memory, delay=0.1)
+
+    def infra_boot(self):
+        cli.run_command('continue')
+        self.infra_wait_for_idle()
+
+    def infra_wait_for_idle(self):
+        cli.run_command('bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60')
+
+    def infra_stop(self):
+        cli.run_command('stop')
+
+    def infra_quit(self):
+        cli.run_command('quit')
+
+    def infra_write(self, msg):
+        add_info_message('[SimicsHandler] Writing the below message to simics console:')
+        add_info_message(f'[SimicsHandler] {msg}')
+        cli.run_command(msg)

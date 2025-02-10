@@ -3,20 +3,20 @@ This module provides a DataGenerator class that generates new test data based on
 """
 
 import sys
-from time import sleep
-from pathlib import Path
 
-
+from runner import fuzzer_dir_path
 from utils.utility import MyRandom
-from utils.peach_setup import PeachSmartFuzzer
 from utils.config_parser import fuzzer_type
 from .log_wrapper import add_info_message, add_exception_message
-
+try:
+    from utils.peach_setup import PeachSmartFuzzer
+except:
+    pass
 
 class DataGenerator:
     """Generates new test data based on the given method."""
     def __init__(self, soc=None, test_gen_method=fuzzer_type.local_bit_flipping,
-                 peach_obj: PeachSmartFuzzer=None) -> None:
+                 peach_obj=None) -> None:
         rnd = MyRandom()
         self.seed = rnd.seed
         self.rng = rnd.rng
@@ -61,7 +61,6 @@ class DataGenerator:
         add_info_message("[DataGenerator] Going to send get_test_case to server")
         test_case = self.peach_obj.send_and_receive_data(self.soc, get_test_case_msg)
 
-        sleep(1)
         add_info_message("[DataGenerator] Received test case from server")
 
         return test_case
@@ -99,7 +98,7 @@ def save_testcase(data):
     Save the testcase to a file
     """
     # Ensure the "testcases" directory exists
-    testcases_dir = Path('testcases')
+    testcases_dir = fuzzer_dir_path / 'testcases'
     testcases_dir.mkdir(exist_ok=True)
 
     # Count the number of existing testcase files

@@ -76,7 +76,7 @@ class SpdmFullFlowTests(AbstractTestClass):
             os.chmod(SPDM_EMU_PATH, 0o755)
 
         file_list = ['simics_tcp_server.py', 'simics_tcp_structures.py', 'simics-tcp-server.simics']
-        source_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'heci'
+        source_path = fuzzer_dir_path / 'data' / 'heci'
         destination_path = root_dir_path / 'simics_logs'
         for file_name in file_list:
             source_file = source_path / file_name
