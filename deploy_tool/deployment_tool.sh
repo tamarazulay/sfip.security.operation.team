@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=2.3.3
+VERSION=2.3.4
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -277,6 +277,21 @@ get_updated_fuzzer() {
     run_command sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
 }
 
+copy_credentials() {
+    # Define the source and destination paths for the credentials file
+    SOURCE_CREDENTIALS="$HOME/credentials.yaml"
+    DEST_CREDENTIALS="$HOME/ese1/core/fuzzer_gen4/credentials.yaml"
+
+    # Check if the source credentials file exists
+    if [ -f "$SOURCE_CREDENTIALS" ]; then
+        # Copy the credentials file to the destination folder
+        run_command sudo cp "$SOURCE_CREDENTIALS" "$DEST_CREDENTIALS"
+        print "Credentials file copied successfully."
+    else
+        print_error "Credentials file not found at $SOURCE_CREDENTIALS."
+    fi
+}
+
 get_updated_lighthose_tool() {
     cd $HOME
 
@@ -300,6 +315,7 @@ get_fuzzer() {
 	print_title "Download Fuzzer"
 
     get_updated_fuzzer
+    copy_credentials
     copy_new_peach
 }
 
