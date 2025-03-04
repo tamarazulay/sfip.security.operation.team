@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.1
+VERSION=3.0.2
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -576,9 +576,8 @@ choose_yaml_file() {
 
     # In ese1/core/fuzzer_gen4 folder, remove every yaml file except credentials.yaml, then copy the selected yaml file to the folder
     run_command find "$FUZZER_GEN4_DIR" -maxdepth 1 -type f -name "*.yaml" ! -name "credentials.yaml" -exec rm -f {} +
-    cp "$base_dir/$YAML_FILE" "$FUZZER_GEN4_DIR/"
+    sudo cp "$base_dir/$YAML_FILE" "$FUZZER_GEN4_DIR/"
     print "Copied $YAML_FILE to $FUZZER_GEN4_DIR/"
-
 }
 
 inject_seed_or_iter_num() {
