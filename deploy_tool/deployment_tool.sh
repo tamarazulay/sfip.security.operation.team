@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.0
+VERSION=3.0.1
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -716,23 +716,18 @@ add_fuzzer_to_start_simics_docker() {
     # Define the text to be inserted
     INSERT_TEXT="/workspace/core/fuzzer_gen4/catch_exception.simics /workspace/core/fuzzer_gen4/runner.py"
 
+    # bedore adding, verify that the text is not already present
+    if grep -q "$INSERT_TEXT" "$SCRIPT_FILE"; then
+        return
+    fi
+
     # Use sed to insert the text before the print statement of simics_cmd
     sed -i "/^\s*print(simics_cmd)/i \    simics_cmd += \" $INSERT_TEXT\"" "$SCRIPT_FILE"
 
     echo "Added fuzzer runner to start_simics_docker script."
 }
 
-deploy() {
-	print_title "Deploy"
-
-    inject_seed_or_iter_num
-
-    print "Killing previously running EseFuzzer..."
-    powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
-    print "EseFuzzer.exe Killed"
-
-    open_peach
-
+deploy_out_simics() {
     # Path to your PowerShell script
     ps1_script_path="run_instances.ps1"
     if [ ! -f "$ps1_script_path" ]; then
@@ -771,7 +766,96 @@ deploy() {
     print "Executing command: $command"
 
     # Execute the command
-    eval $command
+    eval $command    
+}
+
+ask_which_simics_script() {
+    local simics_dir="$BASE_ESE_FOLDER/cicd/simics"
+    local simics_files=($(find "$simics_dir" -maxdepth 1 -type f -name "run*.simics" | sort))
+    local index=1
+    local choice
+    local selected_script
+
+    if [ ${#simics_files[@]} -eq 0 ]; then
+        print_error "No .simics files found in $simics_dir."
+        return 1
+    fi
+
+    print "Available Simics scripts:"
+    for simics_file in "${simics_files[@]}"; do
+        # Extract the relative path from the simics directory
+        local relative_path="${simics_file#$simics_dir/}"
+        print "$index) $relative_path"
+        index=$((index+1))
+    done
+
+    get_config_or_ask "CONFIG_SIMICS_SCRIPT_CHOICE" "Select a Simics script by number (1-${#simics_files[@]}): " "0"
+
+    if [[ $SIMICS_SCRIPT_CHOICE =~ ^[0-9]+$ ]] && [ "$SIMICS_SCRIPT_CHOICE" -ge 1 ] && [ "$SIMICS_SCRIPT_CHOICE" -le "${#simics_files[@]}" ]; then
+        selected_script="${simics_files[$((SIMICS_SCRIPT_CHOICE-1))]}"
+        print "You have selected: $selected_script"
+    else
+        print_error "Invalid selection. Exiting."
+        exit 1
+    fi
+
+    # Save the selected script path in a variable
+    SIMICS_SCRIPT_PATH="$selected_script"
+}
+
+deploy_in_simics() {
+    # Path to your PowerShell script
+    ps1_script_path="run_instances_in_simcis.ps1"
+    if [ ! -f "$ps1_script_path" ]; then
+        # If the file does not exist, use the alternative path
+        ps1_script_path="deploy_tool/run_instances_in_simcis.ps1"
+    fi
+
+    # Check if the script exists
+    if [ ! -f "$SIMICS_SCRIPT" ]; then
+        print_error "Simics script not found at $SIMICS_SCRIPT."
+        return 1
+    fi
+
+    ### TODO Add seed + iter_num + instrument to config_file TODO ###
+
+    # Arguments to pass to the PowerShell script
+    start_number=1
+    end_number=$num_of_instances
+
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$SIMICS_SCRIPT\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
+    
+    # Print the command
+    print "Executing command: $command"
+
+    # Execute the command
+    eval $command    
+}
+
+deploy() {
+	print_title "Deploy"
+
+    inject_seed_or_iter_num
+
+    print "Killing previously running EseFuzzer..."
+    powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
+    print "EseFuzzer.exe Killed"
+
+    open_peach
+
+    # check if $SIMICS_CHOICE exists, if not ask the user
+    if [ -z "$SIMICS_CHOICE" ]; then
+        ask_in_or_out_simics
+    fi
+
+    if [ "$SIMICS_CHOICE" == "1" ]; then
+        deploy_in_simics
+    elif [ "$SIMICS_CHOICE" == "2" ]; then
+        deploy_out_simics
+    else
+        print_error "Invalid SIMICS_CHOICE. Exiting."
+        exit 1
+    fi
 }
 
 is_zabbix_agent_running() {
@@ -940,6 +1024,28 @@ remove_fuzzer_mount_bug() {
     fi
 }
 
+ask_in_or_out_simics() {
+    print "Do you want to deploy the fuzzer inside or outside Simics?"
+    print "1) Inside Simics"
+    print "2) Outside Simics"
+
+    get_config_or_ask "CONFIG_SIMICS_CHOICE" "Enter your choice (1-2): " "0"
+
+    case $SIMICS_CHOICE in
+        1)
+            print "Deploying inside Simics."
+            add_fuzzer_to_start_simics_docker
+            ;;
+        2)
+            print "Deploying outside Simics."
+            ;;
+        *)
+            print_error "Invalid choice. Exiting."
+            exit 1
+            ;;
+    esac
+}
+
 
 # =========================
 #       Flows Section
@@ -958,6 +1064,7 @@ main_flow() {
     get_updated_lighthose_tool
     open_simics
     choose_yaml_file
+    ask_in_or_out_simics
     clone
     deploy
 }
@@ -965,6 +1072,7 @@ main_flow() {
 clone_deploy_flow() {
     start_zabbix
     choose_yaml_file
+    ask_in_or_out_simics
     clone
     deploy
 }
@@ -973,11 +1081,13 @@ only_deploy_flow() {
     start_zabbix
     ask_for_num_of_instances
     choose_yaml_file
+    ask_in_or_out_simics
     deploy
 }
 
 only_clone_flow() {
     choose_yaml_file
+    ask_in_or_out_simics
     clone
 }
 
