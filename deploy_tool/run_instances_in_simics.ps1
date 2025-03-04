@@ -17,7 +17,7 @@ for ($i = $start; $i -le $end; $i++) {
     $command += " --script $simics_script"
     $command += " --container_name ese$i"
     $command += " --port $port"
-    $command += " --extra_arga 'INSTANCE=ese$i'"
+    $command += " --extra_args 'INSTANCE=ese$i'"
 
     # Append the is_asan flag if equals to 'y'
     if ($is_asan -eq 'y') {
