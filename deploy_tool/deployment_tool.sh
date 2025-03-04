@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.3
+VERSION=3.0.4
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -809,14 +809,8 @@ deploy_in_simics() {
         # If the file does not exist, use the alternative path
         ps1_script_path="deploy_tool/run_instances_in_simics.ps1"
     fi
-    
+
     ask_which_simics_script
-    
-    # Check if the script exists
-    if [ ! -f "$SIMICS_SCRIPT_PATH" ]; then
-        print_error "Simics script not found at $SIMICS_SCRIPT_PATH."
-        return 1
-    fi
 
     ### TODO Add seed + iter_num + instrument to config_file TODO ###
 
@@ -825,7 +819,7 @@ deploy_in_simics() {
     end_number=$num_of_instances
 
     command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$SIMICS_SCRIPT_PATH\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
-    
+
     # Print the command
     print "Executing command: $command"
 
@@ -1026,7 +1020,8 @@ remove_fuzzer_mount_bug() {
 }
 
 ask_in_or_out_simics() {
-    print "\nDo you want to deploy the fuzzer inside or outside Simics?"
+    echo
+    print "Do you want to deploy the fuzzer inside or outside Simics?"
     print "1) Inside Simics"
     print "2) Outside Simics"
 
