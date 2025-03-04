@@ -32,6 +32,7 @@ class AbstractTestClass(ABC):
             signal.signal(signal.SIGTSTP, self.exit_handler)
             signal.signal(signal.SIGINT, self.exit_handler)
 
+        self.data_from_test = data
         self.root_dir_name = root_dir_path.name
         self.simics_logs_path = root_dir_path / "simics_logs"
 
@@ -58,7 +59,6 @@ class AbstractTestClass(ABC):
         self.single_port = 1235 + port_offset
 
         self.create_monitor_file()
-        self.data_from_test = data
         self.delay = 2
         self.is_master =  False
         self.soc = None
