@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.2
+VERSION=3.0.3
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -799,20 +799,22 @@ ask_which_simics_script() {
     fi
 
     # Save the selected script path in a variable
-    SIMICS_SCRIPT_PATH="$selected_script"
+    SIMICS_SCRIPT_PATH="${selected_script#$simics_dir/}"
 }
 
 deploy_in_simics() {
     # Path to your PowerShell script
-    ps1_script_path="run_instances_in_simcis.ps1"
+    ps1_script_path="run_instances_in_simics.ps1"
     if [ ! -f "$ps1_script_path" ]; then
         # If the file does not exist, use the alternative path
-        ps1_script_path="deploy_tool/run_instances_in_simcis.ps1"
+        ps1_script_path="deploy_tool/run_instances_in_simics.ps1"
     fi
-
+    
+    ask_which_simics_script
+    
     # Check if the script exists
-    if [ ! -f "$SIMICS_SCRIPT" ]; then
-        print_error "Simics script not found at $SIMICS_SCRIPT."
+    if [ ! -f "$SIMICS_SCRIPT_PATH" ]; then
+        print_error "Simics script not found at $SIMICS_SCRIPT_PATH."
         return 1
     fi
 
@@ -822,7 +824,7 @@ deploy_in_simics() {
     start_number=1
     end_number=$num_of_instances
 
-    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$SIMICS_SCRIPT\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$SIMICS_SCRIPT_PATH\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
     
     # Print the command
     print "Executing command: $command"
@@ -1024,7 +1026,7 @@ remove_fuzzer_mount_bug() {
 }
 
 ask_in_or_out_simics() {
-    print "Do you want to deploy the fuzzer inside or outside Simics?"
+    print "\nDo you want to deploy the fuzzer inside or outside Simics?"
     print "1) Inside Simics"
     print "2) Outside Simics"
 
