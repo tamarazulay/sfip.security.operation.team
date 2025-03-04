@@ -29,20 +29,42 @@ def parse_args():
     """
     parse command line arguments 
     """
-    # parser = argparse.ArgumentParser(description="the intel ese® fuzzer runner script")
-    # parser.add_argument("--config_path", default="fuzz_config.yaml", type=str,
-    #                     help="path to yaml configuration file", required=False)
-    # parser.add_argument('--slave', action='store_true', help='Trigger slave mode. Default: master')
-    # parser.add_argument('--asan', action='store_true', help='Trigger ASAN mode. Default: False')
-    # parser.add_argument('--seed', type=int, help='An optional number argument.', required=False)
-    # parser.add_argument('--iter_number', type=int, help='An optional number argument.', required=False)
-    # parser.add_argument('--instrument', type=str, help='An optional number argument.', required=False)
+    parser = argparse.ArgumentParser(description="the intel ese® fuzzer runner script")
+    parser.add_argument("--config_path", default="fuzz_config.yaml", type=str,
+                        help="path to yaml configuration file", required=False)
+    parser.add_argument('--slave', action='store_true', help='Trigger slave mode. Default: master')
+    parser.add_argument('--asan', action='store_true', help='Trigger ASAN mode. Default: False')
+    parser.add_argument('--seed', type=int, help='An optional number argument.', required=False)
+    parser.add_argument('--iter_number', type=int, help='An optional number argument.', required=False)
+    parser.add_argument('--instrument', type=str, help='An optional number argument.', required=False)
 
     args = {}
-    # args = parser.parse_args(sys.argv[1:])
-    
+    args = parser.parse_args(sys.argv[1:])
+
     return args
 
+def get_in_simics_args():
+    """
+    get arguments when running in simics
+    """
+    args = {}
+    # set config_path as the only *.yaml file listed in fuzzer_dir_path
+    config_path = None
+    for file in fuzzer_dir_path.iterdir():
+        if file.suffix == '.yaml' and file.name != 'credentials.yaml':
+            if config_path:
+                print(f"[runner] Error: Multiple yaml files found in fuzzer directory.")
+                exit()
+            config_path = file
+
+    if not config_path:
+        print(f"[runner] Error: No yaml file found in fuzzer directory.")
+        exit()
+
+    args["config_path"] = config_path
+    args["asan"] = False
+
+    return args
 
 def main():
     config_to_test_case = {
@@ -72,13 +94,12 @@ def main():
     "feature.tdx_template_flow.full_flow":          "features_tests.tdx_attest.tdx_template_test.TdxTemplateTest",
     "feature.tdx_certify_key_flow.full_flow":       "features_tests.tdx_attest.tdx_certify_key_test.TdxCertifyKeyTest",
     }
+    
+    if running_in_simics:
+        args = get_in_simics_args()
+    else:
+        args = parse_args()
 
-    args = parse_args()
-    
-    args["config_path"] = fuzzer_dir_path / 'config/bpdt/bpdt_smart_random.yaml'
-    args["slave"] = False
-    args["asan"] = False
-    
     # Parse the configuration file
     config = pars.parse_config(args)
     test_case_key = f"{config.feature}_{config.flow}"

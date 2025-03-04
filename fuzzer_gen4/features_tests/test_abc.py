@@ -35,15 +35,29 @@ class AbstractTestClass(ABC):
         self.root_dir_name = root_dir_path.name
         self.simics_logs_path = root_dir_path / "simics_logs"
 
-        self.instance = root_dir_path.name
+        self.simics_handler = SimicsHandler()
+        self.simics_handler.project = self.data_from_test.project
+
+        if running_in_simics:
+            temp_instance = self.simics_handler.infra_write_read('$INSTANCE')
+            self.instance = temp_instance if temp_instance else 'ese1'
+
+            if self.instance == 'ese1':
+                self.data_from_test.host_data.is_master = True
+            else:
+                self.data_from_test.host_data.is_master = False
+
+        else:
+            self.instance = root_dir_path.name
+
         self.instance_id = str(self.instance)[3:]
-        self.create_monitor_file()
         try:
             port_offset = int(self.instance_id)
         except ValueError:
             port_offset = 0
-
         self.single_port = 1235 + port_offset
+
+        self.create_monitor_file()
         self.data_from_test = data
         self.delay = 2
         self.is_master =  False
@@ -55,8 +69,6 @@ class AbstractTestClass(ABC):
         self.max_data_size = 0
         self.data_generator = None
 
-        self.simics_handler = SimicsHandler()
-        self.simics_handler.project = self.data_from_test.project
         self.smart_fuzzer_setup: Optional[PeachSmartFuzzer] = None
         self.black_box_utils: Optional[BlackBoxUtils] = None
         self.log_manager: Optional[LogManager] = None

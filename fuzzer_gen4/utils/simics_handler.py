@@ -281,3 +281,8 @@ class SimicsHandler:
         add_info_message('[SimicsHandler] Writing the below message to simics console:')
         add_info_message(f'[SimicsHandler] {msg}')
         cli.run_command(msg)
+
+    def infra_write_read(self, msg):
+        add_info_message('[SimicsHandler] Writing the below message to simics console:')
+        add_info_message(f'[SimicsHandler] {msg}')
+        return cli.quiet_run_command(msg)[0]
