@@ -180,7 +180,7 @@ def parse_config(args):
             if yaml_data is None:
                 log_add_exception_and_exit('[ConfigParser] Could not open/parse the YAML file')
 
-        credentials_file_path = root_dir_path / 'credentials.yaml'
+        credentials_file_path = fuzzer_dir_path / 'credentials.yaml'
         with open(credentials_file_path, "r") as stream:
             global credentials_data
             credentials_data = yaml.safe_load(stream)
