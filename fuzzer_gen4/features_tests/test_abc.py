@@ -130,7 +130,7 @@ class AbstractTestClass(ABC):
 
     def open_simics(self):
         self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
-        self.simics_handler.continue_simics()
+        self.simics_handler.continue_simics(wait_for_idle=True)
 
         if not self.check_simics_is_alive():
             self.recovery()

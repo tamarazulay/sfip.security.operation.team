@@ -30,12 +30,12 @@ class SimicsHandler:
             self.print_thread = None
 
             self.root_dir_name =            root_dir_path.name
-            self.simics_logs_path =         root_dir_path / "simics_logs"
-            self.build_path =               root_dir_path / "core" / "build"
-            self.build_path_no_instru =     root_dir_path / "core" / "build_no_instru"
-            self.spi_image_path =           self.build_path    / "SPI_image.bin"
-            self.spi_image_corrupted_path = self.build_path    / "SPI_image_corrupted.bin"
-            self.working_dir =              root_dir_path / "cicd" / "simics"
+            self.simics_logs_path =         root_dir_path   / "simics_logs"
+            self.build_path =               root_dir_path   / "core" / "build"
+            self.build_path_no_instru =     root_dir_path   / "core" / "build_no_instru"
+            self.spi_image_path =           self.build_path / "SPI_image.bin"
+            self.spi_image_corrupted_path = self.build_path / "SPI_image_corrupted.bin"
+            self.working_dir =              root_dir_path   / "cicd" / "simics"
 
             self.project = None
             self.__initialized = True
@@ -206,13 +206,13 @@ class SimicsHandler:
 
             add_info_message('[SimicsHandler] Quit simics is done')
 
-    def continue_simics(self, delay=1):
+    def continue_simics(self, delay=1, wait_for_idle=False):
         """Continue simics"""
 
         add_info_message('[SimicsHandler] Going to boot simics')
         
         if running_in_simics:
-            self.infra_boot()
+            self.infra_boot(wait_for_idle=wait_for_idle)
         else:
             self.write_message_to_simics('c', delay=delay)
 
@@ -264,9 +264,10 @@ class SimicsHandler:
         load_physical_memory = f"esesbx.ese.processor0.mem[0][0].load-file offset = {offset} filename = {filename}"
         self.write_message_to_simics(load_physical_memory, delay=0.1)
 
-    def infra_boot(self):
+    def infra_boot(self, wait_for_idle=False):
         cli.run_command('continue')
-        self.infra_wait_for_idle()
+        if wait_for_idle:
+            self.infra_wait_for_idle()
 
     def infra_wait_for_idle(self):
         cli.run_command('bp.console_string.wait-for $system.eseqconsole.con \"idle\" timeout=60')

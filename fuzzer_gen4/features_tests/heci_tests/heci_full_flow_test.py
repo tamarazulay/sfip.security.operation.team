@@ -59,7 +59,7 @@ class HeciFullFlowTest(AbstractTestClass):
                 self.heci_exerciser.set_host_csr(H_IS=1, H_IG=1)
                 add_info_message(f'[heci_Test] {heci_error}')
 
-            self.simics_handler.continue_simics()
+            self.simics_handler.continue_simics(wait_for_idle=True)
             time.sleep(3)
             
             if self.monitor.is_crashed():

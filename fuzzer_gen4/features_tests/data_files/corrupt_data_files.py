@@ -28,7 +28,7 @@ class CorruptDataFiles(AbstractTestClass):
 
             self.micro_checkpoints_interface.restore_checkpoint()
             self.write_new_testcase()
-            self.simics_handler.continue_simics(delay=5)
+            self.simics_handler.continue_simics(delay=5, wait_for_idle=True)
 
             self.feedback_interface.before_test()
 

@@ -72,7 +72,7 @@ class OsseTest(AbstractTestClass):
 
             self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
             time.sleep(30)
-            self.simics_handler.continue_simics()
+            self.simics_handler.continue_simics(wait_for_idle=True)
             time.sleep(5)
 
             self.feedback_interface.before_test()
