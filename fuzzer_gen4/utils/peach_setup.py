@@ -1,14 +1,28 @@
 import socket
 import errno
 import time
-from pathlib import Path
+import subprocess
 from enum import Enum
-from pypsexec.client import Client
 
 from struct import *
 from .config_parser import strategy
 from .log_wrapper import *
 
+class RemoteClient:
+    def __init__(self, ip, username, password):
+        self.ip = ip
+        self.username = username
+        self.password = password
+
+    def run_executable(self, command, asynchronous=False):
+        if asynchronous:
+            subprocess.Popen(command, shell=True)
+        else:
+            result = subprocess.run(command, shell=True, capture_output=True, text=True)
+            return result.stdout, result.stderr
+
+    def cleanup(self):
+        pass  # No cleanup needed for subprocess
 
 class PeachSmartFuzzer:
     xml_sent = False
@@ -215,7 +229,7 @@ class PeachSmartFuzzer:
         add_info_message('[PeachSetup] Done Sending Strategy to server')
         print()
 
-    def send_smart_fuzzer_generate_model(self, soc , max_data_size = 0):
+    def send_smart_fuzzer_generate_model(self, soc, max_data_size=0):
         print()
         add_info_message('[PeachSetup] Sending generate model to server')
         msg = pack("<iii", int(self.SmartFuzzerCommand.GENERATE_MODEL.value),int(12), max_data_size)
@@ -226,10 +240,11 @@ class PeachSmartFuzzer:
 
     def run_exe(self, c, ip, data_model, seed, iteration_number, fuzzer):
         add_info_message('[run_exe] Running EseFuzzer.exe...')
-        # below commands check if ese fuzzer peach server is alreay running
+        # below commands check if ese fuzzer peach server is already running
         is_peach_running = False
-        r = c.run_executable('tasklist.exe')
-        new = r[0].splitlines()
+        stdout, stderr = c.run_executable('tasklist.exe')
+        new = stdout.splitlines()
+
         for ran in new:
             if "EseFuzzer.exe" in str(ran):
                 is_peach_running = True
@@ -237,10 +252,8 @@ class PeachSmartFuzzer:
 
         if not is_peach_running:
             args = ' '.join([data_model, ip, seed, iteration_number, str(fuzzer.value)])
-            c.run_executable("C://Peach_ESE_fuzzer//EseFuzzer.exe",
-                                            asynchronous = True,
-                                            working_dir = "C://Peach_ESE_fuzzer",
-                                            arguments=args)
+            cmd = f'cmd.exe /c start cmd.exe /k "cd /d C:\\Peach_ESE_fuzzer && EseFuzzer.exe {args}"'
+            c.run_executable(cmd, asynchronous=True)
 
         add_info_message('[run_exe] EseFuzzer.exe is up')
 
@@ -249,20 +262,17 @@ class PeachSmartFuzzer:
             add_info_message('[connect_and_run_service] Running service...')
             add_info_message(f'[connect_and_run_service] IP: {ip}')
 
-            cli = Client(ip, username, password)
-            cli.connect()
-            cli.create_service()
+            client = RemoteClient(ip, username, password)
 
             add_info_message('[connect_and_run_service] Service created')
 
-            # after creating the service, you can run multiple exe's without
-            # reconnecting
-            self.run_exe(cli, ip, data_model, seed, iter, fuzzer)
-            return cli
+            # after creating the service, you can run multiple exe's without reconnecting
+            self.run_exe(client, ip, data_model, seed, iter, fuzzer)
+            return client
         except Exception as e:
             add_exception_message(f'[peach_setup] Exception in connect and run service function:\n{e}')
             try:
-                cli.cleanup()
+                client.cleanup()
             except Exception:
                 return None
 
@@ -281,6 +291,5 @@ class PeachSmartFuzzer:
 
         return soc
 
-    def clean_process(self, cli, rc):
-        cli.run_executable("taskkill", asynchronous=False, arguments=f"/f /pid {rc}")
-        cli.remove_service()
+    def clean_process(self, client, rc):
+        client.run_executable(f"taskkill /f /pid {rc}")

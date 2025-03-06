@@ -1,14 +1,13 @@
-#!/usr/bin/env python3
-# SPDX-License-Identifier: @license-place-holder@
 # Copyright (c) 2023, Intel Corporation. All rights reserved.
 
 # ====================== Imports ======================
 import yaml
 import collections
 import random
-from pathlib import Path
 from enum import Enum
 from pprint import pformat
+
+from runner import root_dir_path, fuzzer_dir_path
 import utils.log_wrapper as log
 
 # ====================== Class/Enum ======================
@@ -175,18 +174,16 @@ def parse_config(args):
     log.add_info_message('[ConfigParser] Starting to parse Yaml Configuration file')
     # ===== Open & Read YAML Configuration File =====
     try:
-        with open(args.config_path, "r") as stream:
+        with open(args.get("config_path"), "r") as stream:
             global yaml_data
             yaml_data = yaml.safe_load(stream)
-
             if yaml_data is None:
                 log_add_exception_and_exit('[ConfigParser] Could not open/parse the YAML file')
 
-        credentials_file_path = Path.home() / 'credentials.yaml'
+        credentials_file_path = fuzzer_dir_path / 'credentials.yaml'
         with open(credentials_file_path, "r") as stream:
             global credentials_data
             credentials_data = yaml.safe_load(stream)
-
             if credentials_data is None:
                 log_add_exception_and_exit('[ConfigParser] Could not open/parse the YAML file')
 
@@ -242,20 +239,26 @@ def parse_config(args):
     data = yaml_get_mandatory_field_or_exit(yaml_data, 'host_data')
     if data:
         host_data = HostData()
-        host_data.is_master = not args.slave
+        host_data.is_master = not args.get("slave", False)
         host_data.peach_configuration = data.get('peach_configuration')
         host_data.is_peach = data.get('is_peach')
         host_data.data_model = data.get('data_model')
+
         host_data.xml_path = data.get('xml_path')
+        host_data.xml_path = fuzzer_dir_path / host_data.xml_path
+
         host_data.crack_path = data.get('crack_path')
+        if host_data.crack_path:
+            host_data.crack_path = [fuzzer_dir_path / path for path in host_data.crack_path]
+
         host_data.is_coverage_cpp_device = data.get('is_coverage_cpp_device')
         host_data.ngram_size = data.get('ngram_size', 0)
-        host_data.is_asan = args.asan
+        host_data.is_asan = args.get("asan")
 
         host_data.instrument = data.get('instrument', 'None')
 
-        if args.instrument:
-            host_data.instrument = args.instrument
+        if args.get("instrument", None):
+            host_data.instrument = args["instrument"]
 
         host_data.seed = data.get('seed')
         if host_data.seed is None:
@@ -264,13 +267,13 @@ def parse_config(args):
         else:
             host_data.seed = str(host_data.seed)
 
-        if args.seed:
-            host_data.seed = str(args.seed)
+        if args.get("seed", None):
+            host_data.seed = str(args["seed"])
 
         host_data.iter_number = str(data.get('iter_number', 0))
 
-        if args.iter_number:
-            host_data.iter_number = str(args.iter_number)
+        if args.get("iter_number", None):
+            host_data.iter_number = str(args["iter_number"])
 
         temp_strategy = data.get('strategy')
         if temp_strategy and temp_strategy not in [s.name for s in strategy]:
@@ -299,16 +302,16 @@ def parse_config(args):
             if host_data.peach_configuration['is_feedback'] or\
                 host_data.peach_configuration['is_simics_feedback'] or\
                 host_data.peach_configuration['is_simics_cpp_feedback']:
-                print('***Peach AFL***')
+                log.add_info_message('***Peach AFL***')
                 config.fuzzer_type = fuzzer_type.peach_afl
             elif host_data.peach_configuration['is_smart']:
-                print('***Peach Smart***')
+                log.add_info_message('***Peach Smart***')
                 config.fuzzer_type = fuzzer_type.peach_smart
             elif host_data.peach_configuration['is_semi_smart']:
-                print('***Peach Semi Smart***')
+                log.add_info_message('***Peach Semi Smart***')
                 config.fuzzer_type = fuzzer_type.peach_semi_smart
         else:
-            print('***Local Bit Fliping***')
+            log.add_info_message('***Local Bit Fliping***')
             config.fuzzer_type = fuzzer_type.local_bit_flipping
 
     log.add_info_message(f"[ConfigParser] YAML Config =\n{config}")

@@ -1,6 +1,6 @@
 import re
 from ctypes import sizeof
-from pathlib import Path
+
 from utils.config_parser import feature
 from utils.utility import BpdtHeader, BpdtEntry, CpdHeader, CpdEntry
 
@@ -146,7 +146,6 @@ def parse_cpd(spi_image_path, cpd_offset, feature_name):
     }
 
 def get_all_osse_info(build_path):
-    build_path = Path(build_path)
     spi_image = build_path / 'SPI_image.bin'
     spi_map =   build_path / 'SPI_image.map'
 

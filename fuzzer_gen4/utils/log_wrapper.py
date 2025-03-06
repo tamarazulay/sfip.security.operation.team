@@ -3,9 +3,10 @@
 # Copyright (c) 2020, Intel Corporation. All rights reserved.
 import sys
 import logging
+from runner import fuzzer_dir_path
 
 # Log file configuration
-log_file = 'fuzzer.log'
+log_file = fuzzer_dir_path / 'fuzzer.log'
 
 # Create a custom logger
 logger = logging.getLogger('fuzzer')
@@ -26,22 +27,18 @@ stream_handler.setFormatter(stream_format)
 logger.addHandler(file_handler)
 logger.addHandler(stream_handler)
 
-
 def add_error_message(msg):
     logger.error(msg)
     global status
     status = False
-
 
 def add_exception_message(msg):
     logger.exception(msg)
     global status
     status = False
 
-
 def add_debug_message(msg):
     logger.debug(msg)
-
 
 def add_info_message(msg):
     logger.info(msg)

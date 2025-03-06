@@ -1,7 +1,6 @@
-from pathlib import Path
-
 from .simics_handler import *
 from .log_wrapper import *
+from runner import root_dir_path
 
 class Coverage_feedback_utils:
     def __init__(self, cpu_name) -> None:
@@ -9,7 +8,6 @@ class Coverage_feedback_utils:
         self.cpu_name = cpu_name
         self.is_coverage_initialized = False
 
-        root_dir_path = Path(__file__).cwd().parent.parent
         self.simics_logs_path = root_dir_path / "simics_logs"
         self.dump_bitmap_path = self.simics_logs_path / "dump_bitmap"
 

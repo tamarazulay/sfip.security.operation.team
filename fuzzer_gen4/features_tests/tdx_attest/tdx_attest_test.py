@@ -11,7 +11,7 @@ class TdxAttestTest(AbstractTestClass):
 
         super().pre_test()
 
-        cicd_infra_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'cicd_infra'
+        cicd_infra_path = fuzzer_dir_path / 'data' / 'cicd_infra'
         base_test_path = cicd_infra_path / 'base_test.py'
         e2e_runner_path = cicd_infra_path / 'run_e2e_test_simics.py'
         cicd_dest = root_dir_path / 'cicd' / 'e2e_tests'
@@ -24,7 +24,7 @@ class TdxAttestTest(AbstractTestClass):
         if tdx_attest_utils_path.exists():
             tdx_attest_utils_path.unlink()
 
-        tdx_attest_utils_data_path = root_dir_path / 'core' / 'fuzzer_gen4' / 'data' / 'tdx' / 'tdx_attest_utils.py'
+        tdx_attest_utils_data_path = fuzzer_dir_path / 'data' / 'tdx' / 'tdx_attest_utils.py'
         shutil.copy(tdx_attest_utils_data_path, tdx_attest_utils_path)
 
         with open(self.valid_data_path, 'rb') as f:

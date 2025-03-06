@@ -1,0 +1,18 @@
+$pass=0
+$fail=1
+$ult_test = 0
+$fw_exception=0
+
+@def script_branch(console):
+    cli.run_command(f'echo "start listening for ese exception in console {console}"')
+    cli.run_command(f'bp.console_string.wait-for {console} "[suprvsr] FW exception"')
+    cli.run_command(f'echo "======= ESE exception!!! ======="')
+    simenv.fw_exception=1
+    cli.run_command('quit $fail -f')
+
+@def create_branches():
+    cli.run_command(f'$obj_list = (list-objects iface = con_input -all namespace = $system)')
+    for console in [obj for obj in simenv.obj_list if "qconsole" in obj]:
+        cli.sb_create(lambda: script_branch(console))
+
+@create_branches()

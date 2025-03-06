@@ -25,7 +25,6 @@ def zero_bitmap(mem):
     global afl_bitmapt_len
     global _afl_bitmap_start_address_physical
     start_zero_address=_afl_bitmap_start_address_physical
-    print(afl_bitmapt_len//1024)
     if (afl_bitmapt_len%1024) ==0:
         for  i in range(afl_bitmapt_len//1024):
             mem.cli_cmds.write(address=start_zero_address,value=0,size=1024)

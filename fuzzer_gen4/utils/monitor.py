@@ -1,15 +1,14 @@
 import re
 import subprocess
 import time
-from pathlib import Path
 
 from .log_wrapper import *
 from utils.utility import ProjectConfig
+from runner import root_dir_path, running_in_simics
 
 class Monitor:
     def __init__(self, ese_env="standalone", expected_print=["Unrecoverable Error path was taken"],
                  non_expected_prints=["FW exception"]):
-        root_dir_path = Path(__file__).cwd().parent.parent
         self.ese_log = root_dir_path / "simics_logs" / ProjectConfig.ese_env_to_log_file[ese_env]
         self.expected_prints = expected_print
         self.non_expected_prints = list.copy(non_expected_prints)
@@ -17,6 +16,9 @@ class Monitor:
         self.last_line_number = 1
 
     def is_crashed(self):
+        if running_in_simics:
+            return False
+
         add_info_message('[Monitor:isCrashed] Checking for crash...')
         if self.look_for_string(self.non_expected_prints):
             add_info_message('[Monitor:isCrashed] Found Crash!')

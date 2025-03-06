@@ -1,9 +1,10 @@
 #!/bin/bash
 
-VERSION=2.3.3
+VERSION=3.0.4
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
+FUZZER_GEN4_DIR="$BASE_ESE_FOLDER/core/fuzzer_gen4"
 STARTING_CWD=$(pwd)
 
 # Define the log file
@@ -277,6 +278,21 @@ get_updated_fuzzer() {
     run_command sudo cp -r $HOME/$FOLDER_NAME/fuzzer_gen4 $HOME/ese1/core/
 }
 
+copy_credentials() {
+    # Define the source and destination paths for the credentials file
+    SOURCE_CREDENTIALS="$HOME/credentials.yaml"
+    DEST_CREDENTIALS="$HOME/ese1/core/fuzzer_gen4/credentials.yaml"
+
+    # Check if the source credentials file exists
+    if [ -f "$SOURCE_CREDENTIALS" ]; then
+        # Copy the credentials file to the destination folder
+        run_command sudo cp "$SOURCE_CREDENTIALS" "$DEST_CREDENTIALS"
+        print "Credentials file copied successfully."
+    else
+        print_error "Credentials file not found at $SOURCE_CREDENTIALS."
+    fi
+}
+
 get_updated_lighthose_tool() {
     cd $HOME
 
@@ -300,6 +316,7 @@ get_fuzzer() {
 	print_title "Download Fuzzer"
 
     get_updated_fuzzer
+    copy_credentials
     copy_new_peach
 }
 
@@ -556,6 +573,11 @@ choose_yaml_file() {
 
     # Save the selected YAML file path in a variable, including the "config/" prefix
     YAML_FILE_PATH="config/$YAML_FILE"
+
+    # In ese1/core/fuzzer_gen4 folder, remove every yaml file except credentials.yaml, then copy the selected yaml file to the folder
+    run_command find "$FUZZER_GEN4_DIR" -maxdepth 1 -type f -name "*.yaml" ! -name "credentials.yaml" -exec rm -f {} +
+    sudo cp "$base_dir/$YAML_FILE" "$FUZZER_GEN4_DIR/"
+    print "Copied $YAML_FILE to $FUZZER_GEN4_DIR/"
 }
 
 inject_seed_or_iter_num() {
@@ -588,16 +610,123 @@ inject_seed_or_iter_num() {
     fi
 }
 
-deploy() {
-	print_title "Deploy"
+open_peach_doc() {
+    # 1. read credentials.yaml file from ese1 folder, get from there: 1.IP
+    # 2. read the .yaml file from ese1 folder, get from there: 1. DM. and fuzzer type, using the following logic:
+    # class fuzzer_type(Enum):
+    # """fuzzer_type"""
+    # peach_afl = 0
+    # peach_smart = 1
+    # peach_semi_smart = 2
+    # local_bit_flipping = 3
+    
+    # if host_data.peach_configuration['is_feedback'] or\
+    # host_data.peach_configuration['is_simics_feedback'] or\
+    # host_data.peach_configuration['is_simics_cpp_feedback']:
+    # config.fuzzer_type = fuzzer_type.peach_afl
+    # elif host_data.peach_configuration['is_smart']:
+    # config.fuzzer_type = fuzzer_type.peach_smart
+    # elif host_data.peach_configuration['is_semi_smart']:
+    # config.fuzzer_type = fuzzer_type.peach_semi_smart
+    # else:
+    # config.fuzzer_type = fuzzer_type.local_bit_flipping
 
-    choose_yaml_file
+    # 3. get seed / iter_num from user using inject_seed_or_iter_num function, if skipped by user use random number for seed, and 0 for iter num.
+
+    # finally, run the command: "cmd.exe /c start cmd.exe /k "cd /d C:\Peach_ESE_fuzzer && EseFuzzer.exe <DM> <ip> <seed> <iter_num> <fuzzer_type>"
+    echo ""
+}
+
+open_peach() {
+    print_title "Open Peach Fuzzer"
+
+    # Define the paths to the necessary files
+    CREDENTIALS_FILE="$HOME/ese1/core/fuzzer_gen4/credentials.yaml"
+    YAML_CONFIG_FILE_PATH="$FUZZER_GEN4_DIR/$YAML_FILE_PATH"
+
+    # Check if the credentials file exists
+    if [ ! -f "$CREDENTIALS_FILE" ]; then
+        print_error "Credentials file not found at $CREDENTIALS_FILE."
+        return 1
+    fi
+
+    # Extract the IP address from the credentials file
+    IP=$(grep '^ip:' "$CREDENTIALS_FILE" | awk '{print $2}')
+    if [ -z "$IP" ]; then
+        print_error "IP address not found in the credentials file."
+        return 1
+    fi
+
+    # Check if the YAML file exists
+    if [ ! -f "$YAML_CONFIG_FILE_PATH" ]; then
+        print_error "YAML file not found at $YAML_CONFIG_FILE_PATH."
+        return 1
+    fi
+
+    # Extract the DM and fuzzer type from the YAML file
+    DM=$(grep 'data_model:' "$YAML_CONFIG_FILE_PATH" | awk '{print $2}')
+    if [ -z "$DM" ]; then
+        print_error "DM not found in the YAML file."
+        return 1
+    fi
+
+    # Determine the fuzzer type based on the YAML configuration
+    if grep -q 'is_feedback: true' "$YAML_CONFIG_FILE_PATH" || grep -q 'is_simics_feedback: true' "$YAML_CONFIG_FILE_PATH" || grep -q 'is_simics_cpp_feedback: true' "$YAML_CONFIG_FILE_PATH"; then
+        FUZZER_TYPE=0  # peach_afl
+    elif grep -q 'is_smart: true' "$YAML_CONFIG_FILE_PATH"; then
+        FUZZER_TYPE=1  # peach_smart
+    elif grep -q 'is_semi_smart: true' "$YAML_CONFIG_FILE_PATH"; then
+        FUZZER_TYPE=2  # peach_semi_smart
+    else
+        FUZZER_TYPE=3  # local_bit_flipping
+    fi
+
+    # If the fuzzer type is local_bit_flipping, skip starting Peach
+    if [ "$FUZZER_TYPE" -eq 3 ]; then
+        print "Fuzzer type is local_bit_flipping. No need to start Peach."
+        return 0
+    fi
+
+    # Get the seed and iteration number from the user
     inject_seed_or_iter_num
 
-    print "Killing previously running EseFuzzer..."
-    powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
-    print "EseFuzzer.exe Killed"
+    # If the user skipped the seed, use a random number
+    if [ -z "$seed" ] || [ "$seed" == "-1" ]; then
+        seed=$RANDOM
+    fi
 
+    # If the user skipped the iteration number, use 0
+    if [ -z "$iteration_number" ] || [ "$iteration_number" == "-1" ]; then
+        iteration_number=0
+    fi
+
+    # Construct the command to run EseFuzzer.exe
+    ESEFUZZER_CMD="cmd.exe /c start cmd.exe /k \"cd /d C:\\Peach_ESE_fuzzer && EseFuzzer.exe $DM $IP $seed $iteration_number $FUZZER_TYPE\""
+
+    # Print and execute the command
+    print "Executing command: $ESEFUZZER_CMD"
+    eval $ESEFUZZER_CMD
+}
+
+add_fuzzer_to_start_simics_docker() {
+    # Define the file to be modified
+    SCRIPT_FILE="$BASE_ESE_FOLDER/cicd/simics/start_simics_docker.py"
+
+    # Define the text to be inserted
+    INSERT_TEXT="/workspace/core/fuzzer_gen4/catch_exception.simics /workspace/core/fuzzer_gen4/runner.py"
+
+    # bedore adding, verify that the text is not already present
+    if grep -q "$INSERT_TEXT" "$SCRIPT_FILE"; then
+        return
+    fi
+
+    # Use sed to insert the text before the print statement of simics_cmd
+    sed -i "/^\s*print(simics_cmd)/i \    simics_cmd += \" $INSERT_TEXT\"" "$SCRIPT_FILE"
+
+    echo "Added fuzzer runner to start_simics_docker script."
+}
+
+deploy_out_simics() {
     # Path to your PowerShell script
     ps1_script_path="run_instances.ps1"
     if [ ! -f "$ps1_script_path" ]; then
@@ -636,7 +765,92 @@ deploy() {
     print "Executing command: $command"
 
     # Execute the command
-    eval $command
+    eval $command    
+}
+
+ask_which_simics_script() {
+    local simics_dir="$BASE_ESE_FOLDER/cicd/simics"
+    local simics_files=($(find "$simics_dir" -maxdepth 1 -type f -name "run*.simics" | sort))
+    local index=1
+    local choice
+    local selected_script
+
+    if [ ${#simics_files[@]} -eq 0 ]; then
+        print_error "No .simics files found in $simics_dir."
+        return 1
+    fi
+
+    print "Available Simics scripts:"
+    for simics_file in "${simics_files[@]}"; do
+        # Extract the relative path from the simics directory
+        local relative_path="${simics_file#$simics_dir/}"
+        print "$index) $relative_path"
+        index=$((index+1))
+    done
+
+    get_config_or_ask "CONFIG_SIMICS_SCRIPT_CHOICE" "Select a Simics script by number (1-${#simics_files[@]}): " "0"
+
+    if [[ $SIMICS_SCRIPT_CHOICE =~ ^[0-9]+$ ]] && [ "$SIMICS_SCRIPT_CHOICE" -ge 1 ] && [ "$SIMICS_SCRIPT_CHOICE" -le "${#simics_files[@]}" ]; then
+        selected_script="${simics_files[$((SIMICS_SCRIPT_CHOICE-1))]}"
+        print "You have selected: $selected_script"
+    else
+        print_error "Invalid selection. Exiting."
+        exit 1
+    fi
+
+    # Save the selected script path in a variable
+    SIMICS_SCRIPT_PATH="${selected_script#$simics_dir/}"
+}
+
+deploy_in_simics() {
+    # Path to your PowerShell script
+    ps1_script_path="run_instances_in_simics.ps1"
+    if [ ! -f "$ps1_script_path" ]; then
+        # If the file does not exist, use the alternative path
+        ps1_script_path="deploy_tool/run_instances_in_simics.ps1"
+    fi
+
+    ask_which_simics_script
+
+    ### TODO Add seed + iter_num + instrument to config_file TODO ###
+
+    # Arguments to pass to the PowerShell script
+    start_number=1
+    end_number=$num_of_instances
+
+    command="powershell.exe -ExecutionPolicy Bypass -File \"$ps1_script_path\" \"$start_number\" \"$end_number\" \"$SIMICS_SCRIPT_PATH\" \"$ASAN\" \"$INSTRUMENT_TYPE\""
+
+    # Print the command
+    print "Executing command: $command"
+
+    # Execute the command
+    eval $command    
+}
+
+deploy() {
+	print_title "Deploy"
+
+    inject_seed_or_iter_num
+
+    print "Killing previously running EseFuzzer..."
+    powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
+    print "EseFuzzer.exe Killed"
+
+    open_peach
+
+    # check if $SIMICS_CHOICE exists, if not ask the user
+    if [ -z "$SIMICS_CHOICE" ]; then
+        ask_in_or_out_simics
+    fi
+
+    if [ "$SIMICS_CHOICE" == "1" ]; then
+        deploy_in_simics
+    elif [ "$SIMICS_CHOICE" == "2" ]; then
+        deploy_out_simics
+    else
+        print_error "Invalid SIMICS_CHOICE. Exiting."
+        exit 1
+    fi
 }
 
 is_zabbix_agent_running() {
@@ -805,6 +1019,29 @@ remove_fuzzer_mount_bug() {
     fi
 }
 
+ask_in_or_out_simics() {
+    echo
+    print "Do you want to deploy the fuzzer inside or outside Simics?"
+    print "1) Inside Simics"
+    print "2) Outside Simics"
+
+    get_config_or_ask "CONFIG_SIMICS_CHOICE" "Enter your choice (1-2): " "0"
+
+    case $SIMICS_CHOICE in
+        1)
+            print "Deploying inside Simics."
+            add_fuzzer_to_start_simics_docker
+            ;;
+        2)
+            print "Deploying outside Simics."
+            ;;
+        *)
+            print_error "Invalid choice. Exiting."
+            exit 1
+            ;;
+    esac
+}
+
 
 # =========================
 #       Flows Section
@@ -822,12 +1059,16 @@ main_flow() {
     compile
     get_updated_lighthose_tool
     open_simics
+    choose_yaml_file
+    ask_in_or_out_simics
     clone
     deploy
 }
 
 clone_deploy_flow() {
     start_zabbix
+    choose_yaml_file
+    ask_in_or_out_simics
     clone
     deploy
 }
@@ -835,10 +1076,14 @@ clone_deploy_flow() {
 only_deploy_flow() {
     start_zabbix
     ask_for_num_of_instances
+    choose_yaml_file
+    ask_in_or_out_simics
     deploy
 }
 
 only_clone_flow() {
+    choose_yaml_file
+    ask_in_or_out_simics
     clone
 }
 
@@ -879,8 +1124,9 @@ main() {
     print "5) ONLY Deploy Flow"
     print "6) ONLY Compile Flow"
     print "7) ONLY Open Simics Flow"
+    print "8) Open Peach Fuzzer"
 
-    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-7): " "0"
+    get_config_or_ask "CONFIG_FLOW" "Enter your choice (1-8): " "0"
 
     case $FLOW in
         1)
@@ -903,6 +1149,10 @@ main() {
             ;;
         7)
             only_open_simics_flow
+            ;;
+        8)
+            choose_yaml_file
+            open_peach
             ;;
         *)
             print_error "Invalid choice. Exiting."

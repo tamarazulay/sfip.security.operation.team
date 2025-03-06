@@ -27,7 +27,7 @@ class ChipsetFullFlowTest(StorageFullFlowTest):
             file.seek(self.chipset_offset)
             self.chipset_content = file.read(self.chipset_size)
 
-        extracted_chipset_from_spi_file = 'extracted_chipset.bin'
+        extracted_chipset_from_spi_file = fuzzer_dir_path / 'extracted_chipset.bin'
 
         with open(extracted_chipset_from_spi_file, 'wb') as file:
             file.write(self.chipset_content)

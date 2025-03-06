@@ -2,11 +2,11 @@ import socket
 import struct
 import csv
 import json
-from pathlib import Path
 from enum import Enum
 from struct import *
 from .log_wrapper import *
 from .utility import send_mail
+from runner import fuzzer_dir_path
 
 class MsgStatus(Enum):
     START_MSG = 0
@@ -81,7 +81,7 @@ class LogManager:
         self.is_mail_sent = False
         self.ip = ip
         self.port = port
-        self.csv_filename = Path("local_log_manager.csv")
+        self.csv_filename = fuzzer_dir_path / "local_log_manager.csv"
 
     def handle_received_header(self, header):
         parsed_header = CommandDataHeader.from_byte_array(header)

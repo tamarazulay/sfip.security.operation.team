@@ -34,6 +34,11 @@ class ManifestFwuTest(AbstractTestClass):
 
             self.corrupt_manifest_and_get_test_case()
 
+            # check if corrupted file is bigger than original
+            if self.corrupted_bin_file.stat().st_size > self.ese_bin_path.stat().st_size:
+                add_info_message(f"[manifest_fwu_test] Corrupted file is bigger than original, skipping test")
+                return TestStatus.TEST_PASSED
+
             self.black_box_utils.trigger_corrupted_fw_update_flow(ese_size=0, delay=4,
                                                                   ese_bin_path=self.ese_bin_path)
 

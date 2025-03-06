@@ -1,14 +1,12 @@
-from pathlib import Path
-
 from utils.simics_handler import SimicsHandler
 from utils.log_wrapper import add_info_message
+from runner import root_dir_path
 
 class SimicsCoverageCppDeviceUtils:
     def __init__(self) -> None:
         self.simics_handler = SimicsHandler()
         self.load_script = False
 
-        root_dir_path = Path(__file__).cwd().parent.parent
         self.simics_logs_path = root_dir_path / "simics_logs"
 
     def coverage_start(self):
@@ -39,9 +37,9 @@ class SimicsCoverageCppDeviceUtils:
         self.union_cov(input_file1= destination_folder/'ezcov_merged.ezcov', input_file2=destination_file_path)
         try:
             destination_file_path.unlink()
-            print(f"File '{destination_file_path}' deleted successfully.")
+            add_info_message(f"File '{destination_file_path}' deleted successfully.")
         except FileNotFoundError: 
-            print(f"File '{destination_file_path}' not found.")
+            add_info_message(f"File '{destination_file_path}' not found.")
 
 
         self.simics_handler.continue_simics()
