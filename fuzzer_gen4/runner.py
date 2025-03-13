@@ -41,7 +41,7 @@ def parse_args():
     args = {}
     args = parser.parse_args(sys.argv[1:])
 
-    return args
+    return vars(args)
 
 def get_in_simics_args():
     """
