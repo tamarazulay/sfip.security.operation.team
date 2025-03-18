@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.5
+VERSION=3.0.6
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -688,7 +688,9 @@ open_peach() {
     fi
 
     # Get the seed and iteration number from the user
-    inject_seed_or_iter_num
+    if [ -z "$seed" ]; then
+        inject_seed_or_iter_num
+    fi
 
     # If the user skipped the seed, use a random number
     if [ -z "$seed" ] || [ "$seed" == "-1" ]; then
@@ -830,7 +832,10 @@ deploy_in_simics() {
 deploy() {
 	print_title "Deploy"
 
-    inject_seed_or_iter_num
+    # Get the seed and iteration number from the user
+    if [ -z "$seed" ]; then
+        inject_seed_or_iter_num
+    fi
 
     print "Killing previously running EseFuzzer..."
     powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"
