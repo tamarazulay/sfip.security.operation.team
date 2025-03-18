@@ -65,7 +65,15 @@ for ($i = $start; $i -le $end; $i++) {
         5
     } else {
         if ($null -ne $iterationNumber) {
-            30 + ($iterationNumber / 1000 * 12)
+            Write-Host "Press any key to continue..."
+            while ($true) {
+                if ($Host.UI.RawUI.KeyAvailable) {
+                    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+                    break
+                }
+                Start-Sleep -Milliseconds 100
+            }
+            0  # No sleep duration needed after key press
         } else {
             30
         }
