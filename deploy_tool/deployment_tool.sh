@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=3.0.6
+VERSION=3.0.7
 
 ESE_FOLDER_NAME="ese1"
 BASE_ESE_FOLDER="$HOME/$ESE_FOLDER_NAME"
@@ -22,16 +22,19 @@ NC='\033[0m' # No Color
 
 # List of default build commands
 declare -a build_commands=(
-    "./build.sh -c release -u aslr -r"
-    "./build.sh -c release -u aslr -d ubsan_sanitize -r"
-    "./build.sh -c release -u aslr -o build_no_instru -r"
+    "./build.sh -c e2e -u aslr -r"
+    "./build.sh -c e2e -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c e2e -u aslr -o build_no_instru -r"
+    "./build.sh -c e2e -u aslr -d ubsan_sanitize -o build_no_instru -r"
     "./build.sh -c simics_release -u aslr -r"
     "./build.sh -c ult -u aslr -r"
     "./build.sh -c simics_release -u aslr -d ubsan_sanitize -r"
+    "./build.sh -c simics_release_asan -u aslr -d ubsan_sanitize -r"
     "./build.sh -c e2e2 -u aslr -r"
     "./build.sh -c e2e2 -u aslr -d ubsan_sanitize -r"
-    "./build.sh -c release -u aslr -d asan_sanitize -r"
+    "./build.sh -c e2e -u aslr -d asan_sanitize -r"
     "./build.sh -c simics_release -u aslr -d asan_sanitize -r"
+    "./build.sh -c simics_release_asan -u aslr -d asan_sanitize -r"
 	"./build.sh -c e2e2 -u aslr -d asan_sanitize -r"
     # Add more default build commands as needed
 )
@@ -831,11 +834,6 @@ deploy_in_simics() {
 
 deploy() {
 	print_title "Deploy"
-
-    # Get the seed and iteration number from the user
-    if [ -z "$seed" ]; then
-        inject_seed_or_iter_num
-    fi
 
     print "Killing previously running EseFuzzer..."
     powershell.exe -Command "Get-Process EseFuzzer -ErrorAction SilentlyContinue | Stop-Process"

@@ -56,6 +56,9 @@ for ($i = $start; $i -le $end; $i++) {
     # Append the command to keep the shell open
     $command += ' \; $SHELL'
 
+    # Print the command being executed
+    Write-Host "Executing command: $command"
+
     # Run the command
     Invoke-Expression $command
 
