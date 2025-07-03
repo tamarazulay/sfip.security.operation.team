@@ -129,8 +129,8 @@ class AbstractTestClass(ABC):
         self.log_manager.send_and_receive_data(self.rec)
 
     def open_simics(self):
-        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
-        self.simics_handler.continue_simics(wait_for_idle=True)
+        self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan, coverage=self.data_from_test.is_simics_coverage)
+        self.simics_handler.continue_simics(wait_for_idle=True, delay=5)
 
         if not self.check_simics_is_alive():
             self.recovery()
@@ -244,13 +244,13 @@ class AbstractTestClass(ABC):
 
     def run_test(self):
         try:
-            tests_counter = 0
+            self.tests_counter = 0
             # error_counter = 0
 
             self.pre_test()
 
             while True:
-                tests_counter += 1
+                self.tests_counter += 1
                 self.write_monitor_file_heartbeat()     # Update the monitor file for zabbix
 
                 if self.data_from_test.flow != flow.full_flow:
@@ -259,6 +259,10 @@ class AbstractTestClass(ABC):
                     self.feedback_interface.before_test()
                     if self.is_coverage_cpp_device:
                         self.coverage_handler.coverage_start()
+                    
+                    if self.tests_counter % 100 == 0:
+                        if self.data_from_test.is_simics_coverage:
+                            self.simics_handler.output_coverage(self.tests_counter)
 
                     if not self.check_simics_is_alive():
                         add_info_message('[TestABC:run_test] Recovering...')
@@ -277,7 +281,7 @@ class AbstractTestClass(ABC):
                             self.coverage_handler.get_coverage()
 
                     if status == TestStatus.TEST_PASSED:
-                        add_info_message(f'[TestABC:run_test] Testcase #{tests_counter} passed.\n')
+                        add_info_message(f'[TestABC:run_test] Testcase #{self.tests_counter} passed.\n')
                         continue
 
                 if status == TestStatus.TEST_ERROR:

@@ -13,7 +13,9 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
-  is_coverage_cpp_device: true
+  is_coverage_cpp_device: false
   data_model: OEM_KM_DM
   xml_path: data/data_files/oem_km.xml
   strategy: shuffle
+
+is_simics_coverage: true

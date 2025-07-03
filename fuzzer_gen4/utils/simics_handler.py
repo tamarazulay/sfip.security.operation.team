@@ -15,6 +15,7 @@ except Exception:
 from .log_wrapper import add_info_message
 from utils.utility import ProjectConfig
 from runner import running_in_simics, root_dir_path
+import shutil
 
 class SimicsHandler:
     """
@@ -48,7 +49,7 @@ class SimicsHandler:
             cls.instance.__initialized = False
         return cls.instance
 
-    def open_simics(self, spi_image_corrupted=False, port=1235, extra_args=None, is_asan=False):
+    def open_simics(self, spi_image_corrupted=False, port=1235, extra_args=None, is_asan=False, coverage=False):
         """
         Open simics with the given script
         """
@@ -79,6 +80,9 @@ class SimicsHandler:
 
         if is_asan:
             cmd.extend(["--asan"])
+
+        if coverage:
+            cmd.extend(["--code_coverage"])
 
         self.pty, self.tty = pty.openpty()
         self.proc = subprocess.Popen(cmd, cwd=self.working_dir, stdout=self.tty,
@@ -287,3 +291,25 @@ class SimicsHandler:
         add_info_message('[SimicsHandler] Writing the below message to simics console:')
         add_info_message(f'[SimicsHandler] {msg}')
         return cli.quiet_run_command(msg)[0]
+
+    def output_coverage(self, iter_number):
+        """Get the output coverage from simics"""
+        self.write_message_to_simics(f'$coverage_folder_name = "coverage_test_{iter_number}"')
+        self.write_message_to_simics('$coverage = "coverage_"')
+        self.write_message_to_simics('if (sim->version >= 6252){$coverage = coverage}')
+        self.write_message_to_simics('$coverage + $esemod + "processorcore_0".stop')
+        self.write_message_to_simics('$coverage + $esemod + "processorcore_0".html-report "code_coverage"')
+
+        time.sleep(2)
+        
+        # change code_coverage folder name to include the iteration number
+        src = self.simics_logs_path / "code_coverage"
+        dst = self.simics_logs_path / f"coverage_test_{iter_number}"
+        if src.exists():
+            if dst.exists():
+                # Remove the destination if it already exists
+                if dst.is_dir():
+                    shutil.rmtree(dst)
+                else:
+                    dst.unlink()
+            src.rename(dst)

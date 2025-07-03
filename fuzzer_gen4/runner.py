@@ -70,6 +70,7 @@ def main():
     config_to_test_case = {
     "feature.manifest_flow.full_flow":              "features_tests.manifest_tests.manifest_fwu_full_flow_test.ManifestFwuFullFlowTest",
     "feature.manifest_flow.black_box":              "features_tests.manifest_tests.manifest_fwu_test.ManifestFwuTest",
+    "feature.empty_test_flow.black_box":            "features_tests.empty_test.empty_test.EmptyTest",
     "feature.bpdt_flow.black_box":                  "features_tests.manifest_tests.bpdt_fwu_test.BPDTFwuTest",
     "feature.cpd_flow.black_box":                   "features_tests.manifest_tests.cpd_fwu_test.CPDFwuTest",
     "feature.fpf_flow.black_box":                   "features_tests.fpf_tests.fpf_bbox_test.FpfBboxTest",

@@ -4,7 +4,7 @@ Abstract class for all OSSE tests.
 
 from ..test_abc import AbstractTestClass, Path, shutil, time,\
                         add_info_message, add_exception_message, TestStatus,\
-                        extract_data_from_bin_file, root_dir_path
+                        extract_data_from_bin_file, root_dir_path, fuzzer_dir_path
 from utils.parse_spi_image_map import get_all_osse_info
 
 class OsseTest(AbstractTestClass):
@@ -14,7 +14,7 @@ class OsseTest(AbstractTestClass):
     def __init__(self, data) -> None:
         super().__init__(data)
 
-        self.expected_print = ["Unrecoverable Error path was taken"]
+        self.expected_print = ["ROM_EV_BAD_IMAGE", "Unrecoverable Error path was taken"]
         self.ese_log_path = self.monitor.ese_log
         self.build_folder_path = root_dir_path / 'core' / 'build'
         self.spi_image_path = self.build_folder_path / "SPI_image.bin"
@@ -26,8 +26,8 @@ class OsseTest(AbstractTestClass):
         self.data_for_all_tests = get_all_osse_info(self.build_folder_path)
         self.data_to_corrupt = self.data_for_all_tests[self.data_from_test.feature]
         self.max_data_size = self.data_to_corrupt.get("max_length")
-        print(f'data:\n {self.data_to_corrupt}')
-        print(f'max_data_size:\n {(self.max_data_size)}')
+        add_info_message(f'data:\n {self.data_to_corrupt}')
+        add_info_message(f'max_data_size:\n {(self.max_data_size)}')
 
     def pre_test(self):
         """
@@ -70,10 +70,10 @@ class OsseTest(AbstractTestClass):
 
             time.sleep(2)
 
-            self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan)
-            time.sleep(30)
+            self.simics_handler.open_simics(is_asan=self.data_from_test.host_data.is_asan, coverage=self.data_from_test.is_simics_coverage)
+            time.sleep(120)
             self.simics_handler.continue_simics(wait_for_idle=True)
-            time.sleep(5)
+            time.sleep(30)
 
             self.feedback_interface.before_test()
 
@@ -85,12 +85,20 @@ class OsseTest(AbstractTestClass):
                 add_info_message('[OsseTest] Exiting execute test')
                 return TestStatus.TEST_FAILED
 
+            if not self.monitor.is_halt():
+                # unwanted boot
+                add_info_message('[OsseTest] Simics is not halted, saving testcase and continuing to next test')
+                self.save_boot_testcase()
+
             status = self.feedback_interface.after_test(self.soc, self.smart_fuzzer_setup)
             self.feedback_interface.clear_bitmap()
 
             if self.is_coverage_cpp_device:
                 self.coverage_handler.get_coverage()
                 self.coverage_handler.load_script = False
+
+            if self.data_from_test.is_simics_coverage:
+                self.simics_handler.output_coverage(self.tests_counter)
 
             docker_alive = self.simics_handler.verify_docker_alive()
             while docker_alive:
@@ -109,3 +117,19 @@ class OsseTest(AbstractTestClass):
         except Exception as err:
             add_exception_message(f"[OsseTest] Exception in execute_test!!!\n {err}")
             return TestStatus.TEST_ERROR
+
+    def save_boot_testcase(self):
+        """
+        Save the testcase to a file
+        """
+        testcases_dir = fuzzer_dir_path / 'boot_testcases'
+        testcases_dir.mkdir(exist_ok=True)
+
+        # Count the number of existing testcase files
+        existing_testcases = list(testcases_dir.glob('testcase_*.bin'))
+        testcase_number = len(existing_testcases) + 1
+
+        testcase_file = testcases_dir / f'testcase_{testcase_number}.bin'
+        shutil.copy("last_test_case.bin", testcase_file)
+
+        add_info_message(f"[OsseTest] Test case saved to {testcase_file}")
