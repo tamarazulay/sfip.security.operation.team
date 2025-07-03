@@ -11,7 +11,7 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
-  is_coverage_cpp_device: true
+  is_coverage_cpp_device: false
   data_model: IPCOM_HDR_DM
   xml_path: data/ipcom/ipcom.xml
   strategy: random
@@ -25,3 +25,5 @@ host_data:
   - data/ipcom/ip_com_oem_km_send_btg_used_kh_report.bin
   - data/ipcom/ip_com_send_ppv_sync_point.bin
   - data/ipcom/ipcom_manuf_send_set_fuse_value.bin
+
+is_simics_coverage: true

@@ -1,0 +1,21 @@
+feature: empty_test
+inject_method:
+  external: bb
+flow: black_box
+host_data:
+  is_peach: true # if is_peach = false we will run local bit flipping
+  peach_configuration:
+    is_smart: true
+    is_feedback: false
+    is_simics_feedback: false
+    is_simics_cpp_feedback: false
+    is_semi_smart: false
+
+  is_coverage_cpp_device: false
+  data_model: ESE_MANIFEST_DM
+  xml_path: data/mfst/mfst.xml
+  crack_path:
+  - cse_image.bin
+  strategy: random
+
+is_simics_coverage: false

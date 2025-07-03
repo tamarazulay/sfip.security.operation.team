@@ -12,9 +12,11 @@ host_data:
     is_simics_cpp_feedback: false
     is_semi_smart: false
 
-  is_coverage_cpp_device: true
+  is_coverage_cpp_device: false
   data_model: ESE_MANIFEST_DM
   xml_path: data/cpd/cpd_cpd_ext.xml
   crack_path:
   - ese_image.bin
   strategy: random
+
+is_simics_coverage: true

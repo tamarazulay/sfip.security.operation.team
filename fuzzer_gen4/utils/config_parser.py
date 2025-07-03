@@ -21,6 +21,7 @@ class config_options:
     inject_method = None
     fuzzer_type = None
     project = None
+    is_simics_coverage = None
 
     def __str__(self): 
         return pformat(vars(self), indent=4)
@@ -56,6 +57,7 @@ class feature(Enum):
     tdx_cert_chain = 25
     tdx_template = 26
     tdx_certify_key = 27
+    empty_test = 28
 
 class fuzzer_type(Enum):
     """fuzzer_type"""
@@ -234,6 +236,7 @@ def parse_config(args):
 
     # get project field, set standalone as default
     config.project = yaml_data.get('project', 'standalone')
+    config.is_simics_coverage = yaml_data.get('is_simics_coverage', False)
 
     # host_data
     data = yaml_get_mandatory_field_or_exit(yaml_data, 'host_data')
