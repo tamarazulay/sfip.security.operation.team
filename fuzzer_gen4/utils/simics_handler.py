@@ -8,6 +8,8 @@ import threading
 import fcntl
 import os
 import subprocess
+import hashlib
+import csv
 try:
     import cli
 except Exception:
@@ -294,6 +296,73 @@ class SimicsHandler:
 
     def output_coverage(self, iter_number):
         """Get the output coverage from simics"""
+
+        def hash_folder(path):
+            sha = hashlib.sha256()
+            for root, dirs, files in sorted(os.walk(path)):
+                for name in sorted(files):
+                    filepath = os.path.join(root, name)
+                    try:
+                        with open(filepath, 'rb') as f:
+                            while True:
+                                chunk = f.read(8192)
+                                if not chunk:
+                                    break
+                                sha.update(chunk)
+                        rel_path = os.path.relpath(filepath, path)
+                        sha.update(rel_path.encode())
+                    except Exception as e:
+                        print(f"\n❌ Error reading {filepath}: {e}")
+            return sha.hexdigest()
+
+        def find_duplicate_folders(base_dir):
+            hashes = {}
+            results = []
+            duplicates_to_delete = []
+
+            all_folders = sorted([
+                name for name in os.listdir(base_dir)
+                if os.path.isdir(os.path.join(base_dir, name)) and "coverage_test_" in name
+            ])
+            total_folders = len(all_folders)
+
+            for i, name in enumerate(all_folders, start=1):
+                full_path = os.path.join(base_dir, name)
+                print(f"\r🔄 Processing: {name} ({i}/{total_folders})", end="", flush=True)
+
+                folder_hash = hash_folder(full_path)
+                if folder_hash in hashes:
+                    original = hashes[folder_hash]
+                    results.append((name, "Duplicate", original))
+                    duplicates_to_delete.append(full_path)
+                else:
+                    hashes[folder_hash] = name
+                    results.append((name, "Unique", ""))
+
+            print("\r✅ Processing complete.                              ")
+
+            abs_path = os.path.abspath(base_dir)
+            unique_count = len(hashes)
+            duplicate_count = len(duplicates_to_delete)
+
+            add_info_message("\n📊 Summary:")
+            add_info_message(f"📂 Checked folder: {abs_path}")
+            add_info_message(f"➡️  Total folders processed: {total_folders}")
+            add_info_message(f"✅ Unique folders: {unique_count}")
+            add_info_message(f"❌ Duplicate folders: {duplicate_count}")
+
+            # Automatically delete duplicates
+            if duplicates_to_delete:
+                for i, folder in enumerate(duplicates_to_delete, start=1):
+                    try:
+                        print(f"\r🧹 Deleting: {os.path.basename(folder)} ({i}/{duplicate_count})", end="", flush=True)
+                        shutil.rmtree(folder)
+                    except Exception as e:
+                        add_info_message(f"\n❌ Failed to delete {folder}: {e}")
+                print("\r✅ All duplicate folders deleted.                     ")
+
+            print()
+
         self.write_message_to_simics(f'$coverage_folder_name = "coverage_test_{iter_number}"')
         self.write_message_to_simics('$coverage = "coverage_"')
         self.write_message_to_simics('if (sim->version >= 6252){$coverage = coverage}')
@@ -301,7 +370,7 @@ class SimicsHandler:
         self.write_message_to_simics('$coverage + $esemod + "processorcore_0".html-report "code_coverage"')
 
         time.sleep(2)
-        
+
         # change code_coverage folder name to include the iteration number
         src = self.simics_logs_path / "code_coverage"
         dst = self.simics_logs_path / f"coverage_test_{iter_number}"
@@ -313,3 +382,5 @@ class SimicsHandler:
                 else:
                     dst.unlink()
             src.rename(dst)
+
+        find_duplicate_folders(self.simics_logs_path)
