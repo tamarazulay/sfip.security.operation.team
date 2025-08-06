@@ -1,0 +1,122 @@
+{
+  "server_info": {
+    "name": "tfs-agent-tool",
+    "version": "1.0.0",
+    "description": "TFS (Team Foundation Server) MCP integration tool for AI agents",
+    "author": "Intel Security Team"
+  },
+  "tfs_config": {
+    "default_url": "https://tfs-alm.intel.com:8088/tfs/SOC_FW/",
+    "default_project": "CSE",
+    "supported_auth_methods": ["pat", "ntlm", "username_password"],
+    "timeout": 30,
+    "max_retries": 3,
+    "max_results_per_query": 100
+  },
+  "environment_variables": {
+    "required": [
+      {
+        "name": "TFS_URL",
+        "description": "TFS server URL",
+        "example": "https://tfs-alm.intel.com:8088/tfs/SOC_FW/"
+      },
+      {
+        "name": "TFS_PROJECT", 
+        "description": "TFS project name",
+        "example": "CSE"
+      }
+    ],
+    "authentication": [
+      {
+        "name": "TFS_PAT",
+        "description": "Personal Access Token (recommended)",
+        "example": "your_personal_access_token_here"
+      },
+      {
+        "name": "TFS_USERNAME",
+        "description": "Username for NTLM authentication",
+        "example": "your_username"
+      },
+      {
+        "name": "TFS_PASSWORD",
+        "description": "Password for NTLM authentication", 
+        "example": "your_password"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_tfs_workitem",
+      "description": "Get detailed information about a specific TFS work item",
+      "parameters": ["workitem_id", "include_linked_items", "link_type"],
+      "use_cases": ["Work item analysis", "Bug investigation", "Task tracking"]
+    },
+    {
+      "name": "run_tfs_query",
+      "description": "Execute a TFS query using WIQL (Work Item Query Language)",
+      "parameters": ["query", "limit"],
+      "use_cases": ["Custom searches", "Reporting", "Data analysis"]
+    },
+    {
+      "name": "search_tfs_workitems",
+      "description": "Search for TFS work items using keywords and filters",
+      "parameters": ["keywords", "work_item_type", "state", "assigned_to", "area_path", "iteration_path", "priority", "days_back", "limit"],
+      "use_cases": ["Finding specific work items", "Filtering by criteria", "Team tracking"]
+    },
+    {
+      "name": "get_tfs_linked_workitems",
+      "description": "Get all work items linked to a specific work item",
+      "parameters": ["workitem_id", "link_type", "max_depth"],
+      "use_cases": ["Dependency tracking", "Related item analysis", "Impact assessment"]
+    },
+    {
+      "name": "get_tfs_project_summary",
+      "description": "Get summary information about TFS project",
+      "parameters": ["include_statistics", "days_back"],
+      "use_cases": ["Project overview", "Health metrics", "Status reporting"]
+    },
+    {
+      "name": "get_tfs_workitem_history",
+      "description": "Get change history for a specific work item",
+      "parameters": ["workitem_id", "limit"],
+      "use_cases": ["Change tracking", "Audit trails", "Investigation"]
+    }
+  ],
+  "link_types": {
+    "supported": [
+      "System.LinkTypes.Related",
+      "System.LinkTypes.Hierarchy-Forward",
+      "System.LinkTypes.Hierarchy-Reverse",
+      "System.LinkTypes.Dependency-Forward",
+      "System.LinkTypes.Dependency-Reverse",
+      "Microsoft.VSTS.TestCase.SharedSteps",
+      "Microsoft.VSTS.Common.TestedBy"
+    ],
+    "wildcard": "*"
+  },
+  "work_item_types": [
+    "Bug",
+    "Task", 
+    "User Story",
+    "Feature",
+    "Epic",
+    "Test Case",
+    "Issue",
+    "Requirement"
+  ],
+  "work_item_states": [
+    "New",
+    "Active", 
+    "Resolved",
+    "Closed",
+    "Removed",
+    "In Progress",
+    "Done"
+  ],
+  "priorities": ["1", "2", "3", "4"],
+  "mock_mode": {
+    "enabled": true,
+    "description": "Falls back to mock mode when TFS libraries are not available or connection fails",
+    "features": ["All tools work with simulated data", "Consistent response format", "Error handling demonstration"]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "python3",
+      "args": [
+        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/filesystem_mcp_server.py",
+        "${workspaceFolder}"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "MCP_OFFLINE_MODE": "true",
+        "INTEL_SAFE_MODE": "true"
+      }
+    },
+    "memory": {
+      "command": "python3",
+      "args": [
+        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/memory_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "MCP_OFFLINE_MODE": "true",
+        "INTEL_SAFE_MODE": "true"
+      }
+    },
+    "sequential-thinking": {
+      "command": "python3",
+      "args": [
+        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/sequential_thinking_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "MCP_OFFLINE_MODE": "true",
+        "INTEL_SAFE_MODE": "true"
+      }
+    },
+    "safedep-vet": {
+      "command": "python3",
+      "args": [
+        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/safedep_vet_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "VET_OFFLINE_MODE": "true",
+        "VET_DISABLE_TELEMETRY": "true",
+        "VET_LOCAL_ONLY": "true",
+        "NO_NETWORK": "true",
+        "INTEL_SAFE_MODE": "true"
+      }
+    },
+    "hsd-server": {
+      "command": "python",
+      "args": ["/home/levyi/security_agents/static_code_analysis/mcp_tools/servers/hsd_mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/home/levyi/security_agents/static_code_analysis/mcp_tools:/home/levyi/security_agents/static_code_analysis",
+        "HSD_TOKEN": "853f107e-e569-4aa3-8216-42ef257b2e17",
+        "HSDES_BASE_URL": "https://hsdes-api.intel.com",
+        "HSD_USER": "levyi",
+        "HSD_MOCK_MODE": "false",
+        "HSD_REAL_DATA_ONLY": "true"
+      }
+    },
+    "tfs-authentic-server": {
+      "command": "python",
+      "args": ["/home/levyi/security_agents/static_code_analysis/mcp_tools/servers/tfs_mcp_server_authentic_only.py"],
+      "env": {
+        "PYTHONPATH": "/home/levyi/security_agents/static_code_analysis/mcp_tools:/home/levyi/security_agents/static_code_analysis",
+        "TFS_URL": "https://tfs-alm.intel.com:8088/tfs/SOC_FW/",
+        "TFS_PROJECT": "CSE", 
+        "TFS_USERNAME": "levyi",
+        "TFS_PAT": "bnalfaxnhiz64ujwldfa4ihz4wzy2q4aefydvduwmguh7bjiibuq",
+        "TFS_AUTHENTIC_DATA_ONLY": "true"
+      }
+    },
+    "cve": {
+      "command": "python3",
+      "args": [
+        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/cve_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "CVE_OFFLINE_MODE": "true",
+        "INTEL_SAFE_MODE": "true"
+      }
+    }
+  }
+}

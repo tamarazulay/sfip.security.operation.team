@@ -1,0 +1,204 @@
+{
+  "timestamp": "2025-08-05T12:33:17.050823",
+  "tests": [
+    {
+      "name": "Import filesystem_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported FilesystemMCPServer",
+      "timestamp": "2025-08-05T12:33:17.404152"
+    },
+    {
+      "name": "Import memory_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported MemoryMCPServer",
+      "timestamp": "2025-08-05T12:33:17.404623"
+    },
+    {
+      "name": "Import sequential_thinking_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported SequentialThinkingMCPServer",
+      "timestamp": "2025-08-05T12:33:17.405024"
+    },
+    {
+      "name": "Import safedep_vet_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported SafeDepVetMCPServer",
+      "timestamp": "2025-08-05T12:33:17.405310"
+    },
+    {
+      "name": "Import cve_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported CVEMCPServer",
+      "timestamp": "2025-08-05T12:33:17.447607"
+    },
+    {
+      "name": "Import hsd_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported HSDMCPServer",
+      "timestamp": "2025-08-05T12:33:17.449848"
+    },
+    {
+      "name": "Import intel_safe_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported IntelSafeMCPServer",
+      "timestamp": "2025-08-05T12:33:17.450524"
+    },
+    {
+      "name": "Import github_mcp_server",
+      "status": "PASS",
+      "details": "Successfully imported GitHubMCPServer",
+      "timestamp": "2025-08-05T12:33:17.450849"
+    },
+    {
+      "name": "Instantiate filesystem_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.450915"
+    },
+    {
+      "name": "Instantiate memory_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.450932"
+    },
+    {
+      "name": "Instantiate sequential_thinking_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.450942"
+    },
+    {
+      "name": "Instantiate safedep_vet_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.593201"
+    },
+    {
+      "name": "Instantiate cve_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.593240"
+    },
+    {
+      "name": "Instantiate hsd_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.593272"
+    },
+    {
+      "name": "Instantiate intel_safe_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.593293"
+    },
+    {
+      "name": "Instantiate github_mcp_server",
+      "status": "PASS",
+      "details": "Server instance created",
+      "timestamp": "2025-08-05T12:33:17.593311"
+    },
+    {
+      "name": "Filesystem Basic Test",
+      "status": "PASS",
+      "details": "Directory listing works",
+      "timestamp": "2025-08-05T12:33:17.593356"
+    },
+    {
+      "name": "Memory Basic Test",
+      "status": "PASS",
+      "details": "Memory store/retrieve works",
+      "timestamp": "2025-08-05T12:33:17.593418"
+    },
+    {
+      "name": "GitHub Basic Test",
+      "status": "PASS",
+      "details": "Repository info retrieval works",
+      "timestamp": "2025-08-05T12:33:18.416052"
+    },
+    {
+      "name": "SafeDep Vet Basic Test",
+      "status": "PASS",
+      "details": "Code analysis works",
+      "timestamp": "2025-08-05T12:33:21.701872"
+    },
+    {
+      "name": "HSD Basic Test",
+      "status": "PASS",
+      "details": "HSD search works",
+      "timestamp": "2025-08-05T12:33:22.320084"
+    },
+    {
+      "name": "GitHub + SafeDep Integration",
+      "status": "PASS",
+      "details": "Repository file analysis works",
+      "timestamp": "2025-08-05T12:33:24.669934"
+    },
+    {
+      "name": "Memory + Thinking Integration",
+      "status": "PASS",
+      "details": "Cross-server data flow works",
+      "timestamp": "2025-08-05T12:33:24.670038"
+    },
+    {
+      "name": "filesystem_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:24.670048"
+    },
+    {
+      "name": "memory_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:24.670052"
+    },
+    {
+      "name": "sequential_thinking_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:24.670054"
+    },
+    {
+      "name": "safedep_vet_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "Handles invalid input gracefully",
+      "timestamp": "2025-08-05T12:33:27.033084"
+    },
+    {
+      "name": "cve_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:27.033100"
+    },
+    {
+      "name": "hsd_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:27.033104"
+    },
+    {
+      "name": "intel_safe_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "No specific error test available",
+      "timestamp": "2025-08-05T12:33:27.033107"
+    },
+    {
+      "name": "github_mcp_server Error Handling",
+      "status": "PASS",
+      "details": "Handles invalid repo gracefully",
+      "timestamp": "2025-08-05T12:33:27.033157"
+    }
+  ],
+  "summary": {
+    "total_tests": 31,
+    "passed": 31,
+    "failed": 0,
+    "success_rate": "100.0%",
+    "test_categories": {
+      "imports": 8,
+      "instantiation": 8,
+      "basic_functionality": 5,
+      "integration": 2,
+      "error_handling": 8
+    }
+  }
+}

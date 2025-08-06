@@ -1,0 +1,78 @@
+{
+  "github_config": {
+    "description": "GitHub MCP Server Configuration for Intel-Safe Access",
+    "security_level": "intel-restricted",
+    "read_only": true,
+    "authorized_repositories": [
+      "intel-restricted/firmware.security.ese.core",
+      "intel/*",
+      "intel-restricted/*"
+    ],
+    "environment_variables": {
+      "GITHUB_TOKEN": "${GITHUB_TOKEN}",
+      "WORKSPACE_FOLDER": "/home/levyi/idan_agents/static_code_analysis"
+    },
+    "proxy_settings": {
+      "enabled": true,
+      "description": "Intel Corporate Proxy Configuration",
+      "http_proxy": "http://proxy-dmz.intel.com:912",
+      "https_proxy": "http://proxy-dmz.intel.com:912", 
+      "pac_url": "http://autoproxy.iglb.intel.com/wpad.dat",
+      "no_proxy": "intel.com,.intel.com,10.0.0.0/8,192.168.0.0/16,localhost,.local,127.0.0.0/8,172.16.0.0/12,134.134.0.0/16",
+      "socks_proxy": "http://proxy-iil.intel.com:1080"
+    },
+    "rate_limiting": {
+      "requests_per_hour": 1000,
+      "timeout_seconds": 30
+    },
+    "allowed_operations": [
+      "read_files",
+      "list_directories", 
+      "search_code",
+      "view_commits",
+      "download_files"
+    ],
+    "blocked_operations": [
+      "push",
+      "create_pull_request",
+      "create_issue",
+      "fork",
+      "star",
+      "watch"
+    ]
+  },
+  "usage_examples": {
+    "get_file": {
+      "tool": "github_get_file",
+      "args": {
+        "repo": "intel-restricted/firmware.security.ese.core",
+        "path": "src/main.c",
+        "ref": "main"
+      }
+    },
+    "list_files": {
+      "tool": "github_list_files", 
+      "args": {
+        "repo": "intel-restricted/firmware.security.ese.core",
+        "path": "src",
+        "ref": "main"
+      }
+    },
+    "search_code": {
+      "tool": "github_search_code",
+      "args": {
+        "repo": "intel-restricted/firmware.security.ese.core",
+        "query": "security",
+        "file_extension": "c"
+      }
+    },
+    "download_file": {
+      "tool": "github_download_file",
+      "args": {
+        "repo": "intel-restricted/firmware.security.ese.core",
+        "remote_path": "README.md",
+        "local_path": "downloaded/ese_readme.md"
+      }
+    }
+  }
+}

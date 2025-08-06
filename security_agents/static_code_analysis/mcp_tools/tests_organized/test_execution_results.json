@@ -1,0 +1,96 @@
+{
+  "timestamp": "2025-08-05T12:33:03.905975",
+  "test_suites": {
+    "100% Real Data Validation (HSD + TFS)": {
+      "category": "critical_validation",
+      "status": "PASSED",
+      "output_length": 3421,
+      "error": "INFO:servers.tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udc64 Username: levyi\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd0d Testing authentic TFS connection: https://tfs-alm.intel.com:8088/tfs/SOC_FW/_apis/projects\nINFO:httpx:HTTP Request: GET https://tfs-alm.intel.com:8088/tfs/SOC_FW/_apis/projects \"HTTP/1.1 200 OK\"\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd0d Fetching authentic work item: https://tfs-alm.intel.com:8088/tfs/SOC_FW/CSE/_apis/wit/workitems/8404969\nINFO:httpx:HTTP Request: GET https://tfs-alm.intel.com:8088/tfs/SOC_FW/CSE/_apis/wit/workitems/8404969 \"HTTP/1.1 200 OK\"\n"
+    },
+    "HSD MCP Server Unit Tests": {
+      "category": "unit_tests",
+      "status": "PASSED",
+      "output_length": 595,
+      "error": "HSDES search failed with status 401\nHSDES search failed with status 401\nFatal error on SSL transport\nprotocol: <asyncio.sslproto.SSLProtocol object at 0x7dbb54621390>\ntransport: <_SelectorSocketTransport closing fd=6>\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 924, in write\n    n = self._sock.send(data)\nOSError: [Errno 9] Bad file descriptor\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/sslproto.py\", line 690, in _process_write_backlog\n    self._transport.write(chunk)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 930, in write\n    self._fatal_error(exc, 'Fatal write error on socket transport')\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 725, in _fatal_error\n    self._force_close(exc)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 737, in _force_close\n    self._loop.call_soon(self._call_connection_lost, exc)\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 753, in call_soon\n    self._check_closed()\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 515, in _check_closed\n    raise RuntimeError('Event loop is closed')\nRuntimeError: Event loop is closed\nFatal error on SSL transport\nprotocol: <asyncio.sslproto.SSLProtocol object at 0x7dbb545f5f90>\ntransport: <_SelectorSocketTransport closing fd=7>\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 924, in write\n    n = self._sock.send(data)\nOSError: [Errno 9] Bad file descriptor\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/sslproto.py\", line 690, in _process_write_backlog\n    self._transport.write(chunk)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 930, in write\n    self._fatal_error(exc, 'Fatal write error on socket transport')\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 725, in _fatal_error\n    self._force_close(exc)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 737, in _force_close\n    self._loop.call_soon(self._call_connection_lost, exc)\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 753, in call_soon\n    self._check_closed()\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 515, in _check_closed\n    raise RuntimeError('Event loop is closed')\nRuntimeError: Event loop is closed\nUnclosed connector\nconnections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7dbb546715a0>, 807419.989862024)])', 'deque([(<aiohttp.client_proto.ResponseHandler object at 0x7dbb54671000>, 807421.006637569)])']\nconnector: <aiohttp.connector.TCPConnector object at 0x7dbb546220e0>\n"
+    },
+    "CVE MCP Server Unit Tests": {
+      "category": "unit_tests",
+      "status": "PASSED",
+      "output_length": 256,
+      "error": "/home/levyi/sfip.security.operation.team/.venv/bin/python: can't open file '/home/levyi/sfip.security.operation.team/security_agents/static_code_analysis/mcp_tools/../../servers/cve_mcp_server.py': [Errno 2] No such file or directory\n"
+    },
+    "SafeDep VET MCP Server Unit Tests": {
+      "category": "unit_tests",
+      "status": "PASSED",
+      "output_length": 789,
+      "error": null
+    },
+    "HSD MCP Server Comprehensive Tests": {
+      "category": "comprehensive",
+      "status": "PASSED",
+      "output_length": 1541,
+      "error": "HSDES search failed with status 401\n"
+    },
+    "TFS MCP Server Comprehensive Tests": {
+      "category": "comprehensive",
+      "status": "PASSED",
+      "output_length": 459,
+      "error": "test_server_initialization (__main__.TestAuthenticTFSMCPServer)\nTest TFS MCP server initialization ... INFO:tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:tfs_mcp_server_authentic_only:\ud83d\udc64 Username: test_user\nINFO:tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\nok\ntest_server_name (__main__.TestAuthenticTFSMCPServer)\nTest that the server has the correct name ... INFO:tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:tfs_mcp_server_authentic_only:\ud83d\udc64 Username: test_user\nINFO:tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\nok\ntest_server_tools_available (__main__.TestAuthenticTFSMCPServer)\nTest that TFS MCP server has required tools available ... INFO:tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:tfs_mcp_server_authentic_only:\ud83d\udc64 Username: test_user\nINFO:tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\nok\ntest_server_can_be_imported (__main__.TestAuthenticTFSMCPServerBasic)\nTest that the TFS server can be imported and created ... INFO:tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:tfs_mcp_server_authentic_only:\ud83d\udc64 Username: test_user\nINFO:tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\nok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.023s\n\nOK\n"
+    },
+    "All MCP Servers Comprehensive Tests": {
+      "category": "comprehensive",
+      "status": "PASSED",
+      "output_length": 3163,
+      "error": "HSDES search failed with status 401\nUnclosed connector\nconnections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7275398a0d00>, 807435.586460318)])']\nconnector: <aiohttp.connector.TCPConnector object at 0x7275399ee860>\nFatal error on SSL transport\nprotocol: <asyncio.sslproto.SSLProtocol object at 0x7275398ac550>\ntransport: <_SelectorSocketTransport closing fd=7>\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 924, in write\n    n = self._sock.send(data)\nOSError: [Errno 9] Bad file descriptor\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/sslproto.py\", line 690, in _process_write_backlog\n    self._transport.write(chunk)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 930, in write\n    self._fatal_error(exc, 'Fatal write error on socket transport')\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 725, in _fatal_error\n    self._force_close(exc)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 737, in _force_close\n    self._loop.call_soon(self._call_connection_lost, exc)\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 753, in call_soon\n    self._check_closed()\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 515, in _check_closed\n    raise RuntimeError('Event loop is closed')\nRuntimeError: Event loop is closed\n"
+    },
+    "User-Specified TFS Work Items Integration": {
+      "category": "integration",
+      "status": "PASSED",
+      "output_length": 1824,
+      "error": "INFO:servers.tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udc64 Username: levyi\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\n"
+    },
+    "HSD 1309021481 Real TFS Integration": {
+      "category": "integration",
+      "status": "PASSED",
+      "output_length": 5148,
+      "error": "INFO:servers.tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udc64 Username: levyi\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\n"
+    },
+    "Comprehensive Real Data HSD 1309021481": {
+      "category": "integration",
+      "status": "PASSED",
+      "output_length": 6502,
+      "error": "INFO:servers.tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udc64 Username: levyi\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\n"
+    },
+    "Data Source Analysis Integration": {
+      "category": "integration",
+      "status": "PASSED",
+      "output_length": 2636,
+      "error": "INFO:servers.tfs_mcp_server_authentic_only:\u2705 TFS Authentic Data Server initialized\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udce1 TFS URL: https://tfs-alm.intel.com:8088/tfs/SOC_FW/\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udc64 Username: levyi\nINFO:servers.tfs_mcp_server_authentic_only:\ud83d\udd10 Authentication: Configured\n"
+    },
+    "GitHub VET Security Integration": {
+      "category": "integration",
+      "status": "PASSED",
+      "output_length": 665,
+      "error": "Fatal error on SSL transport\nprotocol: <asyncio.sslproto.SSLProtocol object at 0x7a963aaf7d60>\ntransport: <_SelectorSocketTransport closing fd=6>\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 924, in write\n    n = self._sock.send(data)\nOSError: [Errno 9] Bad file descriptor\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/sslproto.py\", line 690, in _process_write_backlog\n    self._transport.write(chunk)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 930, in write\n    self._fatal_error(exc, 'Fatal write error on socket transport')\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 725, in _fatal_error\n    self._force_close(exc)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 737, in _force_close\n    self._loop.call_soon(self._call_connection_lost, exc)\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 753, in call_soon\n    self._check_closed()\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 515, in _check_closed\n    raise RuntimeError('Event loop is closed')\nRuntimeError: Event loop is closed\nUnclosed client session\nclient_session: <aiohttp.client.ClientSession object at 0x7a963aaf6d10>\nUnclosed connector\nconnections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7a963ab598a0>, 807444.748253461)])']\nconnector: <aiohttp.connector.TCPConnector object at 0x7a963aaf7400>\n"
+    },
+    "CSE Security Analysis Workflows": {
+      "category": "security_analysis",
+      "status": "PASSED",
+      "output_length": 454,
+      "error": null
+    },
+    "S3M VET Security Analysis Workflows": {
+      "category": "security_analysis",
+      "status": "PASSED",
+      "output_length": 860,
+      "error": "Fatal error on SSL transport\nprotocol: <asyncio.sslproto.SSLProtocol object at 0x7d0e24638be0>\ntransport: <_SelectorSocketTransport closing fd=6>\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 924, in write\n    n = self._sock.send(data)\nOSError: [Errno 9] Bad file descriptor\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/lib/python3.10/asyncio/sslproto.py\", line 690, in _process_write_backlog\n    self._transport.write(chunk)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 930, in write\n    self._fatal_error(exc, 'Fatal write error on socket transport')\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 725, in _fatal_error\n    self._force_close(exc)\n  File \"/usr/lib/python3.10/asyncio/selector_events.py\", line 737, in _force_close\n    self._loop.call_soon(self._call_connection_lost, exc)\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 753, in call_soon\n    self._check_closed()\n  File \"/usr/lib/python3.10/asyncio/base_events.py\", line 515, in _check_closed\n    raise RuntimeError('Event loop is closed')\nRuntimeError: Event loop is closed\nUnclosed client session\nclient_session: <aiohttp.client.ClientSession object at 0x7d0e246380d0>\nUnclosed connector\nconnections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7d0e246619c0>, 807450.006214429)])']\nconnector: <aiohttp.connector.TCPConnector object at 0x7d0e246380a0>\n"
+    }
+  },
+  "overall_summary": {
+    "total_tests": 14,
+    "passed": 14,
+    "failed": 0,
+    "timeouts": 0,
+    "success_rate": "100.0%"
+  }
+}

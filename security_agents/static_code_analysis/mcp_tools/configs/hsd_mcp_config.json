@@ -1,0 +1,135 @@
+{
+  "description": "HSD Agent Tool MCP Server Configuration",
+  "version": "1.0.0",
+  "servers": {
+    "hsd-agent-tool": {
+      "command": "python",
+      "args": ["/home/levyi/idan_agents/static_code_analysis/hsd_mcp_server.py"],
+      "env": {
+        "HSD_TOKEN": "${HSD_TOKEN}",
+        "HSD_USER": "${HSD_USER}",
+        "HSDES_BASE_URL": "https://hsdes-api.intel.com",
+        "HSDES_WEB_URL": "https://hsdes.intel.com", 
+        "HSDES_APPSTORE_URL": "https://hsdes.intel.com/appstore/article/#/"
+      },
+      "capabilities": {
+        "tools": true,
+        "resources": false,
+        "prompts": false
+      },
+      "description": "HSD (Hardware Silicon Debug and Security) integration tool for comprehensive HSDes system analysis"
+    }
+  },
+  "tools": {
+    "get_hsd_summary": {
+      "description": "Get comprehensive summary of a specific HSD",
+      "parameters": {
+        "hsd_id": "string (required) - HSD identifier",
+        "include_security_analysis": "boolean (optional) - Include security analysis",
+        "include_metadata": "boolean (optional) - Include metadata enrichment"
+      },
+      "example_usage": "Get summary for HSD 1308958891 with full analysis"
+    },
+    "search_hsds": {
+      "description": "Search for HSDs based on criteria",
+      "parameters": {
+        "query": "string (required) - Search keywords",
+        "status": "string (optional) - Filter by status (Open, In Progress, Resolved, Closed)",
+        "priority": "string (optional) - Filter by priority (P1, P2, P3, P4)", 
+        "severity": "string (optional) - Filter by severity (Critical, High, Medium, Low)",
+        "component": "string (optional) - Filter by component",
+        "days_back": "integer (optional) - Search last N days (default: 30)",
+        "limit": "integer (optional) - Max results (default: 20)"
+      },
+      "example_usage": "Search for critical authentication issues in last 30 days"
+    },
+    "get_hsd_security_analysis": {
+      "description": "Perform detailed security analysis on an HSD",
+      "parameters": {
+        "hsd_id": "string (required) - HSD identifier",
+        "include_cve_correlation": "boolean (optional) - Include CVE correlation"
+      },
+      "example_usage": "Analyze security implications of HSD 1308958891"
+    },
+    "generate_hsd_report": {
+      "description": "Generate comprehensive report for multiple HSDs",
+      "parameters": {
+        "hsd_ids": "array (required) - List of HSD identifiers",
+        "report_type": "string (optional) - Report type (security_summary, trend_analysis, component_health)",
+        "format": "string (optional) - Output format (markdown, json, html)"
+      },
+      "example_usage": "Generate security summary report for multiple HSDs"
+    },
+    "get_hsd_direct_link": {
+      "description": "Generate direct web link to HSD",
+      "parameters": {
+        "hsd_id": "string (required) - HSD identifier"
+      },
+      "example_usage": "Get clickable link to view HSD in browser"
+    },
+    "get_related_hsds": {
+      "description": "Find HSDs related to a specific HSD",
+      "parameters": {
+        "hsd_id": "string (required) - HSD identifier",
+        "similarity_threshold": "number (optional) - Similarity threshold 0.0-1.0 (default: 0.7)"
+      },
+      "example_usage": "Find HSDs similar to current issue for pattern analysis"
+    }
+  },
+  "usage_examples": {
+    "basic_hsd_analysis": {
+      "description": "Analyze a specific HSD with full context",
+      "steps": [
+        "1. Use get_hsd_summary with hsd_id='1308958891'",
+        "2. Review security analysis and metadata",
+        "3. Use get_hsd_direct_link for browser access",
+        "4. Use get_related_hsds to find similar issues"
+      ]
+    },
+    "security_investigation": {
+      "description": "Investigate security issues across multiple HSDs",
+      "steps": [
+        "1. Use search_hsds with query='vulnerability' and severity='Critical'",
+        "2. For each result, use get_hsd_security_analysis",
+        "3. Use generate_hsd_report with security_summary type",
+        "4. Analyze patterns and generate recommendations"
+      ]
+    },
+    "component_analysis": {
+      "description": "Analyze all HSDs for a specific component",
+      "steps": [
+        "1. Use search_hsds with component filter",
+        "2. Use generate_hsd_report with component_health type",
+        "3. Identify trends and risk patterns",
+        "4. Generate action items and recommendations"
+      ]
+    }
+  },
+  "integration_notes": {
+    "authentication": "Requires HSD_TOKEN and HSD_USER environment variables",
+    "mock_mode": "Tool works in mock mode if authentication fails",
+    "rate_limiting": "Built-in rate limiting for API calls",
+    "error_handling": "Comprehensive error handling with graceful fallbacks",
+    "logging": "Detailed logging for debugging and monitoring"
+  },
+  "agent_workflow_integration": {
+    "autonomous_monitoring": [
+      "Set up periodic search for critical HSDs",
+      "Automatically analyze security implications", 
+      "Generate alerts for high-risk issues",
+      "Track trends and patterns over time"
+    ],
+    "incident_response": [
+      "Quick HSD lookup and analysis",
+      "Find related issues and patterns",
+      "Generate comprehensive incident reports",
+      "Provide direct links for human review"
+    ],
+    "proactive_analysis": [
+      "Regular component health checks",
+      "Security trend analysis",
+      "CVE correlation monitoring",
+      "Predictive risk assessment"
+    ]
+  }
+}
