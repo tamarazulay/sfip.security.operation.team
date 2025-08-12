@@ -7,9 +7,9 @@ import subprocess
 import hashlib
 
 # Hardcoded secrets (security issue)
-API_KEY = "sk-1234567890abcdef"
-PASSWORD = "admin123"
-SECRET_TOKEN = "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+API_KEY = "[REDACTED_API_KEY_PATTERN]"
+PASSWORD = "[REDACTED_PASSWORD]"
+SECRET_TOKEN = "[REDACTED_GITHUB_TOKEN_PATTERN]"
 
 # Weak cryptography (security issue)
 def weak_hash(data):

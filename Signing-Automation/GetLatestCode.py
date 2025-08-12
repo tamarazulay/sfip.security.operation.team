@@ -18,7 +18,11 @@ proxies = {
 os.environ["HTTP_PROXY"] = proxies["http"]
 os.environ["HTTPS_PROXY"] = proxies["https"]
 
-g = Github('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')
+# Initialize GitHub with token from environment variable
+github_token = os.getenv('GITHUB_TOKEN')
+if not github_token:
+    raise ValueError("GITHUB_TOKEN environment variable is required but not set")
+g = Github(github_token)
 
 # Set the session to use the proxy
 session = requests.Session()

@@ -32,7 +32,7 @@ python mcp_tools/tests/comprehensive_mcp_tests.py
 1. Generate token at: https://github.com/settings/tokens
 2. Required scopes: `repo`, `read:org`, `user`, `workflow`
 3. Ensure access to `intel-restricted` repositories
-4. Set as environment variable: `export GITHUB_TOKEN="your_token"`
+4. Set as environment variable: `export GITHUB_TOKEN="${GITHUB_TOKEN}"`
 
 ### **Proxy Configuration**
 Intel proxy settings are automatically detected from environment:
@@ -47,7 +47,7 @@ Intel proxy settings are automatically detected from environment:
 from mcp_tools.intel_safe_mcp_server import IntelSafeMCPServer
 
 # Initialize server
-server = IntelSafeMCPServer(github_token="your_token")
+server = IntelSafeMCPServer(github_token=os.getenv("GITHUB_TOKEN"))
 
 # Get file from Intel firmware repo
 result = await server.github_get_file(
@@ -113,7 +113,7 @@ python mcp_tools/tests/comprehensive_mcp_tests.py
 ### **Debug Commands**
 ```bash
 # Test GitHub API connectivity
-curl -H "Authorization: token your_token" https://api.github.com/repos/intel-restricted/firmware.security.ese.core
+curl -H "Authorization: token ${GITHUB_TOKEN}" https://api.github.com/repos/intel-restricted/firmware.security.ese.core
 
 # Check proxy settings
 env | grep -i proxy

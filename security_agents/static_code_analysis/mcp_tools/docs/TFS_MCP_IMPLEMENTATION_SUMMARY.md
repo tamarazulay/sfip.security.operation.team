@@ -88,7 +88,7 @@ export TFS_PROJECT="CSE"
 export TFS_PAT="your_personal_access_token"
 # OR
 export TFS_USERNAME="your_username"
-export TFS_PASSWORD="your_password"
+export TFS_PASSWORD="{TFS_PASSWORD}"
 ```
 
 ### Dependencies
