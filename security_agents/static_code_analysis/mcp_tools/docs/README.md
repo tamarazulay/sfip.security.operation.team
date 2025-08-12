@@ -114,7 +114,7 @@ python mcp_tools/intel_safe_mcp_server.py
 ```python
 from mcp_tools.intel_safe_mcp_server import IntelSafeMCPServer
 
-server = IntelSafeMCPServer(github_token="your_token")
+server = IntelSafeMCPServer(github_token=os.getenv("GITHUB_TOKEN"))
 result = await server.github_get_file(
     "intel-restricted/firmware.security.ese.core",
     "fw/src/modules/crypto/include/crypto/aes.h"
@@ -228,7 +228,7 @@ env | grep -i proxy
 #### **GitHub Authentication**
 ```bash
 # Test token validity
-curl -H "Authorization: token your_token" https://api.github.com/user
+curl -H "Authorization: token ${GITHUB_TOKEN}" https://api.github.com/user
 ```
 
 #### **Repository Access**

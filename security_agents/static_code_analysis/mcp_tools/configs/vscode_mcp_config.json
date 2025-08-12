@@ -53,9 +53,9 @@
       "args": ["/home/levyi/security_agents/static_code_analysis/mcp_tools/servers/hsd_mcp_server.py"],
       "env": {
         "PYTHONPATH": "/home/levyi/security_agents/static_code_analysis/mcp_tools:/home/levyi/security_agents/static_code_analysis",
-        "HSD_TOKEN": "853f107e-e569-4aa3-8216-42ef257b2e17",
-        "HSDES_BASE_URL": "https://hsdes-api.intel.com",
-        "HSD_USER": "levyi",
+        "HSD_TOKEN": "${HSD_TOKEN}",
+        "HSDES_BASE_URL": "${HSDES_BASE_URL}",
+        "HSD_USER": "${HSD_USER}",
         "HSD_MOCK_MODE": "false",
         "HSD_REAL_DATA_ONLY": "true"
       }
@@ -65,10 +65,10 @@
       "args": ["/home/levyi/security_agents/static_code_analysis/mcp_tools/servers/tfs_mcp_server_authentic_only.py"],
       "env": {
         "PYTHONPATH": "/home/levyi/security_agents/static_code_analysis/mcp_tools:/home/levyi/security_agents/static_code_analysis",
-        "TFS_URL": "https://tfs-alm.intel.com:8088/tfs/SOC_FW/",
-        "TFS_PROJECT": "CSE", 
-        "TFS_USERNAME": "levyi",
-        "TFS_PAT": "bnalfaxnhiz64ujwldfa4ihz4wzy2q4aefydvduwmguh7bjiibuq",
+        "TFS_URL": "${TFS_URL}",
+        "TFS_PROJECT": "${TFS_PROJECT}", 
+        "TFS_USERNAME": "${TFS_USERNAME}",
+        "TFS_PAT": "${TFS_PAT}",
         "TFS_AUTHENTIC_DATA_ONLY": "true"
       }
     },

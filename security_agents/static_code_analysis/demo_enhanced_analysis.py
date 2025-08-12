@@ -41,9 +41,9 @@ eval("__import__('os').system('ls')")  # Very dangerous!
 exec("print('hello')")  # Dangerous!
 
 # Hardcoded secrets
-api_key = "sk-1234567890abcdef1234567890abcdef"
-password = "admin123"
-secret = "my_secret_token"
+api_key = "sk-[REDACTED_OPENAI_KEY_PATTERN]"
+password = "[REDACTED_PASSWORD]"
+secret = "[REDACTED_SECRET_TOKEN]"
 """
     
     result = await server.detect_security_patterns(vulnerable_code)
@@ -57,16 +57,16 @@ secret = "my_secret_token"
     secrets_code = """
 # Various types of secrets
 config = {
-    'openai_key': 'sk-abcdefghijklmnopqrstuvwxyz123456789',
-    'google_api': 'AIza1234567890abcdefghijklmnop12345',
-    'aws_access': 'AKIAIOSFODNN7EXAMPLE',
-    'github_token': 'ghp_abcdefghijklmnopqrstuvwxyz123456',
-    'password': 'super_secret_password_123',
-    'bearer_token': 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9'
+    'openai_key': 'sk-[REDACTED_OPENAI_API_KEY_PATTERN]',
+    'google_api': 'AIza[REDACTED_GOOGLE_API_KEY_PATTERN]',
+    'aws_access': 'AKIA[REDACTED_AWS_ACCESS_KEY_PATTERN]',
+    'github_token': 'ghp_[REDACTED_GITHUB_TOKEN_PATTERN]',
+    'password': '[REDACTED_PASSWORD_PATTERN]',
+    'bearer_token': 'Bearer [REDACTED_JWT_TOKEN_PATTERN]'
 }
 
 # High entropy strings
-random_key = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0"
+random_key = "[REDACTED_HIGH_ENTROPY_KEY_PATTERN]"
 """
     
     result = await server.scan_for_secrets(secrets_code)

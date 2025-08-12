@@ -29,7 +29,7 @@ Your GitHub MCP server now provides full access to **3 Intel firmware security r
 from mcp_tools.intel_safe_mcp_server import IntelSafeMCPServer
 
 # Initialize with your token
-server = IntelSafeMCPServer(github_token="your_token")
+server = IntelSafeMCPServer(github_token=os.getenv("GITHUB_TOKEN"))
 
 # Explore all repositories
 repos = [

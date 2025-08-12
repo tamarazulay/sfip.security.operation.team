@@ -30,8 +30,8 @@ import subprocess
 import hashlib
 
 # Hardcoded secrets
-api_key = "sk-1234567890abcdef1234567890abcdef"
-password = "admin123"
+api_key = "[REDACTED_API_KEY_PATTERN]"
+password = "[REDACTED_PASSWORD]"
 
 # Insecure functions
 user_input = input("Enter command: ")
@@ -53,10 +53,10 @@ md5_hash = hashlib.md5(b"data").hexdigest()
     print("\n🔐 Test 2: Secret Detection")
     secret_code = """
 config = {
-    'api_key': 'AIza1234567890abcdefghijklmnop12345',
-    'aws_key': 'AKIAIOSFODNN7EXAMPLE',
-    'github_token': 'ghp_abcdefghijklmnopqrstuvwxyz123456',
-    'db_password': 'super_secret_password_123'
+    'api_key': '[REDACTED_GOOGLE_API_KEY_PATTERN]',
+    'aws_key': '[REDACTED_AWS_ACCESS_KEY_PATTERN]',
+    'github_token': '[REDACTED_GITHUB_TOKEN_PATTERN]',
+    'db_password': '[REDACTED_PASSWORD_PATTERN]'
 }
 """
     

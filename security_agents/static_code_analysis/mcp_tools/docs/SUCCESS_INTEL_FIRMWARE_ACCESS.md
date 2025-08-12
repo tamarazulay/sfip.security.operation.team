@@ -44,10 +44,11 @@ intel-restricted/firmware.security.ese.core/
 
 ### **Option 1: Quick File Access**
 ```python
+import os
 from mcp_tools.intel_safe_mcp_server import IntelSafeMCPServer
 
-# Initialize with your token
-server = IntelSafeMCPServer(github_token="your_token")
+# Initialize with your token from environment
+server = IntelSafeMCPServer(github_token=os.getenv("GITHUB_TOKEN"))
 
 # Get any file from Intel firmware repo
 result = await server.github_get_file(
@@ -59,8 +60,8 @@ print(result[0].text)
 
 ### **Option 2: Unified MCP Server**
 ```bash
-# Set your token
-export GITHUB_TOKEN="github_pat_11AU4W3CQ0m9ou3Kn3aoO3_oVAq1qH28eKLMsr1flKDNgJwJVr9PoO2jyA5zPFdgJaJHRJTL7BEXK1Uka"
+# Set your token from environment
+export GITHUB_TOKEN="${GITHUB_TOKEN}"
 
 # Run unified server with all tools including GitHub
 cd /home/levyi/idan_agents/static_code_analysis
@@ -172,6 +173,36 @@ for repo, remote_path, local_path in downloads:
 ✅ **Repository Validation** - Only authorized Intel repos  
 ✅ **Token Security** - Environment variable configuration  
 ✅ **Workspace Isolation** - Downloads only to workspace  
+
+## 🔐 **Environment Setup**
+
+**IMPORTANT**: Never hardcode tokens in files! Always use environment variables.
+
+### **1. Set up your environment file**
+```bash
+# Copy the template
+cp .env.template .env
+
+# Edit .env with your actual tokens
+nano .env
+```
+
+### **2. Add your GitHub token to .env**
+```bash
+# GitHub Personal Access Token for Intel repositories
+GITHUB_TOKEN=github_pat_your_actual_token_here
+```
+
+### **3. Load environment variables**
+```bash
+# Source the environment file
+source .env
+
+# Or export directly
+export GITHUB_TOKEN="your_actual_token_here"
+```
+
+**⚠️ Security Warning**: The `.env` file is protected by `.gitignore` and will never be committed to git.  
 
 ## 📁 **Downloaded Files Location**
 

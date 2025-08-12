@@ -111,7 +111,7 @@ Args: {
 
 ## 🎯 **Next Steps**
 
-1. **Set GitHub Token**: `export GITHUB_TOKEN="your_token"`
+1. **Set GitHub Token**: `export GITHUB_TOKEN="${GITHUB_TOKEN}"`
 2. **Verify Access**: Ensure token has Intel-restricted repository access
 3. **Start Fetching**: Use the tools to access `intel-restricted/firmware.security.ese.core`
 4. **Download Code**: Fetch specific files to analyze locally
