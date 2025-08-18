@@ -543,6 +543,22 @@ This work item does not exist or you don't have permission to view its history.
 🚫 AUTHENTIC DATA ONLY - FIX REAL CONNECTION"""
             
             return [types.TextContent(type="text", text=error_msg)]
+    
+    async def run(self):
+        """Run the TFS MCP server"""
+        async with stdio_server() as (read_stream, write_stream):
+            await self.server.run(
+                read_stream,
+                write_stream,
+                InitializationOptions(
+                    server_name="tfs-authentic-data",
+                    server_version="1.0.0",
+                    capabilities=self.server.get_capabilities(
+                        notification_options=NotificationOptions(),
+                        experimental_capabilities={},
+                    ),
+                ),
+            )
 
 async def main():
     """Main server entry point - Authentic Data Only"""
