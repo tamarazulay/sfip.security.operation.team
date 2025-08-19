@@ -119,28 +119,108 @@ class IntelligenceLayer:
     def _extract_findings(self, raw_results: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Extract structured findings from raw SafeDep Vet output"""
         findings = []
-        stdout = raw_results.get('stdout', '')
+        stdout = raw_results.get('output', '')
         
         # Parse SafeDep Vet output for vulnerabilities
         lines = stdout.split('\n')
-        current_finding = {}
+        
+        # Look for summary line first
+        critical_count = 0
+        high_count = 0
+        medium_count = 0
         
         for line in lines:
             line = line.strip()
-            if 'vulnerability' in line.lower() or 'cve-' in line.lower():
-                if current_finding:
-                    findings.append(current_finding)
-                current_finding = {
-                    'type': 'vulnerability',
-                    'description': line,
-                    'confidence': 0.8,
-                    'severity': self._extract_severity(line)
-                }
-            elif current_finding and ('package:' in line.lower() or 'dependency:' in line.lower()):
-                current_finding['package'] = line.split(':', 1)[1].strip() if ':' in line else line
+            if 'critical' in line.lower() and 'high' in line.lower() and 'vulnerabilities' in line.lower():
+                # Parse summary line like "** 0 critical, 2 high and 2 other vulnerabilities were identified"
+                import re
+                numbers = re.findall(r'(\d+)\s+(critical|high|medium|low)', line.lower())
+                for count, severity in numbers:
+                    count = int(count)
+                    if severity == 'critical':
+                        critical_count = count
+                    elif severity == 'high':
+                        high_count = count
+                    elif severity == 'medium':
+                        medium_count = count
         
-        if current_finding:
-            findings.append(current_finding)
+        # Look for package vulnerability details in the table
+        in_package_table = False
+        current_package = None
+        
+        for line in lines:
+            line = line.strip()
+            
+            # Detect package table start
+            if '│ PACKAGE' in line and '│ ATTRIBUTE' in line:
+                in_package_table = True
+                continue
+            
+            # Skip table separators
+            if line.startswith('├') or line.startswith('└') or line.startswith('┌'):
+                continue
+            
+            # Parse package rows
+            if in_package_table and '│' in line:
+                parts = [p.strip() for p in line.split('│') if p.strip()]
+                if len(parts) >= 2:
+                    package_info = parts[0]
+                    if '/' in package_info and not package_info.startswith('Vulnerability'):
+                        # This is a package line like "axios/0.21.1"
+                        current_package = package_info
+                    elif 'Vulnerability' in parts[1] and current_package:
+                        # This is a vulnerability line
+                        vuln_summary = parts[2] if len(parts) > 2 else parts[1]
+                        
+                        # Extract vulnerability counts from summary like "Critical:0 High:1"
+                        import re
+                        vuln_matches = re.findall(r'(Critical|High|Medium|Low):(\d+)', vuln_summary)
+                        
+                        for severity, count in vuln_matches:
+                            if int(count) > 0:
+                                findings.append({
+                                    'type': 'vulnerability',
+                                    'package': current_package,
+                                    'severity': severity,
+                                    'count': int(count),
+                                    'description': f"Package {current_package} has {count} {severity.lower()} severity vulnerability(s)",
+                                    'confidence': 0.9,  # High confidence from SafeDep Vet
+                                    'source': 'safedep_vet'
+                                })
+            
+            # Stop parsing when we hit the summary section
+            if 'Summary of Findings' in line:
+                in_package_table = False
+        
+        # If no specific packages found but we have counts, create summary findings
+        if not findings and (critical_count > 0 or high_count > 0 or medium_count > 0):
+            if critical_count > 0:
+                findings.append({
+                    'type': 'vulnerability',
+                    'severity': 'Critical',
+                    'count': critical_count,
+                    'description': f"Found {critical_count} critical vulnerability(s) in dependencies",
+                    'confidence': 0.9,
+                    'source': 'safedep_vet'
+                })
+            if high_count > 0:
+                findings.append({
+                    'type': 'vulnerability',
+                    'severity': 'High',
+                    'count': high_count,
+                    'description': f"Found {high_count} high severity vulnerability(s) in dependencies",
+                    'confidence': 0.9,
+                    'source': 'safedep_vet'
+                })
+            if medium_count > 0:
+                findings.append({
+                    'type': 'vulnerability',
+                    'severity': 'Medium',
+                    'count': medium_count,
+                    'description': f"Found {medium_count} medium severity vulnerability(s) in dependencies",
+                    'confidence': 0.9,
+                    'source': 'safedep_vet'
+                })
         
         return findings
     
@@ -613,20 +693,42 @@ class UltimateSafeDepVetMCPServer:
                 return [types.TextContent(type="text", text=f"Error: {str(e)}")]
     
     async def _run_vet_command(self, args: List[str], cwd: str = None) -> Dict[str, Any]:
-        """Run vet command safely in offline mode"""
+        """Run vet command safely in completely offline mode"""
         env = os.environ.copy()
         
-        # Intel-safe: Force offline mode
+        # Force completely offline/local operation - NO WEB ACCESS
         env.update({
             "VET_OFFLINE_MODE": "true",
-            "VET_DISABLE_TELEMETRY": "true",
+            "VET_DISABLE_TELEMETRY": "true", 
             "VET_LOCAL_ONLY": "true",
             "NO_NETWORK": "true",
-            "VET_DISABLE_UPDATES": "true"
+            "VET_DISABLE_UPDATES": "true",
+            "VET_DISABLE_ENRICHMENT": "true",
+            "VET_NO_REMOTE": "true",
+            "OFFLINE": "true",
+            "HTTP_PROXY": "",
+            "HTTPS_PROXY": "",
+            "http_proxy": "",
+            "https_proxy": "",
+            "ALL_PROXY": "",
+            "all_proxy": "",
+            "VET_API_KEY": "",  # Remove any API key
+            "VET_TOKEN": "",    # Remove any token
+            "SAFEDEP_API_KEY": "",
+            "SAFEDEP_TOKEN": ""
         })
         
         try:
-            cmd = [self.vet_binary] + args + ["--no-banner", "--report-console"]
+            # Force offline operation with explicit flags - more aggressive
+            cmd = [self.vet_binary] + args + [
+                "--no-banner", 
+                "--report-console",
+                "--enrich=false",  # Disable metadata enrichment (requires internet)
+                "--no-verify-auth",  # Skip authentication verification
+                "--malware=false",  # Disable malware analysis
+                "--malware-query=false",  # Disable malware queries
+                "--report-sync=false"  # Disable report syncing
+            ]
             
             # Use asyncio.create_subprocess_exec for async execution
             process = await asyncio.create_subprocess_exec(
@@ -665,7 +767,7 @@ class UltimateSafeDepVetMCPServer:
                 return cached_result
         
         # Run SafeDep Vet
-        result = self._run_vet_command(args, cwd)
+        result = await self._run_vet_command(args, cwd)
         
         # Add timing and fingerprint
         result['analysis_time'] = time.time() - start_time
@@ -680,14 +782,27 @@ class UltimateSafeDepVetMCPServer:
     async def scan_dependencies(self, project_path: str, manifest_file: str = None, 
                                output_format: str = "json", include_dev: bool = False,
                                use_cache: bool = True, confidence_threshold: float = 0.7) -> List[types.TextContent]:
-        """Comprehensive dependency vulnerability scanning with intelligence"""
+        """Comprehensive dependency vulnerability scanning with intelligence - FULLY OFFLINE"""
         if not os.path.exists(project_path):
             return [types.TextContent(type="text", text=f"Project path not found: {project_path}")]
         
-        args = ["scan", "--directory", project_path, "--report-console", "--report-summary", "--no-banner"]
+        # Build completely offline scan command
+        args = [
+            "scan", 
+            "--directory", project_path, 
+            "--report-console", 
+            "--report-summary", 
+            "--no-banner",
+            "--enrich=false",  # Disable all enrichment (requires internet)
+            "--no-verify-auth",  # Skip auth verification
+            "--malware=false",  # Disable malware analysis (requires internet)
+            "--malware-query=false",  # Disable malware queries
+            "--report-sync=false"  # Disable report syncing to cloud
+        ]
         
         if manifest_file:
-            args.extend(["--file", manifest_file])
+            # Instead of using --file flag, SafeDep Vet will auto-detect manifest files in the directory
+            pass  # SafeDep Vet auto-detects package.json and other manifests
         
         # Get project fingerprint for caching
         project_content = self._get_project_fingerprint(project_path)
@@ -701,7 +816,7 @@ class UltimateSafeDepVetMCPServer:
         )
         
         if not result["success"]:
-            error_msg = f"SafeDep Vet scan failed:\n{result['stderr']}"
+            error_msg = f"SafeDep Vet scan failed:\n{result.get('error', result.get('stderr', 'Unknown error'))}"
             return [types.TextContent(type="text", text=error_msg)]
         
         # Enhance with intelligence
@@ -736,36 +851,52 @@ class UltimateSafeDepVetMCPServer:
     
     def _format_enhanced_dependency_results(self, result: AnalysisResult) -> str:
         """Format enhanced dependency analysis results"""
-        formatted = f"# 🛡️ Ultimate SafeDep Vet Analysis Results\n\n"
+        formatted = f"# 🛡️ SafeDep Vet Security Analysis Results\n\n"
         formatted += f"**Analysis Time:** {result.analysis_time:.2f}s\n"
         formatted += f"**Confidence Score:** {result.confidence_score:.2f}\n"
         formatted += f"**Patterns Detected:** {', '.join(result.patterns_detected) if result.patterns_detected else 'None'}\n\n"
         
         if result.findings:
-            formatted += "## 🔍 Security Findings\n\n"
-            critical_count = sum(1 for f in result.findings if f.get('severity') == 'Critical')
-            high_count = sum(1 for f in result.findings if f.get('severity') == 'High')
-            medium_count = sum(1 for f in result.findings if f.get('severity') == 'Medium')
+            formatted += "## 🔍 Security Vulnerabilities Found\n\n"
+            critical_count = sum(f.get('count', 1) for f in result.findings if f.get('severity') == 'Critical')
+            high_count = sum(f.get('count', 1) for f in result.findings if f.get('severity') == 'High')
+            medium_count = sum(f.get('count', 1) for f in result.findings if f.get('severity') == 'Medium')
             
             formatted += f"- **Critical Issues:** {critical_count}\n"
             formatted += f"- **High Issues:** {high_count}\n" 
             formatted += f"- **Medium Issues:** {medium_count}\n"
-            formatted += f"- **Total Findings:** {len(result.findings)}\n\n"
+            formatted += f"- **Total Vulnerability Findings:** {len(result.findings)}\n\n"
             
-            # Show top findings
-            for i, finding in enumerate(result.findings[:10]):
-                formatted += f"### Finding #{i+1}: {finding.get('type', 'Unknown').title()}\n"
+            # Show all findings
+            for i, finding in enumerate(result.findings):
+                severity_emoji = "🔴" if finding.get('severity') == 'Critical' else "🟠" if finding.get('severity') == 'High' else "🟡"
+                formatted += f"### {severity_emoji} Finding #{i+1}: {finding.get('type', 'Vulnerability').title()}\n"
                 formatted += f"- **Severity:** {finding.get('severity', 'Unknown')}\n"
                 formatted += f"- **Confidence:** {finding.get('confidence', 0):.2f}\n"
                 if 'package' in finding:
                     formatted += f"- **Package:** {finding['package']}\n"
+                if 'count' in finding and finding['count'] > 1:
+                    formatted += f"- **Count:** {finding['count']} vulnerabilities\n"
                 if 'description' in finding:
                     formatted += f"- **Description:** {finding['description']}\n"
+                if 'source' in finding:
+                    formatted += f"- **Source:** {finding['source']}\n"
                 formatted += "\n"
+                
+            # Add summary with actionable advice
+            if critical_count > 0 or high_count > 0:
+                formatted += "## ⚠️ **SECURITY ALERT: High/Critical vulnerabilities detected!**\n\n"
+                formatted += "**Immediate Actions Required:**\n"
+                formatted += "1. Review and update vulnerable dependencies\n"
+                formatted += "2. Check for available patches or newer versions\n"
+                formatted += "3. Assess impact on your application\n"
+                formatted += "4. Consider temporary mitigations if updates are not available\n\n"
+            
         else:
-            formatted += "✅ No security issues detected.\n\n"
+            formatted += "✅ **No security vulnerabilities detected in dependencies.**\n\n"
+            formatted += "Your project dependencies appear to be secure based on current vulnerability databases.\n\n"
         
-        formatted += "## 🧠 Intelligence Metadata\n\n"
+        formatted += "## 🧠 Analysis Intelligence\n\n"
         for key, value in result.intelligence_metadata.items():
             formatted += f"- **{key.replace('_', ' ').title()}:** {value}\n"
         
@@ -773,7 +904,7 @@ class UltimateSafeDepVetMCPServer:
     
     # Placeholder implementations for all other methods
     async def check_package(self, package_name: str, ecosystem: str, version: str = None) -> List[types.TextContent]:
-        """Check a specific package using VET by creating a minimal manifest."""
+        """Check a specific package using VET by creating a minimal manifest - FULLY OFFLINE."""
         import tempfile
         import os
         try:
@@ -801,10 +932,16 @@ class UltimateSafeDepVetMCPServer:
                 temp_path = temp_file.name
             
             try:
-                # Run VET scan on the temporary manifest
-                result = await self._run_vet_command(["scan", "--directory", os.path.dirname(temp_path)])
+                # Run VET scan on the temporary manifest with offline flags
+                result = await self._run_vet_command([
+                    "scan", 
+                    "--directory", os.path.dirname(temp_path),
+                    "--enrich=false",
+                    "--malware=false",
+                    "--malware-query=false"
+                ])
                 if result["success"]:
-                    return [types.TextContent(type="text", text=f"VET Package Check for {ecosystem}:{package_name}:{version or 'latest'}:\n\n{result['output']}")]
+                    return [types.TextContent(type="text", text=f"VET Package Check (OFFLINE) for {ecosystem}:{package_name}:{version or 'latest'}:\n\n{result['output']}")]
                 else:
                     return [types.TextContent(type="text", text=f"VET Package check failed: {result['error']}")]
             finally:
@@ -817,7 +954,7 @@ class UltimateSafeDepVetMCPServer:
     
     async def analyze_source_code(self, code_content: str, language: str = "auto", 
                                  analysis_depth: str = "standard", include_dependencies: bool = True) -> List[types.TextContent]:
-        """Analyze source code using VET by creating a temporary file."""
+        """Analyze source code using VET by creating a temporary file - FULLY OFFLINE."""
         import tempfile
         import os
         try:
@@ -841,14 +978,20 @@ class UltimateSafeDepVetMCPServer:
                 temp_path = temp_file.name
             
             try:
-                # Build VET command for source code analysis
-                cmd = ["scan", temp_path]
+                # Build VET command for source code analysis with offline flags
+                cmd = [
+                    "scan", 
+                    temp_path,
+                    "--enrich=false",
+                    "--malware=false",
+                    "--malware-query=false"
+                ]
                 if analysis_depth == "detailed":
                     cmd.extend(["--verbose"])
                 
                 result = await self._run_vet_command(cmd)
                 if result["success"]:
-                    return [types.TextContent(type="text", text=f"VET Source Code Analysis ({language}, {analysis_depth}):\n\n{result['output']}")]
+                    return [types.TextContent(type="text", text=f"VET Source Code Analysis (OFFLINE {language}, {analysis_depth}):\n\n{result['output']}")]
                 else:
                     return [types.TextContent(type="text", text=f"VET Source analysis failed: {result['error']}")]
             finally:
@@ -861,7 +1004,7 @@ class UltimateSafeDepVetMCPServer:
     
     async def analyze_code_snippet(self, code_content: str, file_type: str = "auto-detect", 
                                   filename: str = "snippet") -> List[types.TextContent]:
-        """Analyze a code snippet using VET by creating a temporary file."""
+        """Analyze a code snippet using VET by creating a temporary file - FULLY OFFLINE."""
         import tempfile
         import os
         try:
@@ -885,10 +1028,16 @@ class UltimateSafeDepVetMCPServer:
                 temp_path = temp_file.name
             
             try:
-                # Run VET scan on the temporary file
-                result = await self._run_vet_command(["scan", temp_path])
+                # Run VET scan on the temporary file with offline flags
+                result = await self._run_vet_command([
+                    "scan", 
+                    temp_path,
+                    "--enrich=false",
+                    "--malware=false",
+                    "--malware-query=false"
+                ])
                 if result["success"]:
-                    return [types.TextContent(type="text", text=f"VET Code Snippet Analysis:\n\n{result['output']}")]
+                    return [types.TextContent(type="text", text=f"VET Code Snippet Analysis (OFFLINE):\n\n{result['output']}")]
                 else:
                     return [types.TextContent(type="text", text=f"VET Analysis failed: {result['error']}")]
             finally:
@@ -922,16 +1071,23 @@ class UltimateSafeDepVetMCPServer:
         return [types.TextContent(type="text", text="License compliance analysis functionality - placeholder")]
     
     async def generate_report(self, project_path: str, report_type: str = "summary") -> List[types.TextContent]:
-        """Generate a VET report for a project."""
+        """Generate a VET report for a project - FULLY OFFLINE."""
         try:
-            # Build VET command for report generation
-            cmd = ["scan", project_path, "--format", "json"]
+            # Build VET command for report generation with offline flags
+            cmd = [
+                "scan", 
+                project_path, 
+                "--format", "json",
+                "--enrich=false",
+                "--malware=false",
+                "--malware-query=false"
+            ]
             if report_type == "detailed":
                 cmd.extend(["--verbose"])
             
             result = await self._run_vet_command(cmd)
             if result["success"]:
-                return [types.TextContent(type="text", text=f"VET Report ({report_type}) for {project_path}:\n\n{result['output']}")]
+                return [types.TextContent(type="text", text=f"VET Report (OFFLINE {report_type}) for {project_path}:\n\n{result['output']}")]
             else:
                 return [types.TextContent(type="text", text=f"VET Report generation failed: {result['error']}")]
         except Exception as e:
@@ -944,31 +1100,43 @@ class UltimateSafeDepVetMCPServer:
         return [types.TextContent(type="text", text="Policy check functionality - placeholder")]
     
     async def scan_directory(self, directory_path: str) -> List[types.TextContent]:
-        """Scan a directory using VET."""
+        """Scan a directory using VET - FULLY OFFLINE."""
         try:
-            # Run VET scan on the directory
-            result = await self._run_vet_command(["scan", directory_path])
+            # Run VET scan on the directory with full offline flags
+            result = await self._run_vet_command([
+                "scan", 
+                directory_path,
+                "--enrich=false",
+                "--malware=false", 
+                "--malware-query=false"
+            ])
             if result["success"]:
-                return [types.TextContent(type="text", text=f"VET Directory Scan Results for {directory_path}:\n\n{result['output']}")]
+                return [types.TextContent(type="text", text=f"VET Directory Scan Results (OFFLINE) for {directory_path}:\n\n{result['output']}")]
             else:
                 return [types.TextContent(type="text", text=f"VET Directory scan failed: {result['error']}")]
         except Exception as e:
             return [types.TextContent(type="text", text=f"Error scanning directory: {str(e)}")]
     
     async def analyze_dependency_file(self, file_path: str) -> List[types.TextContent]:
-        """Analyze a dependency file using VET."""
+        """Analyze a dependency file using VET - FULLY OFFLINE."""
         try:
             # Get the directory containing the dependency file
             directory = os.path.dirname(os.path.abspath(file_path))
             
-            # Run VET scan on the directory containing the file
-            result = await self._run_vet_command(["scan", "--directory", directory])
+            # Run VET scan on the directory containing the file with offline flags
+            result = await self._run_vet_command([
+                "scan", 
+                "--directory", directory,
+                "--enrich=false",
+                "--malware=false",
+                "--malware-query=false"
+            ])
             if result["success"]:
-                return [types.TextContent(type="text", text=f"VET Analysis Results for {file_path}:\n\n{result['output']}")]
+                return [types.TextContent(type="text", text=f"VET Analysis Results (OFFLINE) for {file_path}:\n\n{result['output']}")]
             else:
                 # If there's no error output, VET might have succeeded but found no issues
                 if not result['error'] or result['error'].strip() == "":
-                    return [types.TextContent(type="text", text=f"VET Analysis completed for {file_path}. No vulnerabilities found.")]
+                    return [types.TextContent(type="text", text=f"VET Analysis completed for {file_path}. No vulnerabilities found in local database.")]
                 return [types.TextContent(type="text", text=f"VET Analysis failed: {result['error']}")]
         except Exception as e:
             return [types.TextContent(type="text", text=f"Error analyzing dependency file: {str(e)}")]
@@ -978,6 +1146,14 @@ class UltimateSafeDepVetMCPServer:
     
     async def get_performance_metrics(self, time_range: str = "week") -> List[types.TextContent]:
         return [types.TextContent(type="text", text="Performance metrics functionality - placeholder")]
+    
+    async def close(self):
+        """Close and cleanup server resources"""
+        try:
+            # Nothing specific to close for SafeDep Vet server
+            pass
+        except Exception:
+            pass  # Ignore cleanup errors
     
     async def run(self):
         """Run the Ultimate MCP server"""

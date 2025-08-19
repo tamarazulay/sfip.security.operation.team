@@ -16,6 +16,19 @@ from mcp.server import Server, InitializationOptions, NotificationOptions
 from mcp.server.stdio import stdio_server
 from mcp.types import Tool, TextContent
 
+# Load environment variables from .env file
+try:
+    from dotenv import load_dotenv
+    # Look for .env file in the security_agents directory
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), '.env')
+    if os.path.exists(env_path):
+        load_dotenv(env_path)
+    else:
+        # Fallback to current directory
+        load_dotenv()
+except ImportError:
+    pass  # dotenv not available, rely on system environment
+
 class GitHubMCPServer:
     def __init__(self, token: str = None, workspace_folder: str = None):
         self.server = Server("github")
@@ -33,9 +46,18 @@ class GitHubMCPServer:
         
         # Configure session with Intel proxy if needed
         self.session = None
+        self._closed = False
         
         # Register tools
         self.setup_tools()
+    
+    async def __aenter__(self):
+        """Async context manager entry"""
+        return self
+    
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit"""
+        await self.close()
     
     def setup_tools(self):
         """Register all GitHub-related tools"""
@@ -219,7 +241,7 @@ class GitHubMCPServer:
     
     async def _get_session(self) -> aiohttp.ClientSession:
         """Get HTTP session with Intel proxy configuration"""
-        if self.session is None:
+        if self.session is None and not self._closed:
             headers = {
                 'User-Agent': 'Intel-MCP-Client/1.0',
                 'Accept': 'application/vnd.github.v3+json'
@@ -291,8 +313,13 @@ class GitHubMCPServer:
             async with session.get(url, params=params) as response:
                 if response.status == 404:
                     return [types.TextContent(type="text", text=f"File not found: {path}")]
+                elif response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or access forbidden.")]
                 elif response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub API error: {response.status}")]
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub API error {response.status}: {error_text}")]
                 
                 data = await response.json()
                 
@@ -326,8 +353,13 @@ class GitHubMCPServer:
             async with session.get(url, params=params) as response:
                 if response.status == 404:
                     return [types.TextContent(type="text", text=f"Directory not found: {path}")]
+                elif response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or access forbidden.")]
                 elif response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub API error: {response.status}")]
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub API error {response.status}: {error_text}")]
                 
                 data = await response.json()
                 
@@ -373,8 +405,15 @@ class GitHubMCPServer:
             }
             
             async with session.get(url, params=params) as response:
-                if response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub search error: {response.status}")]
+                if response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or access forbidden.")]
+                elif response.status == 422:
+                    return [types.TextContent(type="text", text=f"GitHub search query validation failed.")]
+                elif response.status != 200:
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub search error {response.status}: {error_text}")]
                 
                 data = await response.json()
                 items = data.get('items', [])
@@ -412,8 +451,13 @@ class GitHubMCPServer:
             async with session.get(url) as response:
                 if response.status == 404:
                     return [types.TextContent(type="text", text=f"Repository not found: {repo}")]
+                elif response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or repository access forbidden.")]
                 elif response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub API error: {response.status}")]
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub API error {response.status}: {error_text}")]
                 
                 data = await response.json()
                 
@@ -446,8 +490,15 @@ class GitHubMCPServer:
             url = f"https://api.github.com/repos/{repo}/branches"
             
             async with session.get(url) as response:
-                if response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub API error: {response.status}")]
+                if response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or repository access forbidden.")]
+                elif response.status == 404:
+                    return [types.TextContent(type="text", text=f"Repository not found or no branches available: {repo}")]
+                elif response.status != 200:
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub API error {response.status}: {error_text}")]
                 
                 branches = await response.json()
                 
@@ -476,8 +527,15 @@ class GitHubMCPServer:
             }
             
             async with session.get(url, params=params) as response:
-                if response.status != 200:
-                    return [types.TextContent(type="text", text=f"GitHub API error: {response.status}")]
+                if response.status == 401:
+                    return [types.TextContent(type="text", text=f"GitHub authentication failed. Check token permissions.")]
+                elif response.status == 403:
+                    return [types.TextContent(type="text", text=f"GitHub API rate limit exceeded or repository access forbidden.")]
+                elif response.status == 404:
+                    return [types.TextContent(type="text", text=f"Repository or branch not found: {repo}")]
+                elif response.status != 200:
+                    error_text = await response.text()
+                    return [types.TextContent(type="text", text=f"GitHub API error {response.status}: {error_text}")]
                 
                 commits = await response.json()
                 
@@ -538,31 +596,32 @@ class GitHubMCPServer:
             return [types.TextContent(type="text", text=f"Error downloading file: {str(e)}")]
     
     # Test compatibility methods
-    async def get_repository_info(self, repo: str) -> Dict[str, Any]:
+    async def get_repository_info(self, repo: str) -> List[types.TextContent]:
         """Get repository information (test compatibility method)"""
-        try:
-            result = await self.github_get_repo_info(repo)
-            if result and result[0].text:
-                import json
-                return json.loads(result[0].text)
-            return {}
-        except Exception as e:
-            return {"error": str(e)}
+        return await self.github_get_repo_info(repo)
     
-    async def get_file_content(self, repo: str, file_path: str, branch: str = "main") -> str:
+    async def get_file_content(self, repo: str, file_path: str, branch: str = "main") -> List[types.TextContent]:
         """Get file content (test compatibility method)"""
-        try:
-            result = await self.github_get_file(repo, file_path, branch)
-            if result and result[0].text:
-                return result[0].text
-            return ""
-        except Exception as e:
-            return f"Error: {str(e)}"
+        return await self.github_get_file(repo, file_path, branch)
+    
+    async def list_repository_files(self, repo: str, branch: str = "main", path: str = "") -> List[types.TextContent]:
+        """List repository files (test compatibility method)"""
+        return await self.github_list_files(repo, path, branch)
     
     async def close(self):
-        """Close the HTTP session"""
-        if self.session:
-            await self.session.close()
+        """Close the HTTP session properly"""
+        if self.session and not self._closed:
+            self._closed = True
+            try:
+                # Close all connections gracefully
+                await self.session.close()
+                # Give time for connections to close properly
+                await asyncio.sleep(0.1)
+            except Exception as e:
+                # Ignore errors during cleanup
+                pass
+            finally:
+                self.session = None
     
     async def run(self):
         """Run the MCP server"""

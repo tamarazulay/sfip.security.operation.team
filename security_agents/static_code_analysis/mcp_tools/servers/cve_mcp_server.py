@@ -162,39 +162,70 @@ class CVEMCPServer:
                 return [types.TextContent(type="text", text=f"Error: {str(e)}")]
     
     async def get_session(self):
-        """Get or create aiohttp session with proxy support"""
+        """Get or create aiohttp session with Intel proxy support"""
         if self.session is None:
+            import os
+            
+            # Get Intel proxy settings from environment
+            http_proxy = os.getenv('HTTP_PROXY') or os.getenv('http_proxy')
+            https_proxy = os.getenv('HTTPS_PROXY') or os.getenv('https_proxy')
+            
             # Create connector with proxy settings
             connector = aiohttp.TCPConnector(
                 ssl=False,  # For corporate proxy
-                use_dns_cache=False
+                use_dns_cache=False,
+                enable_cleanup_closed=True
             )
             
             # Configure timeout
             timeout = aiohttp.ClientTimeout(total=30)
             
-            # Setup proxy configuration
-            proxy = "http://proxy-dmz.intel.com:912"
+            # Session configuration with Intel proxy
+            session_kwargs = {
+                'connector': connector,
+                'timeout': timeout,
+                'trust_env': True,  # Use proxy settings from environment
+                'headers': {
+                    'User-Agent': 'Intel-CVE-MCP-Server/1.0',
+                    'Accept': 'application/json'
+                }
+            }
             
-            self.session = aiohttp.ClientSession(
-                connector=connector,
-                timeout=timeout,
-                trust_env=True  # This will use proxy settings from environment
-            )
+            self.session = aiohttp.ClientSession(**session_kwargs)
+            
         return self.session
     
     async def make_nvd_request(self, params: Dict[str, Any]) -> Dict[str, Any]:
-        """Make request to NVD API"""
+        """Make request to NVD API with proper error handling"""
         session = await self.get_session()
         
         try:
-            async with session.get(self.nvd_api, params=params) as response:
+            # Add User-Agent header for enterprise networks
+            headers = {
+                'User-Agent': 'Intel-Security-CVE-Scanner/1.0',
+                'Accept': 'application/json'
+            }
+            
+            async with session.get(self.nvd_api, params=params, headers=headers) as response:
                 if response.status == 200:
                     return await response.json()
+                elif response.status == 403:
+                    raise Exception(f"NVD API Access Forbidden (403) - Check proxy/firewall settings")
+                elif response.status == 404:
+                    raise Exception(f"NVD API endpoint not found (404)")
                 else:
-                    raise Exception(f"NVD API error: {response.status} - {await response.text()}")
+                    error_text = await response.text()
+                    raise Exception(f"NVD API error: {response.status} - {error_text}")
+        except aiohttp.ClientConnectorError as e:
+            raise Exception(f"Network connection error: Check proxy settings - {str(e)}")
+        except aiohttp.ClientTimeout as e:
+            raise Exception(f"Network timeout: Check proxy/network connectivity - {str(e)}")
         except aiohttp.ClientError as e:
             raise Exception(f"Network error: {str(e)}")
+        except Exception as e:
+            if "proxy" in str(e).lower() or "connection" in str(e).lower():
+                raise Exception(f"Proxy/Network error: {str(e)}")
+            raise
     
     async def search_cves(self, keyword: str, severity: Optional[str] = None, 
                          start_date: Optional[str] = None, end_date: Optional[str] = None,
@@ -267,7 +298,7 @@ class CVEMCPServer:
                 try:
                     pub_date = datetime.fromisoformat(published.replace("Z", "+00:00"))
                     published = pub_date.strftime("%Y-%m-%d")
-                except:
+                except Exception:
                     pass
             
             result_text += f"## {i}. {cve_id}\n"
@@ -318,14 +349,14 @@ class CVEMCPServer:
                 try:
                     pub_date = datetime.fromisoformat(published.replace("Z", "+00:00"))
                     published = pub_date.strftime("%Y-%m-%d %H:%M:%S UTC")
-                except:
+                except Exception:
                     pass
             
             if modified != "Unknown":
                 try:
                     mod_date = datetime.fromisoformat(modified.replace("Z", "+00:00"))
                     modified = mod_date.strftime("%Y-%m-%d %H:%M:%S UTC")
-                except:
+                except Exception:
                     pass
             
             result_text += f"## Timeline\n"
@@ -531,7 +562,7 @@ class CVEMCPServer:
                 severity = cvss_info['severity'].upper()
                 if severity in severity_trends:
                     severity_trends[severity][month_key] = severity_trends[severity].get(month_key, 0) + 1
-            except:
+            except Exception:
                 continue
         
         result_text = f"# CVE Trends Analysis: {keyword}\n\n"
