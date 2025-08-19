@@ -37,10 +37,10 @@
     "safedep-vet": {
       "command": "python3",
       "args": [
-        "/home/levyi/idan_agents/static_code_analysis/mcp_tools/servers/safedep_vet_mcp_server.py"
+        "/home/levyi/sfip.security.operation.team/security_agents/static_code_analysis/mcp_tools/servers/safedep_vet_mcp_server.py"
       ],
       "env": {
-        "PYTHONPATH": "/home/levyi/idan_agents/static_code_analysis",
+        "PYTHONPATH": "/home/levyi/sfip.security.operation.team/security_agents/static_code_analysis",
         "VET_OFFLINE_MODE": "true",
         "VET_DISABLE_TELEMETRY": "true",
         "VET_LOCAL_ONLY": "true",

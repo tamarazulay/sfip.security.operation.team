@@ -1,3 +1,4 @@
+# Core dependencies for security analysis
 requests==2.25.1
 flask==1.1.1
 django==2.2.10
@@ -6,3 +7,17 @@ pillow==7.1.0
 urllib3==1.25.8
 cryptography==2.8
 paramiko==2.6.0
+
+# MCP (Model Context Protocol) dependencies - Official
+mcp>=1.12.0
+
+# HTTP client for GitHub API - Official asyncio library
+aiohttp>=3.11.0
+
+# Additional asyncio dependencies
+anyio>=4.5
+pydantic>=2.8.0
+uvicorn>=0.23.1
+
+# JSON Schema validation
+jsonschema>=4.20.0
