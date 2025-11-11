@@ -1,0 +1,92 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Security Agent (HSD 13013930923)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/ai/security_agent.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--hsd-id",
+                "13013930923",
+                "--git-repo-path",
+                "~/firmware.security.cse.main"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "justMyCode": true
+        },
+        {
+            "name": "Python: Security Agent (HSD 13010330617)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/ai/security_agent.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--hsd-id",
+                "13010330617",
+                "--git-repo-path",
+                "~/firmware.security.cse.main"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "justMyCode": true
+        },
+        {
+            "name": "Python: Main Entry Point (HSD 13013930923)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--hsd-id",
+                "13013930923",
+                "--git-repo-path",
+                "~/firmware.security.cse.main"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "justMyCode": true
+        },
+        {
+            "name": "Python: Custom HSD (Enter Parameters)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/ai/security_agent.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--hsd-id",
+                "${input:hsdId}",
+                "--git-repo-path",
+                "${input:gitRepoPath}"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "justMyCode": true
+        },
+        {
+            "name": "Python: Debug Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        }
+    ],
+    "inputs": [
+        {
+            "id": "hsdId",
+            "type": "promptString",
+            "description": "Enter HSD ID (e.g., 13013930923):",
+            "default": "13013930923"
+        },
+        {
+            "id": "gitRepoPath",
+            "type": "promptString",
+            "description": "Enter Git Repository Path:",
+            "default": "~/firmware.security.cse.main"
+        }
+    ]
+}
