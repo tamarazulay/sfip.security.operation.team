@@ -1,0 +1,437 @@
+{
+  "project": {
+    "name": "AI Firmware Security Reviewer",
+    "version": "1.0.0",
+    "description": "Agentic AI system for automated security review of C/C++ firmware code on new branch submissions",
+    "created_date": "2025-10-28",
+    "maintainer": "DevSecOps Team"
+  },
+  
+  "objective": {
+    "primary_goal": "Automatically detect security vulnerabilities in firmware code changes before merging to main branch",
+    "scope": [
+      "Review new code changes in pull requests",
+      "Run static analysis on C/C++ firmware code",
+      "Identify OWASP embedded top 10 vulnerabilities",
+      "Generate actionable security reports"
+    ],
+    "success_metrics": {
+      "detection_rate": "Catch 80% of common vulnerabilities",
+      "false_positive_rate": "< 20%",
+      "analysis_time": "< 5 minutes per review"
+    }
+  },
+  
+  "architecture": {
+    "framework": {
+      "name": "LangGraph",
+      "version": ">=0.1.0",
+      "reason": "Best balance of flexibility and simplicity for tool-heavy workflows, native support for complex agent loops",
+      "alternatives_considered": {
+        "AutoGen": "Too complex for single-agent system",
+        "CrewAI": "Unnecessary overhead for our use case",
+        "raw_LangChain": "Lacks graph-based workflow management"
+      }
+    },
+    
+    "llm_model": {
+      "primary": "GPT-4 or Claude-3",
+      "requirements": "128k context window for analyzing large codebases",
+      "usage": "Orchestration, vulnerability analysis, report generation"
+    },
+    
+    "workflow": {
+      "phases": [
+        {
+          "phase": "1_context_loading",
+          "description": "Load request metadata and identify changed files",
+          "inputs": ["request_id", "branch_name"],
+          "outputs": ["changed_files_list", "request_context"]
+        },
+        {
+          "phase": "2_static_analysis",
+          "description": "Run multiple static analysis tools in isolated environment",
+          "parallel": true,
+          "tools": ["cppcheck", "flawfinder", "clang_static_analyzer"],
+          "environment": "Docker isolated container"
+        },
+        {
+          "phase": "3_vulnerability_analysis",
+          "description": "AI analyzes findings against security patterns",
+          "checks": [
+            "Buffer overflows (CWE-120)",
+            "Integer overflows (CWE-190)",
+            "Use after free (CWE-416)",
+            "Race conditions (CWE-362)",
+            "Hardcoded credentials (CWE-798)",
+            "Command injection (CWE-78)",
+            "Format string bugs (CWE-134)"
+          ]
+        },
+        {
+          "phase": "4_report_generation",
+          "description": "Generate structured vulnerability report",
+          "output_format": "JSON + Markdown summary"
+        }
+      ]
+    }
+  },
+  
+  "security_tools": {
+    "static_analysis": {
+      "cppcheck": {
+        "purpose": "Comprehensive C/C++ static analysis",
+        "version": "latest",
+        "configuration": {
+          "flags": [
+            "--enable=all",
+            "--force",
+            "--platform=embedded",
+            "--xml",
+            "--xml-version=2",
+            "--suppress=missingInclude"
+          ]
+        },
+        "detects": [
+          "Buffer overflows",
+          "Memory leaks",
+          "Null pointer dereferences",
+          "Integer overflows",
+          "Uninitialized variables"
+        ]
+      },
+      
+      "flawfinder": {
+        "purpose": "Security-focused vulnerability scanner",
+        "version": "latest",
+        "configuration": {
+          "flags": [
+            "--context",
+            "--html",
+            "--minlevel=1"
+          ]
+        },
+        "detects": [
+          "Dangerous function usage",
+          "Buffer overflow risks",
+          "Race conditions",
+          "Temporary file issues"
+        ]
+      },
+      
+      "clang_static_analyzer": {
+        "purpose": "Clang static analyzer for deep code analysis",
+        "version": "latest",
+        "configuration": {
+          "command": "scan-build",
+          "flags": [
+            "-o /reports/clang-output",
+            "--status-bugs",
+            "--use-analyzer=/usr/bin/clang",
+            "-enable-checker security",
+            "-enable-checker unix",
+            "-enable-checker core",
+            "--force-analyze-debug-code"
+          ],
+          "checkers": [
+            "security.insecureAPI.strcpy",
+            "security.insecureAPI.rand",
+            "security.FloatLoopCounter",
+            "unix.Malloc",
+            "core.uninitialized",
+            "core.DivideZero",
+            "core.NullDereference"
+          ]
+        },
+        "detects": [
+          "Memory management issues",
+          "Use after free",
+          "Null pointer dereferences",
+          "Insecure API usage",
+          "Integer overflows",
+          "Dead code and logic errors",
+          "Security-specific vulnerabilities"
+        ]
+      }
+    },
+    
+    "custom_patterns": {
+      "purpose": "Firmware-specific vulnerability patterns",
+      "patterns": {
+        "dangerous_functions": "strcpy|strcat|sprintf|gets|scanf",
+        "interrupt_safety": "volatile.*ISR|interrupt_handler",
+        "memory_issues": "malloc.*(?!.*free)|free.*(?!.*=.*NULL)",
+        "crypto_weaknesses": "rand\\(|MD5|SHA1|DES",
+        "hardcoded_secrets": "password.*=.*\"|key.*=.*\"|secret.*=.*\""
+      }
+    }
+  },
+  
+  "docker_isolation": {
+    "critical": "ALL static analysis MUST run in Docker isolation to protect proprietary code",
+    
+    "dockerfile": {
+      "base_image": "ubuntu:22.04",
+      "installed_tools": [
+        "cppcheck",
+        "flawfinder",
+        "clang",
+        "clang-tools",
+        "clang-tidy",
+        "git",
+        "python3",
+        "build-essential"
+      ],
+      "security_features": [
+        "Non-root user execution",
+        "No network packages installed",
+        "Minimal attack surface"
+      ]
+    },
+    
+    "runtime_flags": {
+      "required": {
+        "--network": "none",
+        "--read-only": true,
+        "--cap-drop": "ALL",
+        "--security-opt": "no-new-privileges"
+      },
+      "volume_mounts": {
+        "source_code": "-v $(pwd)/code:/src:ro",
+        "reports": "-v $(pwd)/reports:/reports:rw"
+      },
+      "resource_limits": {
+        "--memory": "2g",
+        "--cpus": "2.0",
+        "--tmpfs": "/tmp:rw,noexec,nosuid,size=200m"
+      }
+    },
+    
+    "validation": {
+      "network_test": "docker run --network none alpine ping -c 1 8.8.8.8 (should fail)",
+      "read_only_test": "Verify source mount is :ro",
+      "user_test": "Container runs as non-root user 'analyzer'"
+    }
+  },
+  
+  "prerequisites": {
+    "system_requirements": {
+      "docker": ">=20.10.0",
+      "python": ">=3.8",
+      "disk_space": "10GB minimum",
+      "ram": "8GB recommended"
+    },
+    
+    "directory_structure": {
+      "project_root": {
+        "latest_code/": "Current main branch code (git repository)",
+        "context/": {
+          "description": "Request metadata and architecture docs",
+          "files": [
+            "request_<id>.json",
+            "architecture.md",
+            "threat_model.json"
+          ]
+        },
+        "docker/": {
+          "description": "Container definitions",
+          "files": ["Dockerfile.security-analyzer"]
+        },
+        "reports/": {
+          "description": "Analysis outputs",
+          "files": [
+            "vulnerability_report_<request_id>.json",
+            "summary_<request_id>.md"
+          ]
+        },
+        "tools/": {
+          "description": "Agent scripts and configurations",
+          "files": [
+            "security_agent.py",
+            "config.yaml"
+          ]
+        }
+      }
+    },
+    
+    "setup_commands": [
+      "# 1. Create directory structure",
+      "mkdir -p project/{latest_code,context,docker,reports,tools}",
+      
+      "# 2. Build Docker container",
+      "docker build -t firmware-analyzer -f docker/Dockerfile.security-analyzer .",
+      
+      "# 3. Verify isolation",
+      "docker run --rm --network none firmware-analyzer echo 'Isolation working'",
+      
+      "# 4. Install Python dependencies",
+      "pip install langgraph langchain openai pydantic",
+      
+      "# 5. Initialize git repository",
+      "cd latest_code && git init"
+    ]
+  },
+  
+  "agent_implementation": {
+    "entry_point": "security_agent.py",
+    "main_class": "FirmwareSecurityAgent",
+    
+    "core_methods": {
+      "review_request": {
+        "description": "Main entry point for security review",
+        "parameters": ["request_id: str"],
+        "returns": "SecurityReport"
+      },
+      "run_isolated_analysis": {
+        "description": "Execute tools in Docker container",
+        "parameters": ["branch_name: str", "changed_files: List[str]"],
+        "returns": "Dict[tool_name, findings]"
+      },
+      "analyze_vulnerabilities": {
+        "description": "AI analysis of tool outputs",
+        "parameters": ["tool_findings: Dict", "context: Dict"],
+        "returns": "List[Vulnerability]"
+      },
+      "generate_report": {
+        "description": "Create actionable security report",
+        "parameters": ["vulnerabilities: List", "metadata: Dict"],
+        "returns": "Report"
+      }
+    },
+    
+    "tool_definitions": [
+      {
+        "name": "bash_tool",
+        "purpose": "Execute commands in isolated container",
+        "restrictions": "Read-only access to source"
+      },
+      {
+        "name": "git_diff",
+        "purpose": "Get changed files between branches"
+      },
+      {
+        "name": "parse_static_analysis",
+        "purpose": "Parse tool outputs (XML, JSON)"
+      },
+      {
+        "name": "search_codebase",
+        "purpose": "Grep for specific patterns"
+      }
+    ]
+  },
+  
+  "usage_example": {
+    "description": "How to use the security reviewer",
+    "steps": [
+      {
+        "step": 1,
+        "action": "Developer creates pull request",
+        "command": "git push origin feature/new-feature"
+      },
+      {
+        "step": 2,
+        "action": "CI/CD triggers security review",
+        "command": "python security_agent.py --request-id PR-123"
+      },
+      {
+        "step": 3,
+        "action": "Agent checks out branch",
+        "automated": true,
+        "internal": "git checkout feature/new-feature"
+      },
+      {
+        "step": 4,
+        "action": "Run isolated analysis",
+        "automated": true,
+        "docker_command": "docker run --network none firmware-analyzer"
+      },
+      {
+        "step": 5,
+        "action": "Generate report",
+        "output": "reports/vulnerability_report_PR-123.json"
+      }
+    ]
+  },
+  
+  "expected_output": {
+    "report_structure": {
+      "summary": {
+        "request_id": "string",
+        "branch": "string",
+        "timestamp": "ISO-8601",
+        "risk_level": "CRITICAL|HIGH|MEDIUM|LOW",
+        "total_findings": "number"
+      },
+      "vulnerabilities": [
+        {
+          "id": "VULN-001",
+          "type": "Buffer Overflow",
+          "cwe": "CWE-120",
+          "severity": "HIGH",
+          "file": "src/uart_handler.c",
+          "line": 45,
+          "description": "strcpy used without bounds checking",
+          "recommendation": "Use strncpy or strlcpy instead",
+          "tool_source": "cppcheck",
+          "confidence": 0.95
+        }
+      ],
+      "metrics": {
+        "files_analyzed": "number",
+        "analysis_time_seconds": "number",
+        "tools_run": ["cppcheck", "flawfinder", "clang_static_analyzer"]
+      }
+    }
+  },
+  
+  "deployment": {
+    "environment": "CI/CD Pipeline",
+    "trigger": "Pull request creation/update",
+    "integration_points": [
+      "GitHub Actions",
+      "GitLab CI",
+      "Jenkins",
+      "BitBucket Pipelines"
+    ],
+    "notifications": {
+      "slack": "Send summary to #security-reviews",
+      "email": "Alert on CRITICAL findings",
+      "pr_comment": "Post report as PR comment"
+    }
+  },
+  
+  "troubleshooting": {
+    "common_issues": [
+      {
+        "issue": "Docker network not isolated",
+        "solution": "Verify --network none flag is set",
+        "test": "docker run --network none alpine ping 8.8.8.8"
+      },
+      {
+        "issue": "Cppcheck missing vulnerabilities",
+        "solution": "Add --force flag to check all code paths",
+        "test": "cppcheck --enable=all --force /src"
+      },
+      {
+        "issue": "Clang analyzer not finding issues",
+        "solution": "Ensure all security checkers are enabled",
+        "test": "scan-build -enable-checker security -enable-checker unix make"
+      },
+      {
+        "issue": "Out of memory in container",
+        "solution": "Increase memory limit: --memory=4g",
+        "test": "docker stats"
+      }
+    ]
+  },
+  
+  "next_steps": [
+    "1. Set up base directory structure",
+    "2. Build and test Docker container",
+    "3. Implement basic LangGraph agent",
+    "4. Integrate with git workflow",
+    "5. Test with known vulnerable code",
+    "6. Add to CI/CD pipeline",
+    "7. Monitor and tune detection rules"
+  ]
+}

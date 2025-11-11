@@ -1,0 +1,395 @@
+HSD Data for ID: 13010330617
+Fetched at: 1719980.762748061
+================================================================================
+
+================================================================================
+HSD 13010330617 - COMPLETE DATA DUMP
+================================================================================
+
+ID:
+---
+13010330617
+
+TITLE:
+------
+HSD 13010330617
+
+DESCRIPTION:
+------------
+Real data from Intel HSDES
+
+STATUS:
+-------
+Unknown
+
+PRIORITY:
+---------
+Unknown
+
+SEVERITY:
+---------
+Unknown
+
+COMPONENT:
+----------
+Unknown
+
+ASSIGNEE:
+---------
+Unknown
+
+REPORTER:
+---------
+Unknown
+
+CREATED_DATE:
+-------------
+
+
+MODIFIED_DATE:
+--------------
+
+
+TAGS:
+-----
+[]
+
+LABELS:
+-------
+[]
+
+RAW_DATA:
+---------
+{
+  "data": [
+    {
+      "lineage": null,
+      "sla_resolution_resume_date": null,
+      "reason": null,
+      "ip_fw_sw.rcr.platforms_affected": "LNL-M,MTL-H,MTL-S,MTL-U,PTL-P",
+      "sla_response_resume_date": null,
+      "ip_fw_sw.rcr.target_QSR_release": null,
+      "private.flag": null,
+      "ip_fw_sw.rcr.RCR_Type": "Internal RCR",
+      "ip_fw_sw.rcr.security_SDL_recommendation": "Waived",
+      "ip_fw_sw.rcr.CAE_approved": null,
+      "ip_fw_sw.rcr.dev_requirements_reviewed": null,
+      "ip_fw_sw.rcr.arch_ready": null,
+      "ip_fw_sw.rcr.notes": "[WW48'22] RCR is not POR.",
+      "ip_fw_sw.rcr.Requested_change": "To avoid this we want a new token to be introduced that based on the platform PID that will allow us to the FW to use the facsimile HDCP key,  this token will be injected/built into the production FW.\nthis will save us a lot of time and simplify a complicated back and forward with the GFx validation team.",
+      "source_write_grps_id": null,
+      "ip_fw_sw.rcr.architecture_completion_ETA": null,
+      "sla_response_met": null,
+      "domain_affected": null,
+      "private.favorite": null,
+      "ip_fw_sw.rcr.movedto_arch_approved": null,
+      "ip_fw_sw.rcr.movedto_completed": null,
+      "ip_fw_sw.rcr.engineering_score": null,
+      "ip_fw_sw.rcr.implementation_deadline_explanation": null,
+      "ip_fw_sw.rcr.ip_score": null,
+      "ip_fw_sw.rcr.architecture_notes": "FAS: https://docs.intel.com/documents/security_ip_fw_arch/FAS/Graphics/MTL_GSC_media_integration/MTL_GSC_media_integration.html#rcr-13010330617-mtl_gsc-introduce-a-new-token-to-support-facsimile-hdcp-key-on-production-platforms-for-external-validation-testing",
+      "ip_fw_sw.rcr.requirements_waived": null,
+      "ip_fw_sw.rcr.in_plan": null,
+      "ip_fw_sw.rcr.platform": "PTL-P",
+      "ip_fw_sw.rcr.reject_reason": null,
+      "user_acl": null,
+      "domain": null,
+      "ip_fw_sw.rcr.eng_score": "-999.00000",
+      "ip_fw_sw.rcr.validation_effort": null,
+      "updated_by": "sys_dshbrd",
+      "source_read_grps": null,
+      "ip_fw_sw.rcr.rcr_origin": null,
+      "ip_fw_sw.rcr.design_approved": null,
+      "ip_fw_sw.rcr.peer_notes": null,
+      "ip_fw_sw.rcr.IP": "CSxE",
+      "hierarchy_id": "F802690D36BF004D610467F000103BCE3E4CC0",
+      "eid": "900013010330617",
+      "ip_fw_sw.rcr.security_effort": null,
+      "ip_fw_sw.rcr.requirements_approved": null,
+      "ip_fw_sw.rcr.hh_sip_project": null,
+      "ip_fw_sw.rcr.movedto_engeval": "2023-05-17 08:35:28.0",
+      "ip_fw_sw.rcr.request_type": "Other",
+      "ip_fw_sw.rcr.focus_area": null,
+      "ip_fw_sw.rcr.boot_time_impact": "none",
+      "ip_fw_sw.rcr.families_affected": "Lunar_Lake_GSC,Meteor_Lake_GSC,Panther_Lake_P_MX_GSC",
+      "ip_fw_sw.rcr.architecture_effort": null,
+      "ip_fw_sw.rcr.lane_priority": null,
+      "ip_fw_sw.rcr.weekly_ccb_updates": null,
+      "ip_fw_sw.rcr.sku_list": null,
+      "nickname": null,
+      "not_sharable": null,
+      "ip_fw_sw.rcr.cae_requirements_reviewed": null,
+      "ip_fw_sw.rcr.development_effort": null,
+      "ip_fw_sw.rcr.components": "fw.debug.general,fw.rbe.rbe",
+      "relationship": "parent-child",
+      "ip_fw_sw.rcr.target_milestone": "PV",
+      "write_grps_id": "1208388991",
+      "link_direction": "Forward Link",
+      "unions": null,
+      "family_affected": null,
+      "sets": null,
+      "ip_fw_sw.rcr.movedto_rejected": null,
+      "ip_fw_sw.rcr.affected_domains": "Debug,RBE",
+      "ip_fw_sw.rcr.mfg_tools_approved": null,
+      "ip_fw_sw.rcr.CQ_ID": null,
+      "component": null,
+      "ip_fw_sw.rcr.score_source": null,
+      "ip_fw_sw.rcr.arch_effort_value": null,
+      "ip_fw_sw.rcr.implementation_notes": null,
+      "ip_fw_sw.rcr.security_approved_by": "aerenfel",
+      "ip_fw_sw.rcr.parent_type": "folder",
+      "source_write_grps": null,
+      "ip_fw_sw.rcr.security_approval_notes": null,
+      "ip_fw_sw.rcr.arch_complexity": null,
+      "ip_fw_sw.rcr.score": null,
+      "ip_fw_sw.rcr.eng_effort_value": null,
+      "closed_date": null,
+      "ip_fw_sw.rcr.owning_forum": "CCB",
+      "concat_write_grps_id": "1208388991",
+      "ip_fw_sw.rcr.movedto_security_approved": null,
+      "ip_fw_sw.rcr.prev_components": null,
+      "ip_fw_sw.rcr.target_release": null,
+      "ip_fw_sw.rcr.input_stream_reviewed": "no",
+      "ip_fw_sw.rcr.architecture_approval_notes": null,
+      "clone_status": null,
+      "ip_fw_sw.rcr.engineering_owner": null,
+      "source_read_grps_id": null,
+      "write_grps": "sys_admin,ip_fw_sw_proj_admin,ip_fw_sw_rcr_projsubj_admin,SFIP HSD-ES RCR RW",
+      "global_rank": null,
+      "ip_fw_sw.rcr.arch_signoff_owner": "amorali",
+      "release_affected": null,
+      "rev": "40",
+      "ip_fw_sw.rcr.pending_other": null,
+      "ip_fw_sw.rcr.tr_required": null,
+      "ip_fw_sw.rcr.hh_current_user": "sys_dshbrd",
+      "kinship": null,
+      "ip_fw_sw.rcr.affected_FW_SKUs": null,
+      "read_grps": "sys_admin,ip_fw_sw_proj_admin,ip_fw_sw_rcr_projsubj_admin,SFIP HSD-ES RCR RO,SFIP HSD-ES RCR RW",
+      "field_acl": null,
+      "ip_fw_sw.rcr.approveddate_architecture": "2023-04-17 16:07:34.0",
+      "ip_fw_sw.rcr.csme_ip": "no",
+      "ip_fw_sw.rcr.CCE_approved": "Yes",
+      "reason_other": null,
+      "ip_fw_sw.rcr.cce_signoff_owner": "mirahsan",
+      "ip_fw_sw.rcr.validated_in_kit_version": "102.0.0.1598\n",
+      "ip_fw_sw.rcr.FW_release": null,
+      "ip_fw_sw.rcr.approveddate_cae": "2023-04-03 19:42:15.0",
+      "ip_fw_sw.rcr.Customer_Contact": null,
+      "link_order": null,
+      "unfollow": "cmagzimo",
+      "ip_fw_sw.rcr.Business_impact": "CP Eng team will continue to spend a lot of time on creating these images for the GFx validation teams.",
+      "ip_fw_sw.rcr.complexity": null,
+      "ip_fw_sw.rcr.Sx_DRAM_impact": null,
+      "ip_fw_sw.rcr.product": null,
+      "ip_fw_sw.rcr.CCE_approved_by": "mirahsan",
+      "ip_fw_sw.rcr.reArch_reason": null,
+      "description": null,
+      "origin_id": null,
+      "tran_id": null,
+      "title": "[MTL_GSC] introduce a new token to support Facsimile HDCP key on production platforms for external validation testing",
+      "reused_in": null,
+      "ip_fw_sw.rcr.Customer_Approval_Date": null,
+      "ip_fw_sw.rcr.achitecture_approved": "Yes",
+      "ip_fw_sw.rcr.flash_size_impact": "none",
+      "permission_override": "0",
+      "ip_fw_sw.rcr.validation_effort_val": null,
+      "read_grps_id": "1208388990",
+      "ip_fw_sw.rcr.Use_cases": "internal/external production testing for secure encode flows.",
+      "ip_fw_sw.rcr.arch_owner": "eeflal",
+      "owner": "",
+      "ip_fw_sw.rcr.dependency": null,
+      "ip_fw_sw.rcr.rcr_lane": "Engineering",
+      "label": null,
+      "ip_fw_sw.rcr.engineering_notes": null,
+      "ip_fw_sw.rcr.movedto_validated": "2023-06-18 08:45:49.0",
+      "ip_fw_sw.rcr.mfg_tools_approved_by": null,
+      "sla_resolution_time_remaining": null,
+      "ip_fw_sw.rcr.movedto_archreview": null,
+      "ip_fw_sw.rcr.movedto_backlog": null,
+      "ip_fw_sw.rcr.is_admin": null,
+      "fusa_impact": null,
+      "family": "Panther_Lake_P_MX_GSC",
+      "ip_fw_sw.rcr.Platform_Impact": null,
+      "ip_fw_sw.rcr.submitter_group": "",
+      "release": null,
+      "ip_fw_sw.rcr.is_security_group_user": "1",
+      "locked_date": null,
+      "ip_fw_sw.rcr.FED_approved_by": null,
+      "ip_fw_sw.rcr.architecture_recommendation": null,
+      "sla_custom_resolution_time": null,
+      "ip_fw_sw.rcr.validation_notes": null,
+      "ip_fw_sw.rcr.validation_owner": null,
+      "ip_fw_sw.rcr.pending_other_forum_notes": null,
+      "ip_fw_sw.rcr.backlog_reason": null,
+      "ip_fw_sw.rcr.arch_priority": null,
+      "context": null,
+      "custom_read_grps_id": null,
+      "collaborators": "ebenahar,sys_devopscloud,zgross,savital,atchachk,mayalon,bbelacia,cmagzimo,menahemz,yangel,iriji,eeflal,mirahsan,amorali,oshaked,aerenfel,yyaffe,dbakhaji,sys_dshbrd,sravitzx",
+      "ip_fw_sw.rcr.exposure": "2-High",
+      "id": "13010330617",
+      "custom_read_grps": null,
+      "ip_fw_sw.rcr.development_effort_val": null,
+      "ip_fw_sw.rcr.Problem_statement": "the process of creating these bound to PID images based on the image that the GFx validation team are currently using, is very time consuming, and doesn't always work,\nwhen we are encountering an issue with the provided bound to PID production image, it very hard to debug since we are working on QS/PRQ part and have limited debug resources, \nwe are wasting a lot of time on this.",
+      "ip_fw_sw.rcr.platform_types_affected": null,
+      "tenant": "ip_fw_sw",
+      "ip_fw_sw.rcr.movedto_": null,
+      "ip_fw_sw.rcr.movedto_decision": "2023-06-01 14:31:46.0",
+      "permission_id_list": null,
+      "clone_msg": null,
+      "sla_response_date": null,
+      "ip_fw_sw.rcr.decision_deadline": null,
+      "ip_fw_sw.rcr.decision_deadline_explanation": null,
+      "priority": null,
+      "classification": "Intel Confidential",
+      "ip_fw_sw.rcr.movedto_architecture": "2022-11-28 17:50:40.0",
+      "ip_fw_sw.rcr.design_signoff_owner": null,
+      "ip_fw_sw.rcr.post_commit_changes_notes": null,
+      "ip_fw_sw.rcr.planning_decision": null,
+      "ip_fw_sw.rcr.project": "PTL_P_MX_CD_GSC",
+      "ip_fw_sw.rcr.movedto_tools_approved": null,
+      "tenant_affected": null,
+      "ip_fw_sw.rcr.rcr_origin_info": null,
+      "status": "Validated",
+      "custom_write_grps_id": null,
+      "ip_fw_sw.rcr.backlog_exit_date": null,
+      "ip_fw_sw.rcr.affected_external_documentation": "None",
+      "sla_resolution_date": null,
+      "ip_fw_sw.rcr.ISV_enablement_approval_notes": null,
+      "from_id": null,
+      "from_subject": null,
+      "ip_fw_sw.rcr.decision_notes": null,
+      "ip_fw_sw.rcr.arch_approved_by": "amorali",
+      "ip_fw_sw.rcr.impact_analysis_notes": null,
+      "ip_fw_sw.rcr.validation_effort_value": null,
+      "ip_fw_sw.rcr.internal_record_update": null,
+      "ip_fw_sw.rcr.fw_update_impact": "none",
+      "notify": "lnl hsd notification,mirahsan",
+      "ip_fw_sw.rcr.is_FIT_user": "1",
+      "closed_by": null,
+      "ip_fw_sw.rcr.Date_requested": null,
+      "native": null,
+      "from_release": null,
+      "ip_fw_sw.rcr.approveddate_security": "2023-05-16 14:10:05.0",
+      "from_tenant": null,
+      "status_reason": "Validated",
+      "ip_fw_sw.rcr.TFS_feature_link": "<?xml version=\"1.0\" ?><dict><a href=\"https://tfs-alm.intel.com:8088/tfs/SOC_FW/3332ead9-2d86-4518-b580-fa41836d2951/_workitems/edit/9559610\" target=\"_blank\">[Epic]-9559610</a><br/><a href=\"https://tfs-alm.intel.com:8088/tfs/SOC_FW/3332ead9-2d86-4518-b580-fa41836d2951/_workitems/edit/8741895\" target=\"_blank\">[Arch]-8741895</a><br/><a href=\"https://tfs-alm.intel.com:8088/tfs/SOC_FW/3332ead9-2d86-4518-b580-fa41836d2951/_workitems/edit/8741894\" target=\"_blank\">[IP]-8741894</a></dict>",
+      "ip_fw_sw.rcr.last_status_update_date": "2023-06-18 08:45:32.0",
+      "ip_fw_sw.rcr.customer": "Internal",
+      "ip_fw_sw.rcr.SOC_type": null,
+      "ip_fw_sw.rcr.Customer_Requesting": null,
+      "ip_fw_sw.rcr.Workarounds": "continue with the current flow which is proven to be very inefficient ",
+      "ip_fw_sw.rcr.movedto_implemented": "2023-06-18 08:45:20.0",
+      "ip_fw_sw.rcr.movedto_pendingexternal": null,
+      "sla_resolution_met": null,
+      "link_type": "parent-child",
+      "family_group": null,
+      "ip_fw_sw.rcr.ownership_change": null,
+      "ip_fw_sw.rcr.TFS_arch_feature": "<?xml version=\"1.0\" ?><dict><a href=\"https://tfs-alm.intel.com:8088/tfs/web/wi.aspx?pcguid=97b42306-e0cb-4323-9e83-e6d553cc95e1&id=8741895\" target=\"_blank\">8741895</a></dict>",
+      "locked_by": null,
+      "ip_fw_sw.rcr.mfg_tools_signoff_owner": null,
+      "ip_fw_sw.rcr.projects_affected": null,
+      "ip_fw_sw.rcr.out_of_submitted_date": null,
+      "hierarchy_path": "/10115850/10147956/13010330617/",
+      "ip_fw_sw.rcr.SDV": null,
+      "ip_fw_sw.rcr.movedto_arch_ready": null,
+      "ip_fw_sw.rcr.is_S3M_signoff_owner": "1",
+      "updated_date": "2024-07-25 00:22:51.737",
+      "submitted_date": "2022-11-22 09:11:43.14",
+      "subject": "rcr",
+      "subsystem": null,
+      "ip_fw_sw.rcr.products_affected": null,
+      "private.note": null,
+      "ip_fw_sw.rcr.is_signoff_owner": "0",
+      "ip_fw_sw.rcr.documentation_notes": null,
+      "ip_fw_sw.rcr.movedto_CCE_approved": null,
+      "ip_fw_sw.rcr.implemented_in_kit_version": "102.0.0.1598\n",
+      "ip_fw_sw.rcr.product_version": null,
+      "ip_fw_sw.rcr.cal_test": null,
+      "eta": null,
+      "ip_fw_sw.rcr.peer_reviews_required": "nisraely,amorali",
+      "ip_fw_sw.rcr.documented": null,
+      "ip_fw_sw.rcr.design_approved_by": null,
+      "ip_fw_sw.rcr.ISV_enablement_approved": null,
+      "send_mail": "false",
+      "tag": "NOT IN PLAN",
+      "ip_fw_sw.rcr.implementation_deadline": null,
+      "ip_fw_sw.rcr.affected_OS": null,
+      "ip_fw_sw.rcr.post_commit_changes": null,
+      "ip_fw_sw.rcr.val_requirements_reviewed": null,
+      "concat_read_grps_id": "1208388990",
+      "ip_fw_sw.rcr.pending_who": null,
+      "ip_fw_sw.rcr.TFS_sub_features": null,
+      "eta_request": null,
+      "ip_fw_sw.rcr.engineering_evaluation_completion_ETA": null,
+      "ip_fw_sw.rcr.security_signoff_owner": "aerenfel",
+      "relationship_action": "auto",
+      "ip_fw_sw.rcr.is_ccb_admins": "1",
+      "ip_fw_sw.rcr.movedto_design_approved": null,
+      "parent_id": "10147956",
+      "ip_fw_sw.rcr.mfg_tools_impact": null,
+      "internal_state": null,
+      "ip_fw_sw.rcr.risk_early_estimation": null,
+      "ip_fw_sw.rcr.movedto_committed": "2023-06-18 08:44:39.0",
+      "ip_fw_sw.rcr.derivative": null,
+      "ip_fw_sw.rcr.engineering_recommendation": "Commit",
+      "ip_fw_sw.rcr.security_approved": "Yes",
+      "ip_fw_sw.rcr.movedto_analysis": "2022-11-22 13:55:27.0",
+      "ip_fw_sw.rcr.ip_score_reason": null,
+      "ip_fw_sw.rcr.escalation_notes": null,
+      "ip_fw_sw.rcr.movedto_commitpending": null,
+      "custom_write_grps": null,
+      "ip_fw_sw.rcr.CAE_approval_notes": null,
+      "ip_fw_sw.rcr.arch_complexity_value": null,
+      "sync_action": "Update",
+      "ip_fw_sw.rcr.re_architect": null,
+      "ip_fw_sw.rcr.s2_review_link": null,
+      "ip_fw_sw.rcr.approved_by_GED_rcr_one_voice": null,
+      "ip_fw_sw.rcr.target_release_affected": null,
+      "ip_fw_sw.rcr.platform_type_targeted": null,
+      "ip_fw_sw.rcr.pending_what": null,
+      "ip_fw_sw.rcr.backlog_notes": null,
+      "comments": "++++1362200981 savital\n[Input Stream WW48'22] Eng RCR VTT is using specific build for testing where the HDCP debug key is enabled; this requires a dedicated image build. ASK is to enable HDCP debug key via token (bound to PID) \u00a0 Rational: reduce effort of building dedicated images for validation \u00a0 Note: There is already a GSC knob in the debug token (so change is quite small) \u00a0 Move To analysis ~~\n\n++++1362209919 atchachk\n[FW IP ww49]: A request to implement a mechanism for enabling HDCP debug key via debug token, tied to specific PID to eliminate the need for re-building the FW for specific PID in case of debug. Requested for MTL GSC, applicable to MTL GSC Exposure: High, Complexity: Low, Security Complexity: Low, RCR Lane:\u00a0Engineering, SDV: Meteor_Lake_GSC, External dependencies: N/A, Needs platform CCB: no IP-level review proposed intercept: Not blocking any MS This is NOT FW IP RCR Next steps:\u00a0Move to Architecture state, assign Benny as Arch owner and Avi M. as Arch sign-off. NOTE:\u00a0Arch owner checklist -\u00a0CSME RCRs checklist for Arch Owners. Rev1.91 IP IP Lane id family arch_owner ESE yes BU-CCG 1509774884 Lunar_Lake_M_OSSE bbelacia ROM \u00a0 \u00a0 1309089689 Elasti_G10_CSC bbelacia CSxE yes BU-CCG 15010398925 Panther_Lake_P_MX bbelacia ESE yes Engineering 1309599395 Meteor_Lake_S_PCH bbelacia CSxE yes BU-CCG 1309437125 Lunar_Lake_M bbelacia ESE yes BU-CCG 1309437221 Lunar_Lake_M bbelacia CSxE yes BU-CCG 22015750219 Panther_Lake_P_MX bbelacia ESE yes BU-CCG 13010124020 Panther_Lake_P_MX bbelacia ESE yes BU-CCG 13010124120 Panther_Lake_P_MX bbelacia CSxE yes BU-CCG 13010124208 Panther_Lake_P_MX bbelacia ESE yes BU-CCG 18022200518 Lunar_Lake_M bbelacia ESE yes BU-CCG 13010284600 Lunar_Lake_M bbelacia ESE yes BU-CCG 13010142143 Panther_Lake_P_MX bbelacia ESE yes BU-CCG 1309747933 Meteor_Lake_M_P bbelacia ESE yes BU-CCG 13010156038 Meteor_Lake_M_P bbelacia ESE yes BU-CCG 1308450931 Meteor_Lake_S_SOC bbelacia ESE yes BU-CCG 1308450922 Meteor_Lake_S_SOC bbelacia ESE yes BU-CCG 1309368918 Lunar_Lake_M_OSSE bbelacia CSxE no Engineering 13010330617 Meteor_Lake_GSC bbelacia\n\n++++1362217238 mayalon\n@Ahsan, Mir\u00a0assigned as enablement owner\n\n++++1362363427 eeflal\nFAS:\u00a0https://docs.intel.com/documents/security_ip_fw_arch/FAS/Graphics/MTL_GSC_media_integration/MTL_GSC_media_integration.html#rcr-13010330617-mtl_gsc-introduce-a-new-token-to-support-facsimile-hdcp-key-on-production-platforms-for-external-validation-testing\u00a0\n\n++++1362411121 savital\n[Input Stream]\u00a0Eng RCR - pushed to Later Project - PTL (Irena)\n\n++++1362427043 dbakhaji\nEE completed, moving to decision \u00a0 Engineering Evaluation PO Checklist ChassiGfx Do you have any opens? No Do you miss any family in Families Affected list? No Are there different (non-trivial) changes required due to different families? No Please ACK the SDL task you have. Any opens on ownership or co-joint ownership of your SDL tasks? NA What is the size of your task? [XS/S/M/L/XL] Please raise the issue here if the planned task takes more than one Sprint. S Which internal team your work is dependent on? Please state the dependency. NA Do you have any external (to SFIP) dependencies? Please list those. NA [skip if previous if no dependencies identified] When is the earliest you need the dependency delivered to be able to complete the work in a Single Sprint? \u00a0 Do you need ULT coded for this feature? No Do you need to create a CI test for this feature? Do you think it should be part of gated or Extended? No [only for large tasks] Can the story be broken into smaller meaningful pieces (to check in the code in few parts)? \u00a0 Is there any validation required for this RCR or will ULT suffice? ULT is enough [skip if no validation required] Do you need to add a test in BAT for this feature? \u00a0 [skip if no validation required] Please ACK that a new Test Plan development (including all affected families) is captured in your plan. \u00a0 [skip if no validation required] Please ACK that test automation development is captured in your plan. \u00a0 Please ACK if the SDV is good for completion of all planned tasks. [in case of pre-Si SDV] Can all your planned tasks be completed on Simics? NA Does completion of any part of your planned work part depend on Si? NA Please ACK the E2E validation tasks you have. Ack \u00a0\n\n++++1362431038 zgross\nMain_rel_23ww20: 2537a562bf6135187d36bb0cb7a90bef2c7de60b Main: 181c14bff8490f1416c0df5dc5d486d9c5061a45\u00a0\n",
+      "ip_fw_sw.rcr.hh_sip_ip_suplier": null,
+      "sync_flag": null,
+      "ip_fw_sw.rcr.applicable_derivatives": null,
+      "updated_reason": "",
+      "ip_fw_sw.rcr.arch_complexity_val": null,
+      "ip_fw_sw.rcr.security_approval_note": "waived - instead of using the key via manual change in the code and adding PID binding add a usage in the debug token which already bounded to PID. so no apparent security change here.",
+      "submitted_by": "ebenahar",
+      "ip_fw_sw.rcr.Background": "in order to test the secure encode production flows the GFx validation team need to enable the HDCP facsimile key on a set of production platform,\nthese tests are ran as part of the GFx team daily and weekly CI.",
+      "ip_fw_sw.rcr.platform_por_reference": null,
+      "is_synced": null,
+      "ttl": null,
+      "ip_fw_sw.rcr.affected_components": null,
+      "ip_fw_sw.rcr.movedto_planningreview": null,
+      "component_affected": null,
+      "ip_fw_sw.rcr.engineering_mfg_tools_notes": null,
+      "is_current": "1",
+      "ip_fw_sw.rcr.affected_fw_versions": null
+    }
+  ]
+}
+
+COMMENTS:
+---------
+[]
+
+ATTACHMENTS:
+------------
+[]
+
+COMMENT_COUNT:
+--------------
+0
+
+ATTACHMENT_COUNT:
+-----------------
+0
+
+FAMILY:
+-------
+Unknown
+
+================================================================================
+DATA DUMP COMPLETE
+================================================================================
