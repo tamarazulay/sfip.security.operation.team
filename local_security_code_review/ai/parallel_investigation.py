@@ -277,7 +277,7 @@ def investigate_single_finding(
     token_manager,
     finding_logger: FindingLogger,
     retry_handler: RetryHandler,
-    max_iterations: int = 15
+    max_iterations: int = 30
 ) -> Tuple[str, str, str, str, int]:
     """
     Investigate a single finding in isolation (thread-safe, no shared state)
@@ -331,14 +331,48 @@ Tool: {finding_data['tool']}
      → If yes: VERDICT = FALSE_POSITIVE (not executable code, just a data structure definition)
      → Example: `char name[36];` in a struct → FALSE_POSITIVE
      → If no: Continue investigation
+
+4. **🆕 INTER-PROCEDURAL ANALYSIS - CRITICAL FOR NULL POINTER ISSUES!**
    
-4. **Verify Vulnerability** (if not header file):
-   - Use check_bounds_validation(full_path, {finding_data['line']})
+   ⚠️ COMMON FALSE POSITIVE: "Null dereference before validation"
+   
+   Pattern:
+   - Function dereferences pointer at line X
+   - Function validates pointer at line Y (Y > X)  
+   - Static analyzer flags: "Redundant null-check or possible null dereference"
+   
+   BUT THIS MIGHT BE FALSE POSITIVE IF:
+   → ALL callers validate the parameter BEFORE calling this function
+   → Function has implicit contract: "callers must validate"
+   
+   🔍 INVESTIGATION STEPS FOR NULL POINTER ISSUES:
+   
+   a) First confirm the local issue exists:
+      - Does function dereference pointer before checking null? 
+      - Use check_bounds_validation(full_path, {finding_data['line']})
+   
+   b) Extract function name from get_function_context() result
+   
+   c) 🆕 **CHECK CALLER CONTEXT** (NEW CAPABILITY!):
+      - Use find_function_callers(function_name) to find who calls this function
+      - For EACH caller found, use get_function_context(caller_file, caller_line)
+      - Check if callers validate parameters BEFORE calling
+      
+   d) Make informed verdict:
+      - ALL callers validate → FALSE_POSITIVE (caller contract pattern)
+      - SOME/NO callers validate → TRUE_POSITIVE (real vulnerability)
+      - No callers found → Likely FALSE_POSITIVE (internal/static function)
+   
+   💡 SHORTCUT: Use check_caller_validation(function_name, parameter_name) 
+      for automatic analysis!
+
+5. **Verify Vulnerability** (if not header file and not false positive from callers):
    - Use analyze_data_flow(full_path, variable_name, {finding_data['line']}) if needed
+   - Check for bounds validation, sanitization, error handling
    
-5. **Make Verdict**:
-   - Is this a REAL_VULNERABILITY? (exploitable security issue with no validation)
-   - Or FALSE_POSITIVE? (not actually dangerous / has protections / header file)
+6. **Make Verdict**:
+   - Is this a REAL_VULNERABILITY? (exploitable security issue with no validation anywhere)
+   - Or FALSE_POSITIVE? (not dangerous / has protections / validated by callers / header file)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ⚠️  CRITICAL RULES:
@@ -347,10 +381,13 @@ Tool: {finding_data['tool']}
 ✅ DO: Investigate THIS finding completely and thoroughly
 ✅ DO: Use ALL necessary tools to make a confident verdict
 ✅ DO: Call tools to gather evidence before making verdict
+✅ DO: 🆕 Check caller context for null pointer issues!
+✅ DO: Consider inter-procedural contracts and calling conventions
 
 ❌ DON'T: Investigate other findings (you'll get them one at a time)
 ❌ DON'T: Ask for permission - just investigate
 ❌ DON'T: Say "I'll check other findings" - focus ONLY on this one
+❌ DON'T: Mark as vulnerable without checking if callers validate
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🎯 COMPLETION SIGNAL:

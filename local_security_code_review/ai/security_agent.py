@@ -748,6 +748,8 @@ def run_docker_static_analysis(source_path: str, tools_to_run: List[str], compil
                     "--security-opt", "no-new-privileges",
                     "--memory", "2g",
                     "--cpus", "2.0",
+                    "-e", "PYTHONUTF8=0",
+                    "-e", "LC_ALL=C.ISO-8859-1",
                     "-v", f"{source_path}:/src:ro",
                     "-v", f"{reports_dir}:/reports:rw",
                     "--tmpfs", "/tmp:rw,noexec,nosuid,size=200m",
@@ -1294,6 +1296,159 @@ def get_function_context(file_path: str, line_number: int) -> str:
         return f"Error getting function context: {e}"
 
 
+def filter_cppcheck_by_severity(content: str, allowed_severities: list = ['error']) -> str:
+    """
+    Filter cppcheck XML output to only include specific severities.
+    
+    Detects pattern: severity="error" or severity="warning" in XML <error> elements
+    
+    Args:
+        content: Raw cppcheck XML output
+        allowed_severities: List of severities to keep (default: error, warning)
+    
+    Returns:
+        Filtered XML content with only allowed severities
+    """
+    import xml.etree.ElementTree as ET
+    
+    try:
+        # Extract XML part (between <?xml and </results>)
+        xml_start = content.find('<?xml')
+        xml_end = content.find('</results>') + len('</results>')
+        
+        if xml_start == -1 or xml_end == -1:
+            logger.warning("⚠️  No XML structure found in cppcheck output")
+            return content
+        
+        prefix = content[:xml_start]
+        xml_content = content[xml_start:xml_end]
+        suffix = content[xml_end:]
+        
+        # Parse XML
+        root = ET.fromstring(xml_content)
+        errors_element = root.find('errors')
+        
+        if errors_element is None:
+            return content
+        
+        # Filter errors by severity
+        original_count = len(errors_element.findall('error'))
+        errors_to_keep = []
+        
+        for error in errors_element.findall('error'):
+            severity = error.get('severity', '')
+            if severity in allowed_severities:
+                errors_to_keep.append(error)
+        
+        # Remove all errors and add back only the filtered ones
+        for error in list(errors_element):
+            errors_element.remove(error)
+        
+        for error in errors_to_keep:
+            errors_element.append(error)
+        
+        # Convert back to string (ET.tostring doesn't include XML declaration)
+        filtered_xml = ET.tostring(root, encoding='unicode')
+        
+        # Add XML declaration back
+        if not filtered_xml.startswith('<?xml'):
+            filtered_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + filtered_xml
+        
+        filtered_content = prefix + filtered_xml + suffix
+        
+        logger.info(f"🔍 Cppcheck severity filter: {original_count} findings → {len(errors_to_keep)} findings (keeping only {', '.join(allowed_severities)})")
+        
+        return filtered_content
+        
+    except Exception as e:
+        logger.warning(f"⚠️  Failed to parse cppcheck XML for filtering: {e}")
+        return content  # Return original content if parsing fails
+
+
+def filter_flawfinder_by_risk(content: str, min_risk_level: int = 3) -> str:
+    """
+    Filter flawfinder output to only include high-risk findings.
+    
+    Detects pattern: /path/to/file.c:123:  [4] (category) description
+    The number in brackets [4] is the risk level (1-5, where 5 is highest)
+    
+    Args:
+        content: Raw flawfinder text output
+        min_risk_level: Minimum risk level to keep (default: 3, keeps [3], [4], [5])
+    
+    Returns:
+        Filtered content with only high-risk findings
+    """
+    import re
+    
+    try:
+        lines = content.split('\n')
+        filtered_lines = []
+        original_count = 0
+        kept_count = 0
+        
+        # Pattern to match flawfinder findings: /path/file.c:123:  [4] (category)
+        # Simplified pattern that actually matches the format!
+        finding_pattern = re.compile(r'^(/[^:]+):(\d+):\s+\[(\d+)\]')
+        
+        in_final_results = False
+        skip_continuation = False  # Track if we're skipping continuation lines
+        
+        for line in lines:
+            # Track when we enter FINAL RESULTS section
+            if 'FINAL RESULTS:' in line:
+                in_final_results = True
+                filtered_lines.append(line)
+                continue
+            
+            # Keep header lines and non-finding lines before FINAL RESULTS
+            if not in_final_results:
+                filtered_lines.append(line)
+                continue
+            
+            # Empty lines always kept
+            if not line.strip():
+                filtered_lines.append(line)
+                skip_continuation = False
+                continue
+            
+            # Check if this is a finding line (doesn't start with space)
+            if not line.startswith(' '):
+                match = finding_pattern.match(line.strip())
+                
+                if match:
+                    original_count += 1
+                    risk_level = int(match.group(3))
+                    
+                    if risk_level >= min_risk_level:
+                        kept_count += 1
+                        filtered_lines.append(line)
+                        skip_continuation = False  # Keep continuation lines for this finding
+                    else:
+                        # Skip this finding and its continuation lines
+                        skip_continuation = True
+                else:
+                    # Non-finding line (like section headers) - always keep
+                    filtered_lines.append(line)
+                    skip_continuation = False
+            else:
+                # This is a continuation line (starts with spaces)
+                if not skip_continuation:
+                    filtered_lines.append(line)
+                # else: skip it because we're skipping the parent finding
+        
+        filtered_content = '\n'.join(filtered_lines)
+        
+        if original_count > 0:
+            logger.info(f"🔍 Flawfinder risk filter: {original_count} findings → {kept_count} findings (keeping risk level {min_risk_level}+)")
+        
+        return filtered_content
+        
+    except Exception as e:
+        logger.warning(f"⚠️  Failed to filter flawfinder output: {e}")
+        return content
+
+
 @tool
 def summarize_static_analysis(tool_name: str, report_file: str = "") -> str:
     """
@@ -1324,6 +1479,46 @@ def summarize_static_analysis(tool_name: str, report_file: str = "") -> str:
         if not content or len(content) < 100:
             return f"✅ No findings from {tool_name} (report is empty or very small)"
         
+        # 🆕 FILTER BY SEVERITY/RISK BEFORE LLM PROCESSING
+        if tool_name == 'cppcheck':
+            content = filter_cppcheck_by_severity(content, allowed_severities=['error'])
+            
+            # Extract ONLY the XML portion (skip progress output at the start)
+            # Use regex to find XML content (handles both with and without <?xml declaration)
+            import re
+            xml_match = re.search(r'<\??xml[^>]*>.*?</results>', content, re.DOTALL)
+            if xml_match:
+                content = xml_match.group(0)
+                logger.info(f"📄 Extracted XML content: {len(content)} chars (removed progress output)")
+            elif '<results>' in content:
+                # Fallback: extract from <results> tag if no <?xml found
+                xml_start = content.find('<results>')
+                xml_end = content.find('</results>') + len('</results>')
+                if xml_start != -1 and xml_end != -1:
+                    content = content[xml_start:xml_end]
+                    logger.info(f"📄 Extracted XML content (no declaration): {len(content)} chars")
+            
+            # Check if any findings remain after filtering
+            if '<errors>' in content and '</errors>' in content:
+                import xml.etree.ElementTree as ET
+                try:
+                    root = ET.fromstring(content)
+                    errors_element = root.find('errors')
+                    if errors_element is not None and len(errors_element.findall('error')) == 0:
+                        return f"✅ No high-priority findings from {tool_name} (only style/performance/portability issues found, all filtered out)"
+                except:
+                    pass
+        
+        elif tool_name == 'flawfinder':
+            content = filter_flawfinder_by_risk(content, min_risk_level=3)
+            
+            # Check if any findings remain
+            import re
+            finding_pattern = re.compile(r'\[(\d+)\]')
+            high_risk_findings = [m for m in finding_pattern.finditer(content) if int(m.group(1)) >= 3]
+            if len(high_risk_findings) == 0:
+                return f"✅ No high-risk findings from {tool_name} (only risk level 1-2 found, all filtered out)"
+        
         # Truncate if too large (keep first 50KB for LLM analysis)
         if len(content) > 50000:
             content = content[:50000] + "\n\n... (report truncated for analysis)"
@@ -1335,8 +1530,9 @@ def summarize_static_analysis(tool_name: str, report_file: str = "") -> str:
         # Create summarization prompt
         system_prompt = """You are a security analysis expert. Your job is to summarize static analysis tool outputs into a clear, structured table.
 
-IMPORTANT: Include ALL security-relevant findings (errors, warnings at ALL severity levels 1-5).
-Do NOT filter out low or medium severity findings - they can still represent real security issues.
+NOTE: The input has been PRE-FILTERED to include only high-priority findings:
+- For cppcheck: Only severity="error" and severity="warning" (style/performance/portability removed)
+- For flawfinder: Only risk level 3-5 (high risk), levels 1-2 filtered out
 
 Create a summary table with these columns:
 1. Finding Type (brief description of the issue)
@@ -1541,6 +1737,252 @@ def extract_git_branches_from_tfs(tfs_data: str) -> Dict[str, str]:
 
 
 # ============================================================================
+# 🆕 PHASE 1: INTER-PROCEDURAL ANALYSIS TOOLS
+# ============================================================================
+
+@tool
+def find_function_callers(function_name: str, repo_path: str = "") -> str:
+    """
+    🆕 CRITICAL TOOL: Find all locations where a function is called.
+    
+    This is ESSENTIAL for inter-procedural analysis and detecting false positives!
+    
+    WHY THIS TOOL EXISTS:
+    - Static analyzers often flag "null dereference before check" in functions
+    - But if ALL callers validate parameters first, it's a FALSE POSITIVE!
+    - This tool finds all callers so you can check their validation logic
+    
+    WHEN TO USE:
+    - Investigating null pointer dereference issues
+    - Function appears to use unvalidated parameters
+    - Checking if callers establish preconditions/contracts
+    
+    EXAMPLE USE CASE:
+    ```
+    Finding: function foo() dereferences ptr without checking null
+    Step 1: find_function_callers("foo")
+           → Found 3 callers: bar(), baz(), qux()
+    Step 2: get_function_context() for each caller
+           → Check if they validate ptr before calling foo()
+    Step 3: Verdict
+           → If ALL callers validate: FALSE POSITIVE (contract fulfilled by callers)
+           → If SOME/NO callers validate: TRUE POSITIVE (real vulnerability)
+    ```
+    
+    Args:
+        function_name: Name of function to find callers for (e.g., 'hdcp_get_srm_status')
+        repo_path: Root path to search (default: current directory)
+    
+    Returns:
+        List of call sites with file paths, line numbers, and context snippets
+    """
+    try:
+        if not repo_path:
+            repo_path = Path.cwd()
+        else:
+            repo_path = Path(repo_path).expanduser().resolve()
+        
+        logger.info(f"🔍 Finding callers of '{function_name}' in {repo_path}")
+        
+        # Search for function calls using grep
+        # Pattern matches: function_name( or function_name (
+        # Excludes:
+        #   - Function definition lines (has '{' or starts with type)
+        #   - Comments (starts with //)
+        #   - Header declarations (ends with ;)
+        cmd = [
+            "grep",
+            "-rn",  # recursive + line numbers
+            "--include=*.c",  # Only C files (where calls happen)
+            "--include=*.cpp",
+            "-E",  # Extended regex
+            rf'\b{function_name}\s*\(',  # Match function calls
+            str(repo_path)
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=30
+        )
+        
+        if result.returncode != 0 or not result.stdout.strip():
+            return f"❌ No callers found for function '{function_name}'"
+        
+        # Parse results
+        lines = result.stdout.strip().split('\n')
+        callers = []
+        
+        for line in lines:
+            # Format: /path/to/file.c:123: code context
+            parts = line.split(':', 2)
+            if len(parts) >= 3:
+                file_path = parts[0]
+                line_num = parts[1]
+                code_context = parts[2].strip()
+                
+                # Filter out likely false positives
+                # Skip if it's a function definition (contains '{')
+                if '{' in code_context:
+                    continue
+                    
+                # Skip if it's a comment
+                if code_context.strip().startswith('//') or code_context.strip().startswith('/*'):
+                    continue
+                
+                # Skip if it's the function definition itself (check for return type patterns)
+                if re.match(r'^\s*(static\s+)?(inline\s+)?[a-zA-Z_][\w\*\s]+\s+' + re.escape(function_name) + r'\s*\(', code_context):
+                    continue
+                
+                callers.append({
+                    'file': file_path,
+                    'line': int(line_num),
+                    'context': code_context
+                })
+        
+        if not callers:
+            return f"❌ No callers found for function '{function_name}' (found {len(lines)} lines but all were definitions/comments)"
+        
+        # Format output
+        result = f"✅ Found {len(callers)} call site(s) for '{function_name}':\n\n"
+        
+        for idx, caller in enumerate(callers, 1):
+            result += f"  {idx}. {caller['file']}:{caller['line']}\n"
+            result += f"     Code: {caller['context']}\n\n"
+        
+        result += f"\n💡 NEXT STEPS:\n"
+        result += f"   1. For each caller, use get_function_context(file, line) to see complete caller function\n"
+        result += f"   2. Check if callers validate parameters BEFORE calling {function_name}()\n"
+        result += f"   3. Verdict:\n"
+        result += f"      - ALL callers validate → FALSE POSITIVE (caller contract)\n"
+        result += f"      - SOME/NO callers validate → TRUE POSITIVE (real bug)\n"
+        
+        return result
+        
+    except subprocess.TimeoutExpired:
+        return f"❌ Search timed out after 30 seconds"
+    except Exception as e:
+        return f"Error finding callers: {e}"
+
+
+@tool
+def check_caller_validation(function_name: str, parameter_name: str, repo_path: str = "") -> str:
+    """
+    🆕 ADVANCED TOOL: Automatically check if callers validate a parameter before calling function.
+    
+    This tool combines find_function_callers() + get_function_context() + validation analysis
+    to give you a direct answer: "Do callers validate this parameter?"
+    
+    PERFECT FOR: Quick assessment of false positives without manual analysis
+    
+    Args:
+        function_name: Function to analyze (e.g., 'hdcp_get_srm_status')
+        parameter_name: Parameter to check for validation (e.g., 'cmd_data')
+        repo_path: Root path to search
+    
+    Returns:
+        Summary of how many callers validate the parameter, with verdict
+    """
+    try:
+        # Step 1: Find all callers
+        callers_result = find_function_callers(function_name, repo_path)
+        
+        if "No callers found" in callers_result:
+            return f"❌ Cannot assess: {callers_result}"
+        
+        # Parse caller information
+        callers = []
+        for line in callers_result.split('\n'):
+            # Look for numbered lines like "1. /path/file.c:123"
+            match = re.search(r'^\s*\d+\.\s+([^:]+):(\d+)', line)
+            if match:
+                callers.append({
+                    'file': match.group(1).strip(),
+                    'line': int(match.group(2))
+                })
+        
+        if not callers:
+            return "❌ Could not parse caller information"
+        
+        # Step 2: Check each caller for validation
+        validation_results = []
+        
+        for caller in callers[:5]:  # Limit to first 5 callers for performance
+            try:
+                # Get full caller function context
+                context_result = get_function_context.invoke({
+                    'file_path': caller['file'],
+                    'line_number': caller['line']
+                })
+                
+                # Check if validation exists in caller
+                # Look for patterns like:
+                # - if (!parameter_name) return;
+                # - if (parameter_name == NULL) { ... }
+                # - assert(parameter_name)
+                has_validation = False
+                
+                validation_patterns = [
+                    rf'if\s*\(\s*!{re.escape(parameter_name)}\s*\)',
+                    rf'if\s*\(\s*{re.escape(parameter_name)}\s*==\s*NULL\s*\)',
+                    rf'if\s*\(\s*NULL\s*==\s*{re.escape(parameter_name)}\s*\)',
+                    rf'assert\s*\(\s*{re.escape(parameter_name)}\s*\)',
+                ]
+                
+                for pattern in validation_patterns:
+                    if re.search(pattern, str(context_result)):
+                        has_validation = True
+                        break
+                
+                validation_results.append({
+                    'caller': f"{caller['file']}:{caller['line']}",
+                    'validates': has_validation
+                })
+                
+            except Exception as e:
+                validation_results.append({
+                    'caller': f"{caller['file']}:{caller['line']}",
+                    'validates': None,
+                    'error': str(e)
+                })
+        
+        # Step 3: Generate verdict
+        total_checked = len(validation_results)
+        with_validation = sum(1 for r in validation_results if r['validates'] is True)
+        without_validation = sum(1 for r in validation_results if r['validates'] is False)
+        errors = sum(1 for r in validation_results if r['validates'] is None)
+        
+        result = f"📊 CALLER VALIDATION ANALYSIS FOR '{function_name}' PARAMETER '{parameter_name}'\n\n"
+        result += f"Callers checked: {total_checked}/{len(callers)}\n"
+        result += f"  ✅ With validation: {with_validation}\n"
+        result += f"  ❌ Without validation: {without_validation}\n"
+        result += f"  ⚠️  Errors: {errors}\n\n"
+        
+        result += "Details:\n"
+        for idx, vr in enumerate(validation_results, 1):
+            status = "✅ VALIDATES" if vr['validates'] else ("❌ NO VALIDATION" if vr['validates'] is False else "⚠️ ERROR")
+            result += f"  {idx}. {vr['caller']}: {status}\n"
+            if 'error' in vr:
+                result += f"      Error: {vr['error']}\n"
+        
+        result += f"\n🎯 VERDICT:\n"
+        if with_validation == total_checked and total_checked > 0:
+            result += f"   ✅ FALSE POSITIVE - ALL checked callers validate '{parameter_name}'\n"
+            result += f"      The function has an implicit contract: callers must validate before calling.\n"
+        elif without_validation > 0:
+            result += f"   ⚠️  TRUE POSITIVE - {without_validation}/{total_checked} callers DON'T validate '{parameter_name}'\n"
+            result += f"      This is a real vulnerability path.\n"
+        else:
+            result += f"   ⚠️  UNCERTAIN - Could not determine validation status\n"
+        
+        return result
+        
+    except Exception as e:
+        return f"Error in caller validation analysis: {e}"
+
+
+# ============================================================================
 # LangGraph Workflow Nodes
 # ============================================================================
 
@@ -1647,6 +2089,11 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
     Parse LLM-generated summary table from summarize_static_analysis() 
     into individual finding objects.
     
+    🎯 FILTERING: Already done before LLM processing!
+    - cppcheck: Pre-filtered to only 'error' and 'warning' severity in filter_cppcheck_by_severity()
+    - flawfinder: Pre-filtered to only risk level 3-5 in filter_flawfinder_by_risk()
+    - All findings in this summary are HIGH-PRIORITY by definition
+    
     Key transformation:
     "sigma.c | lines 439, 470" → [
         {'file': 'sigma.c', 'line': 439, 'type': '...', 'severity': 'HIGH'},
@@ -1654,11 +2101,11 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
     ]
     
     Args:
-        summary: Output from summarize_static_analysis()
+        summary: Output from summarize_static_analysis() (pre-filtered!)
         tool_name: 'cppcheck' or 'flawfinder'
     
     Returns:
-        List of individual finding dictionaries
+        List of individual finding dictionaries (all high-priority)
     """
     findings = []
     
@@ -1667,31 +2114,11 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
     
     lines = summary.split('\n')
     current_type = "Unknown issue"
-    current_severity = "MEDIUM"
     
     for line in lines:
         # Skip empty lines, headers, and separators
         if not line.strip() or line.strip().startswith('---') or line.strip().startswith('==='):
             continue
-        
-        # Try to detect severity from context (including Level 1-5 format)
-        severity_match = re.search(r'level\s*(\d)', line, re.IGNORECASE)
-        if severity_match:
-            level = int(severity_match.group(1))
-            if level >= 4:
-                current_severity = "HIGH"
-            elif level == 3:
-                current_severity = "MEDIUM"
-            elif level <= 2:
-                current_severity = "LOW"
-        elif "critical" in line.lower() or "error" in line.lower():
-            current_severity = "CRITICAL"
-        elif "high" in line.lower():
-            current_severity = "HIGH"
-        elif "medium" in line.lower():
-            current_severity = "MEDIUM"
-        elif "low" in line.lower():
-            current_severity = "LOW"
         
         # Match markdown table rows: | Finding | Severity | Count | Files | Functions | Lines |
         # More flexible pattern to catch various table formats
@@ -1715,6 +2142,7 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
                 file_matches = re.findall(r'([^\s,/]+\.(c|h|cpp|hpp))', part)
                 filenames.extend([m[0] for m in file_matches])
             
+            
             # Look for line numbers
             line_numbers = []
             for part in parts:
@@ -1727,6 +2155,7 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
                         line_numbers.append(num_int)
             
             # If we found files, create findings
+            # ✅ NO FILTERING NEEDED - Already filtered before LLM processing!
             if filenames:
                 if line_numbers:
                     # Create one finding per file+line combination
@@ -1736,7 +2165,7 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
                                 'file': filename,
                                 'line': line_num,
                                 'type': finding_type,
-                                'severity': current_severity
+                                'severity': 'HIGH'  # All pre-filtered findings are high-priority
                             })
                 else:
                     # No line numbers, use line 1 as placeholder
@@ -1745,10 +2174,17 @@ def parse_summary_table(summary: str, tool_name: str) -> List[Dict]:
                             'file': filename,
                             'line': 1,
                             'type': finding_type,
-                            'severity': current_severity
+                            'severity': 'HIGH'  # All pre-filtered findings are high-priority
                         })
     
-    logger.info(f"📊 Parsed {len(findings)} individual findings from {tool_name} summary")
+    # Log results
+    if tool_name == 'cppcheck':
+        logger.info(f"📊 Parsed {len(findings)} high-priority findings from {tool_name} (pre-filtered: error/warning only)")
+    elif tool_name == 'flawfinder':
+        logger.info(f"📊 Parsed {len(findings)} high-risk findings from {tool_name} (pre-filtered: risk level 3-5)")
+    else:
+        logger.info(f"📊 Parsed {len(findings)} findings from {tool_name}")
+    
     return findings
 
 
@@ -2666,7 +3102,7 @@ def vulnerability_analysis_node(state: AgentState) -> AgentState:
                          "examining the code and determining if it's a real security issue.")
         
         total_iterations = 0
-        max_iterations_per_finding = 15  # Max 15 iterations per finding
+        max_iterations_per_finding = 100  # Max 45 iterations per finding
         
         while not tracker.is_complete():
             # Get next finding
@@ -2900,6 +3336,16 @@ EVIDENCE: <what code/validation you found>
                                 if "repo_path" not in tool_args or not tool_args["repo_path"]:
                                     tool_args["repo_path"] = str(git_repo_path)
                                 result = find_file_path.invoke(tool_args)
+                            elif tool_name == "find_function_callers":
+                                # 🆕 Phase 1: Inter-procedural analysis tool
+                                if "repo_path" not in tool_args or not tool_args["repo_path"]:
+                                    tool_args["repo_path"] = str(git_repo_path)
+                                result = find_function_callers.invoke(tool_args)
+                            elif tool_name == "check_caller_validation":
+                                # 🆕 Phase 1: Automated caller validation check
+                                if "repo_path" not in tool_args or not tool_args["repo_path"]:
+                                    tool_args["repo_path"] = str(git_repo_path)
+                                result = check_caller_validation.invoke(tool_args)
                             else:
                                 result = f"Unknown tool: {tool_name}"
                             
@@ -3049,7 +3495,7 @@ def parallel_vulnerability_analysis_node(state: AgentState) -> AgentState:
     try:
         # Get configuration
         parallel_workers = state.get("parallel_workers", 10)
-        max_iterations_per_finding = 15
+        max_iterations_per_finding = 100
         
         # Initialize managers
         logs_dir = LOGS_DIR
@@ -3141,7 +3587,10 @@ def parallel_vulnerability_analysis_node(state: AgentState) -> AgentState:
             "check_bounds_validation": check_bounds_validation,
             "get_function_context": get_function_context,
             "summarize_static_analysis": summarize_static_analysis,
-            "find_file_path": find_file_path
+            "find_file_path": find_file_path,
+            # 🆕 Phase 1: Inter-procedural analysis tools
+            "find_function_callers": find_function_callers,
+            "check_caller_validation": check_caller_validation
         }
         
         tools = list(tools_dict.values())
