@@ -278,6 +278,7 @@ class AgentState(TypedDict):
     hsd_data_path: Optional[str]  # Path to saved HSD data file
     tfs_data_path: Optional[str]  # Path to saved TFS data file
     tfs_workitems: Optional[str]  # Raw TFS work item data
+    all_prs: Optional[List[Dict]]  # 🆕 All unique PRs found in TFS data (may have multiple PRs per classification)
     merge_commit_id: Optional[str]  # Git merge commit ID from TFS (PREFERRED for getting changed files)
     source_branch: Optional[str]  # Git source branch from TFS (backup if no commit)
     target_branch: Optional[str]  # Git target branch from TFS (backup if no commit)
@@ -1300,63 +1301,87 @@ def filter_cppcheck_by_severity(content: str, allowed_severities: list = ['error
     """
     Filter cppcheck XML output to only include specific severities.
     
+    CRITICAL: Handles MULTIPLE XML sections (one per directory in multi-directory analysis)
+    
     Detects pattern: severity="error" or severity="warning" in XML <error> elements
     
     Args:
-        content: Raw cppcheck XML output
+        content: Raw cppcheck XML output (may contain multiple <?xml...><results>...</results> sections)
         allowed_severities: List of severities to keep (default: error, warning)
     
     Returns:
         Filtered XML content with only allowed severities
     """
     import xml.etree.ElementTree as ET
+    import re
     
     try:
-        # Extract XML part (between <?xml and </results>)
-        xml_start = content.find('<?xml')
-        xml_end = content.find('</results>') + len('</results>')
+        # 🆕 FIND ALL XML SECTIONS (multi-directory support)
+        # Pattern: <?xml ... <results ...> ... </results>
+        xml_pattern = re.compile(r'(<\?xml[^>]*>.*?</results>)', re.DOTALL)
+        xml_sections = xml_pattern.findall(content)
         
-        if xml_start == -1 or xml_end == -1:
+        if not xml_sections:
             logger.warning("⚠️  No XML structure found in cppcheck output")
             return content
         
-        prefix = content[:xml_start]
-        xml_content = content[xml_start:xml_end]
-        suffix = content[xml_end:]
+        logger.debug(f"🔍 Found {len(xml_sections)} XML section(s) in cppcheck output")
         
-        # Parse XML
-        root = ET.fromstring(xml_content)
-        errors_element = root.find('errors')
+        total_original = 0
+        total_kept = 0
+        filtered_sections = []
         
-        if errors_element is None:
-            return content
+        # Process each XML section independently
+        for idx, xml_content in enumerate(xml_sections, 1):
+            try:
+                # Parse this XML section
+                root = ET.fromstring(xml_content)
+                errors_element = root.find('errors')
+                
+                if errors_element is None:
+                    filtered_sections.append(xml_content)
+                    continue
+                
+                # Filter errors by severity
+                section_original = len(errors_element.findall('error'))
+                total_original += section_original
+                errors_to_keep = []
+                
+                for error in errors_element.findall('error'):
+                    severity = error.get('severity', '')
+                    if severity in allowed_severities:
+                        errors_to_keep.append(error)
+                
+                total_kept += len(errors_to_keep)
+                
+                # Remove all errors and add back only the filtered ones
+                for error in list(errors_element):
+                    errors_element.remove(error)
+                
+                for error in errors_to_keep:
+                    errors_element.append(error)
+                
+                # Convert back to string
+                filtered_xml = ET.tostring(root, encoding='unicode')
+                
+                # Add XML declaration back if missing
+                if not filtered_xml.startswith('<?xml'):
+                    filtered_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + filtered_xml
+                
+                filtered_sections.append(filtered_xml)
+                
+                logger.debug(f"  Section {idx}: {section_original} findings → {len(errors_to_keep)} findings")
+                
+            except Exception as e:
+                logger.warning(f"⚠️  Failed to parse XML section {idx}: {e}")
+                filtered_sections.append(xml_content)  # Keep original on error
         
-        # Filter errors by severity
-        original_count = len(errors_element.findall('error'))
-        errors_to_keep = []
+        # Replace all XML sections in the original content
+        filtered_content = content
+        for original_xml, filtered_xml in zip(xml_sections, filtered_sections):
+            filtered_content = filtered_content.replace(original_xml, filtered_xml, 1)
         
-        for error in errors_element.findall('error'):
-            severity = error.get('severity', '')
-            if severity in allowed_severities:
-                errors_to_keep.append(error)
-        
-        # Remove all errors and add back only the filtered ones
-        for error in list(errors_element):
-            errors_element.remove(error)
-        
-        for error in errors_to_keep:
-            errors_element.append(error)
-        
-        # Convert back to string (ET.tostring doesn't include XML declaration)
-        filtered_xml = ET.tostring(root, encoding='unicode')
-        
-        # Add XML declaration back
-        if not filtered_xml.startswith('<?xml'):
-            filtered_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + filtered_xml
-        
-        filtered_content = prefix + filtered_xml + suffix
-        
-        logger.info(f"🔍 Cppcheck severity filter: {original_count} findings → {len(errors_to_keep)} findings (keeping only {', '.join(allowed_severities)})")
+        logger.info(f"🔍 Cppcheck severity filter: {total_original} findings → {total_kept} findings (keeping only {', '.join(allowed_severities)}) across {len(xml_sections)} section(s)")
         
         return filtered_content
         
@@ -1483,28 +1508,40 @@ def summarize_static_analysis(tool_name: str, report_file: str = "") -> str:
         if tool_name == 'cppcheck':
             content = filter_cppcheck_by_severity(content, allowed_severities=['error'])
             
-            # Extract ONLY the XML portion (skip progress output at the start)
-            # Use regex to find XML content (handles both with and without <?xml declaration)
+            # 🔧 FIX: Extract ALL XML sections (multi-directory support)
+            # Previous bug: xml_match.group(0) only returned FIRST match, missing other directories!
             import re
-            xml_match = re.search(r'<\??xml[^>]*>.*?</results>', content, re.DOTALL)
-            if xml_match:
-                content = xml_match.group(0)
-                logger.info(f"📄 Extracted XML content: {len(content)} chars (removed progress output)")
-            elif '<results>' in content:
-                # Fallback: extract from <results> tag if no <?xml found
-                xml_start = content.find('<results>')
-                xml_end = content.find('</results>') + len('</results>')
-                if xml_start != -1 and xml_end != -1:
-                    content = content[xml_start:xml_end]
-                    logger.info(f"📄 Extracted XML content (no declaration): {len(content)} chars")
+            xml_pattern = re.compile(r'<\?xml[^>]*>.*?</results>', re.DOTALL)
+            xml_sections = xml_pattern.findall(content)
             
-            # Check if any findings remain after filtering
+            if xml_sections:
+                # Join all XML sections with separators for LLM to see everything
+                content = '\n\n'.join(xml_sections)
+                logger.info(f"📄 Extracted {len(xml_sections)} XML section(s): {len(content)} chars total")
+            elif '<results>' in content:
+                # Fallback: extract all <results>...</results> sections if no <?xml found
+                results_pattern = re.compile(r'<results[^>]*>.*?</results>', re.DOTALL)
+                results_sections = results_pattern.findall(content)
+                if results_sections:
+                    content = '\n\n'.join(results_sections)
+                    logger.info(f"📄 Extracted {len(results_sections)} <results> section(s) (no XML declaration): {len(content)} chars")
+            
+            # Check if any findings remain after filtering (handle multiple XML sections)
             if '<errors>' in content and '</errors>' in content:
                 import xml.etree.ElementTree as ET
                 try:
-                    root = ET.fromstring(content)
-                    errors_element = root.find('errors')
-                    if errors_element is not None and len(errors_element.findall('error')) == 0:
+                    # Count errors across all XML sections
+                    total_errors = 0
+                    for xml_section in xml_sections:
+                        try:
+                            root = ET.fromstring(xml_section)
+                            errors_element = root.find('errors')
+                            if errors_element is not None:
+                                total_errors += len(errors_element.findall('error'))
+                        except:
+                            pass
+                    
+                    if total_errors == 0:
                         return f"✅ No high-priority findings from {tool_name} (only style/performance/portability issues found, all filtered out)"
                 except:
                     pass
@@ -1676,59 +1713,113 @@ def find_file_path(filename: str, repo_path: str = "") -> str:
 
 
 @tool
-def extract_git_branches_from_tfs(tfs_data: str) -> Dict[str, str]:
+def extract_git_branches_from_tfs(tfs_data: str) -> Dict[str, any]:
     """
     Extract Git branch information from TFS work item data.
+    
+    This function now extracts ALL unique PR/commit combinations from TFS data
+    since one Classification ID can have multiple work items/PRs.
     
     Args:
         tfs_data: Raw TFS work item data text
     
     Returns:
-        Dictionary with source_branch, target_branch, pr_url, merge_commit_id
+        Dictionary with:
+        - all_prs: List of all unique PR dictionaries (deduplicated by PR URL)
+        - primary: The first/main PR (for backward compatibility)
+        - source_branch, target_branch, pr_url, merge_commit_id: Primary PR data (backward compat)
     """
     try:
-        result = {
-            "source_branch": None,
-            "target_branch": None,
-            "pr_url": None,
-            "merge_commit_id": None,
-            "pr_number": None
+        all_prs = []
+        seen_pr_urls = set()
+        
+        # Split into work items (each starts with "Work Item ID:")
+        work_items = re.split(r'(?=Work Item ID:|\*\*ID:\*\*)', tfs_data)
+        
+        for work_item in work_items:
+            if not work_item.strip():
+                continue
+            
+            # Extract data from this work item
+            pr_data = {
+                "source_branch": None,
+                "target_branch": None,
+                "pr_url": None,
+                "merge_commit_id": None,
+                "pr_number": None
+            }
+            
+            # Extract Git Source Branch
+            source_match = re.search(r'[*-]\s*\*\*Git Source Branch:\*\*\s+(\S+)', work_item)
+            if source_match:
+                pr_data["source_branch"] = source_match.group(1)
+            
+            # Extract Git Target Branch
+            target_match = re.search(r'[*-]\s*\*\*Git Target Branch:\*\*\s+(\S+)', work_item)
+            if target_match:
+                pr_data["target_branch"] = target_match.group(1)
+            
+            # Extract Pull Request URL
+            pr_url_match = re.search(r'[*-]\s*\*\*Git Pull Request URL:\*\*\s+(https://[^\s]+)', work_item)
+            if pr_url_match:
+                pr_data["pr_url"] = pr_url_match.group(1)
+            
+            # Extract Merge Commit ID (may be "N/A")
+            merge_commit_match = re.search(r'[*-]\s*\*\*Git Merge Commit ID:\*\*\s+([a-f0-9]+)', work_item)
+            if merge_commit_match:
+                pr_data["merge_commit_id"] = merge_commit_match.group(1)
+            
+            # Extract PR Number
+            pr_number_match = re.search(r'[*-]\s*\*\*Git Pull Request Number:\*\*\s+([\d.]+)', work_item)
+            if pr_number_match:
+                pr_data["pr_number"] = pr_number_match.group(1)
+            
+            # Only add if we found a PR URL and haven't seen it before (deduplication)
+            if pr_data["pr_url"] and pr_data["pr_url"] not in seen_pr_urls:
+                seen_pr_urls.add(pr_data["pr_url"])
+                all_prs.append(pr_data)
+        
+        # Create result with all PRs + primary PR for backward compatibility
+        if not all_prs:
+            logger.warning("⚠️  No Git PR information found in TFS data")
+            return {
+                "all_prs": [],
+                "primary": None,
+                "source_branch": None,
+                "target_branch": "main",
+                "pr_url": None,
+                "merge_commit_id": None,
+                "pr_number": None
+            }
+        
+        # Primary PR = first one (usually the main/merged PR)
+        primary = all_prs[0]
+        
+        logger.info(f"📋 Extracted {len(all_prs)} unique PR(s) from TFS data:")
+        for i, pr in enumerate(all_prs, 1):
+            logger.info(f"   PR #{i}: {pr['pr_url']}")
+            logger.info(f"           {pr['source_branch']} → {pr['target_branch']}")
+            if pr['merge_commit_id']:
+                logger.info(f"           Commit: {pr['merge_commit_id']}")
+        
+        return {
+            "all_prs": all_prs,
+            "primary": primary,
+            # Backward compatibility - return primary PR data at top level
+            "source_branch": primary["source_branch"],
+            "target_branch": primary["target_branch"],
+            "pr_url": primary["pr_url"],
+            "merge_commit_id": primary["merge_commit_id"],
+            "pr_number": primary["pr_number"]
         }
-        
-        # Extract Git Source Branch
-        source_match = re.search(r'\*\*Git Source Branch:\*\*\s+(\S+)', tfs_data)
-        if source_match:
-            result["source_branch"] = source_match.group(1)
-        
-        # Extract Git Target Branch
-        target_match = re.search(r'\*\*Git Target Branch:\*\*\s+(\S+)', tfs_data)
-        if target_match:
-            result["target_branch"] = target_match.group(1)
-        
-        # Extract Pull Request URL
-        pr_url_match = re.search(r'\*\*Git Pull Request URL:\*\*\s+(https://[^\s]+)', tfs_data)
-        if pr_url_match:
-            result["pr_url"] = pr_url_match.group(1)
-        
-        # Extract Merge Commit ID
-        merge_commit_match = re.search(r'\*\*Git Merge Commit ID:\*\*\s+([a-f0-9]+)', tfs_data)
-        if merge_commit_match:
-            result["merge_commit_id"] = merge_commit_match.group(1)
-        
-        # Extract PR Number
-        pr_number_match = re.search(r'\*\*Git Pull Request Number:\*\*\s+([\d.]+)', tfs_data)
-        if pr_number_match:
-            result["pr_number"] = pr_number_match.group(1)
-        
-        logger.info(f"📋 Extracted branches: {result['source_branch']} → {result['target_branch']}")
-        
-        return result
         
     except Exception as e:
         logger.error(f"Error extracting git branches: {e}")
         return {
+            "all_prs": [],
+            "primary": None,
             "source_branch": None,
-            "target_branch": "main",  # Default fallback
+            "target_branch": "main",
             "pr_url": None,
             "merge_commit_id": None,
             "pr_number": None,
@@ -2570,6 +2661,10 @@ def tfs_data_loading_node(state: AgentState) -> AgentState:
         # Extract git information (commit hash is MOST IMPORTANT)
         git_info = extract_git_branches_from_tfs.invoke({"tfs_data": tfs_content})
         
+        # Store ALL PRs found in state
+        state["all_prs"] = git_info.get("all_prs", [])
+        
+        # Use primary PR for backward compatibility
         state["merge_commit_id"] = git_info.get("merge_commit_id")
         state["source_branch"] = git_info.get("source_branch")
         state["target_branch"] = git_info.get("target_branch", "main")
@@ -2580,6 +2675,10 @@ def tfs_data_loading_node(state: AgentState) -> AgentState:
         state["branch_name"] = state["source_branch"] or "unknown"
         
         # Log what we found (commit hash is preferred)
+        if len(state["all_prs"]) > 1:
+            logger.info(f"✅ Found {len(state['all_prs'])} PRs in TFS data (using primary PR for analysis)")
+            logger.info(f"   All PRs: {', '.join([pr['pr_url'] for pr in state['all_prs']])}")
+        
         if state["merge_commit_id"]:
             logger.info(f"✅ Extracted merge commit: {state['merge_commit_id']}")
             logger.info(f"   Branches: {state['source_branch']} → {state['target_branch']}")
@@ -2619,9 +2718,82 @@ def context_loading_node(state: AgentState) -> AgentState:
         
         logger.info(f"🔍 Git repo: {git_repo_path}")
         
-        # BEST METHOD: Use GitHub PR API
+        # 🆕 ENHANCED: Fetch files from ALL PRs if multiple PRs exist
+        all_prs = state.get("all_prs", [])
+        
+        if len(all_prs) > 1:
+            logger.info(f"🔍 Multiple PRs detected ({len(all_prs)}), fetching files from ALL PRs...")
+            
+            all_changed_files = []
+            all_file_details = []
+            github_token = os.environ.get("GITHUB_TOKEN")
+            successful_prs = 0
+            failed_prs = []
+            
+            for i, pr in enumerate(all_prs, 1):
+                pr_url_iter = pr.get("pr_url")
+                if not pr_url_iter or "github.com" not in pr_url_iter:
+                    logger.warning(f"⚠️  PR #{i} has no valid GitHub URL, skipping...")
+                    failed_prs.append(pr.get("pr_number", f"PR{i}"))
+                    continue
+                
+                logger.info(f"📡 [{i}/{len(all_prs)}] Fetching files from {pr_url_iter}...")
+                
+                try:
+                    pr_result = get_changed_files_from_github_pr.invoke({
+                        "pr_url": pr_url_iter,
+                        "github_token": github_token
+                    })
+                    
+                    if pr_result.get("success"):
+                        pr_files = pr_result["files"]
+                        pr_cpp_files = [
+                            f["filename"] for f in pr_files 
+                            if f["filename"].endswith(('.c', '.cpp', '.h', '.hpp'))
+                        ]
+                        
+                        all_changed_files.extend(pr_cpp_files)
+                        all_file_details.extend(pr_files)
+                        successful_prs += 1
+                        
+                        logger.info(f"   ✅ PR #{pr.get('pr_number')}: {len(pr_cpp_files)} C/C++ files (total: {len(pr_files)})")
+                    else:
+                        logger.warning(f"   ⚠️  PR #{pr.get('pr_number')} fetch failed: {pr_result.get('error')}")
+                        failed_prs.append(pr.get("pr_number", f"PR{i}"))
+                except Exception as e:
+                    logger.error(f"   ❌ PR #{pr.get('pr_number')} fetch error: {e}")
+                    failed_prs.append(pr.get("pr_number", f"PR{i}"))
+            
+            # Deduplicate files (same file might be in multiple PRs)
+            changed_files = list(set(all_changed_files))
+            
+            if changed_files:
+                state["changed_files"] = changed_files
+                state["request_context"] = {
+                    "timestamp": datetime.now().isoformat(),
+                    "files_count": len(changed_files),
+                    "total_files": len(all_file_details),
+                    "file_types": list(set(Path(f).suffix for f in changed_files)),
+                    "method": "github_pr_api_multi",
+                    "prs_analyzed": len(all_prs),
+                    "prs_successful": successful_prs,
+                    "prs_failed": len(failed_prs),
+                    "pr_urls": [pr.get("pr_url") for pr in all_prs],
+                    "all_files": all_file_details
+                }
+                
+                logger.info(f"✅ Found {len(changed_files)} unique C/C++ files from {successful_prs}/{len(all_prs)} PRs")
+                logger.info(f"   Original count (with duplicates): {len(all_changed_files)} files")
+                if failed_prs:
+                    logger.warning(f"⚠️  Failed to fetch from PRs: {', '.join(str(p) for p in failed_prs)}")
+                
+                return state
+            else:
+                logger.warning(f"⚠️  No files fetched from any PR, falling back to primary PR method...")
+        
+        # BEST METHOD: Use GitHub PR API (primary PR only)
         if pr_url and "github.com" in pr_url:
-            logger.info(f"🔍 Using GitHub PR API: {pr_url}")
+            logger.info(f"🔍 Using GitHub PR API (primary PR): {pr_url}")
             
             # Get GitHub token from environment if available
             github_token = os.environ.get("GITHUB_TOKEN")
@@ -2652,7 +2824,6 @@ def context_loading_node(state: AgentState) -> AgentState:
                 }
                 
                 logger.info(f"✅ Found {len(changed_files)} C/C++ files from GitHub PR (total: {len(all_files)} files)")
-                logger.info(f"✅ Found changed files: {changed_files} C/C++ files from branch diff")
                 return state
             else:
                 logger.warning(f"⚠️  GitHub PR API failed: {pr_result.get('error')}, falling back to git")
@@ -3792,7 +3963,7 @@ def report_generation_node(state: AgentState) -> AgentState:
         
         # Generate Markdown summary
         summary_file = reports_dir / f"summary_{state['request_id']}.md"
-        markdown = generate_markdown_summary(report)
+        markdown = generate_markdown_summary(report, all_prs=state.get("all_prs"))
         summary_file.write_text(markdown)
         
         logger.info(f"✅ Report generated: {report_file}")
@@ -3805,7 +3976,7 @@ def report_generation_node(state: AgentState) -> AgentState:
     return state
 
 
-def generate_markdown_summary(report: SecurityReport) -> str:
+def generate_markdown_summary(report: SecurityReport, all_prs: list = None) -> str:
     """Generate a markdown summary of the security report"""
     summary = report.summary
     
@@ -3824,7 +3995,22 @@ def generate_markdown_summary(report: SecurityReport) -> str:
 - Medium: {summary['severity_breakdown']['MEDIUM']}
 - Low: {summary['severity_breakdown']['LOW']}
 
-## Vulnerabilities
+"""
+    
+    # Add PR information if multiple PRs exist
+    if all_prs and len(all_prs) > 1:
+        md += f"""## Pull Requests Analyzed
+This classification contains {len(all_prs)} separate PRs:
+
+"""
+        for i, pr in enumerate(all_prs, 1):
+            md += f"""{i}. [{pr.get('pr_number', 'N/A')}]({pr.get('pr_url', 'N/A')})
+   - Branch: `{pr.get('source_branch', 'unknown')}` → `{pr.get('target_branch', 'unknown')}`
+   - Commit: `{pr.get('merge_commit_id', 'N/A')}`
+
+"""
+    
+    md += """## Vulnerabilities
 
 """
     

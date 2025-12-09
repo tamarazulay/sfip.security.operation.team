@@ -6,6 +6,7 @@ Enables concurrent investigation of multiple findings using ThreadPoolExecutor
 
 import logging
 import time
+import hashlib
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 from threading import Lock
@@ -420,9 +421,54 @@ EVIDENCE: <what code/validation you found>
     reasoning = ""
     evidence = ""
     
+    # Tool result deduplication cache: {result_hash: (iteration, tool_name, args)}
+    tool_result_cache = {}
+    
     while finding_iteration < max_iterations and not verdict_found:
         finding_iteration += 1
         finding_logger.iteration(finding_iteration, max_iterations)
+        
+        # Soft verdict prompts - encourage verdict without forcing (except near limit)
+        if finding_iteration == 5:
+            finding_logger.log(f"💡 SOFT CHECKPOINT: {finding_iteration}/{max_iterations} iterations. LLM can provide verdict if ready.")
+            messages.append(HumanMessage(content=f"""💡 Progress Check ({finding_iteration}/{max_iterations} iterations)
+
+You have completed {finding_iteration} iterations of investigation.
+
+If you have gathered SUFFICIENT evidence to make a confident determination, please provide your verdict now.
+If you still need more context or verification, you may continue investigating with additional tool calls.
+
+When ready, respond with:
+VERDICT: REAL_VULNERABILITY or FALSE_POSITIVE
+REASONING: <explain your decision>
+EVIDENCE: <key findings>
+"""))
+        elif finding_iteration == 10:
+            finding_logger.log(f"⚠️ SOFT CHECKPOINT: {finding_iteration}/{max_iterations}. Encouraging verdict if evidence is clear.")
+            messages.append(HumanMessage(content=f"""⚠️ Midpoint Check ({finding_iteration}/{max_iterations} iterations)
+
+You've used {finding_iteration} iterations. Most findings can be resolved by now.
+
+Please CONSIDER providing a verdict if you have clear evidence:
+- FALSE_POSITIVE: If validation/bounds checks exist or the issue cannot be exploited
+- REAL_VULNERABILITY: If there's a clear exploitable path
+
+If you genuinely need more investigation, you may continue. But avoid redundant reads of the same code sections.
+"""))
+        elif finding_iteration >= max_iterations - 2:
+            finding_logger.log(f"🚨 FINAL CHECKPOINT: Iteration {finding_iteration}/{max_iterations}. Must provide verdict.")
+            messages.append(HumanMessage(content=f"""🚨 FINAL CHECKPOINT - Iteration {finding_iteration}/{max_iterations}
+
+You are approaching the iteration limit. You MUST provide a verdict now based on available evidence.
+
+Make your best determination with what you've seen:
+- If unclear or insufficient evidence → FALSE_POSITIVE (benefit of the doubt)
+- If clear vulnerability with exploitation path → REAL_VULNERABILITY
+
+VERDICT: REAL_VULNERABILITY or FALSE_POSITIVE
+REASONING: <summarize your analysis>
+EVIDENCE: <what you found>
+"""))
         
         try:
             # Invoke LLM with retry logic
@@ -478,6 +524,15 @@ EVIDENCE: <what code/validation you found>
                                 tool_args
                             )
                             result_str = str(result)
+                            
+                            # Check for duplicate tool results
+                            result_hash = hashlib.md5(result_str.encode()).hexdigest()
+                            if result_hash in tool_result_cache:
+                                prev_iteration, prev_tool, prev_args = tool_result_cache[result_hash]
+                                finding_logger.log(f"⚠️ DUPLICATE: This exact result was already seen in iteration {prev_iteration} (tool: {prev_tool})")
+                                result_str = f"[DUPLICATE from iteration {prev_iteration}] {result_str[:500]}..."
+                            else:
+                                tool_result_cache[result_hash] = (finding_iteration, tool_name, tool_args)
                             
                             # Log tool execution
                             finding_logger.tool_call(tool_name, tool_args, result_str)
