@@ -14,3 +14,6 @@ venv.bak/
 
 # Logs
 *.log
+
+# VS Code settings
+.vscode/

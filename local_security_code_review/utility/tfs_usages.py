@@ -61,7 +61,8 @@ async def get_tfs_data(hsd_id: str) -> str:
             print(error_msg)
             return error_msg
         
-        search_text = search_result[0].text
+        # Combine all search results (not just the first one)
+        search_text = "\n\n".join([result.text for result in search_result])
         
         # Extract work item IDs and fetch details
         workitem_ids = re.findall(r'\*\*ID:\*\* (\d+)', search_text)
@@ -85,7 +86,7 @@ async def get_tfs_data(hsd_id: str) -> str:
             output_lines.append("="*80)
             output_lines.append("")
             
-            for idx, wi_id in enumerate(workitem_ids[:10], 1):  # Limit to first 10
+            for idx, wi_id in enumerate(workitem_ids[:20], 1):  # Limit to first 10
                 print(f"  Fetching details for work item {wi_id}...")
                 detail_result = await server._get_authentic_workitem(wi_id)
                 
