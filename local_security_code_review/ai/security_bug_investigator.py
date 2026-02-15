@@ -120,11 +120,18 @@ import logging
 import sys
 import asyncio
 import re
+import requests
+import urllib.parse
 from typing import Annotated, TypedDict, List, Dict, Optional, Tuple
 from datetime import datetime
 from pathlib import Path
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import tempfile
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
@@ -344,11 +351,13 @@ class SecurityReport(BaseModel):
 
 
 class AgentState(TypedDict):
-    """State for the LangGraph agent - MD File Investigation Mode"""
+    """State for the LangGraph agent - MD File / Coverity JSON Investigation Mode"""
     request_id: str
-    md_file_path: str  # 🆕 Path to MD file containing vulnerability descriptions
+    md_file_path: str  # Path to MD file containing vulnerability descriptions (optional)
+    coverity_json_path: str  # 🆕 Path to Coverity JSON file (optional - alternative to md_file_path)
+    input_type: str  # 🆕 'md' or 'coverity' - indicates which input format is used
     git_repo_path: str  # Path to git repository for code access
-    parsed_vulnerabilities: Optional[List[Dict]]  # 🆕 Vulnerabilities extracted from MD file by LLM
+    parsed_vulnerabilities: Optional[List[Dict]]  # Vulnerabilities extracted from input file
     request_context: Dict
     vulnerabilities: List[Vulnerability]  # Final investigated vulnerabilities
     report: Optional[SecurityReport]
@@ -629,12 +638,29 @@ def search_codebase_pattern(pattern: str, file_path: str) -> str:
         Matching lines with context
     """
     try:
-        cmd = ["grep", "-rn", "-E", pattern, file_path]
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True
-        )
+        import platform
+        
+        if platform.system() == "Windows":
+            # Windows: Use PowerShell Select-String
+            ps_command = f"""
+                Get-ChildItem -Path '{file_path}' -Recurse -Include *.c,*.cpp,*.h,*.hpp -File -ErrorAction SilentlyContinue |
+                Select-String -Pattern '{pattern}' -AllMatches |
+                ForEach-Object {{ "$($_.Path):$($_.LineNumber):$($_.Line)" }}
+            """
+            result = subprocess.run(
+                ["powershell", "-Command", ps_command],
+                capture_output=True,
+                text=True,
+                timeout=60
+            )
+        else:
+            # Unix/Linux/Mac: Use grep
+            cmd = ["grep", "-rn", "-E", pattern, file_path]
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True
+            )
         return result.stdout if result.stdout else "No matches found"
     except Exception as e:
         return f"Error: {str(e)}"
@@ -1110,7 +1136,7 @@ def find_file_path(filename: str, repo_path: str = "") -> str:
     and you need to find the actual full path in the repository.
     
     Args:
-        filename: Name of the file to search for (e.g., "sigma_utils.c")
+        filename: Name of the file to search for (e.g., "sigma_utils.c" or "/fw/src/os/main.c")
         repo_path: Optional repository root path (will use state if not provided)
     
     Returns:
@@ -1118,7 +1144,7 @@ def find_file_path(filename: str, repo_path: str = "") -> str:
     
     Examples:
         find_file_path("sigma_utils.c") -> "/home/user/repo/fw/src/os/servers/sigma/sigma_utils.c"
-        find_file_path("SafeIdProver.c") -> "/home/user/repo/fw/src/safeid61/SafeIdProver.c"
+        find_file_path("/fw/src/os/servers/pm/main.c") -> "E:\\GIT\\repo\\fw\\src\\os\\servers\\pm\\main.c"
     """
     try:
         # Use provided repo_path or get from current working state
@@ -1128,37 +1154,186 @@ def find_file_path(filename: str, repo_path: str = "") -> str:
         
         repo_path = Path(repo_path).expanduser().resolve()
         
+        # IMPORTANT: Always search from the root of the repo, not a subdirectory
+        # If repo_path contains subdirectories like fw\src, go up to find the actual root
+        # Look for common repo root indicators
+        original_repo_path = repo_path
+        while repo_path.parent != repo_path:  # Not at filesystem root
+            # Check if this looks like a repo root (has .git, fw folder, etc.)
+            if (repo_path / ".git").exists() or (repo_path / "fw").exists():
+                break
+            # Check if parent might be the repo root
+            parent = repo_path.parent
+            if (parent / ".git").exists() or (parent / "fw").exists():
+                repo_path = parent
+                break
+            repo_path = parent
+        
         if not repo_path.exists():
             return f"❌ Repository path does not exist: {repo_path}"
+        
+        # ========================================================================
+        # FIRST: Try direct path construction from Coverity-style paths
+        # Coverity paths often look like: /fw/src/os/servers/pm/main.c
+        #                             or: /csxe/fw/src/apps/...
+        # ========================================================================
+        if filename.startswith('/') or filename.startswith('\\'):
+            # Normalize the path (convert / to OS separator)
+            normalized_path = filename.replace('/', os.sep).replace('\\', os.sep)
+            # Remove leading separator
+            normalized_path = normalized_path.lstrip(os.sep)
+            
+            # Try different path prefixes that might be stripped from Coverity
+            path_prefixes = [
+                '',           # Direct: repo/fw/src/...
+                'csxe',       # Coverity might prepend /csxe/
+            ]
+            
+            for prefix in path_prefixes:
+                if prefix:
+                    # Remove prefix if it exists at the start of the path
+                    if normalized_path.startswith(prefix + os.sep):
+                        test_path = normalized_path[len(prefix)+1:]
+                    else:
+                        continue
+                else:
+                    test_path = normalized_path
+                
+                full_path = repo_path / test_path
+                if full_path.exists():
+                    logger.info(f"✅ Found file directly at: {full_path}")
+                    return f"✅ Found file at: {full_path}"
+            
+            # Also try the full path as-is without the leading slash
+            full_path = repo_path / normalized_path
+            if full_path.exists():
+                logger.info(f"✅ Found file directly at: {full_path}")
+                return f"✅ Found file at: {full_path}"
+            
+            # Try removing common Coverity path prefixes
+            coverity_prefixes = ['/csxe/', '/csxe\\', '\\csxe\\', 'csxe/']
+            for cov_prefix in coverity_prefixes:
+                if filename.lower().startswith(cov_prefix.lower()):
+                    stripped = filename[len(cov_prefix):]
+                    stripped = stripped.replace('/', os.sep).replace('\\', os.sep)
+                    full_path = repo_path / stripped
+                    if full_path.exists():
+                        logger.info(f"✅ Found file at: {full_path} (after removing Coverity prefix)")
+                        return f"✅ Found file at: {full_path}"
+            
+            logger.info(f"🔍 Direct path construction failed, falling back to search...")
         
         # Extract just the filename (no directory components)
         base_filename = Path(filename).name
         
         logger.info(f"🔍 Searching for '{base_filename}' in {repo_path}...")
         
-        # Use find command for faster search
         import subprocess
-        result = subprocess.run(
-            ["find", str(repo_path), "-type", "f", "-name", base_filename],
-            capture_output=True,
-            text=True,
-            timeout=30
-        )
+        import platform
         
-        if result.returncode != 0:
-            return f"❌ Search failed: {result.stderr}"
+        def search_for_file(search_filename: str) -> list:
+            """Helper to search for a specific filename"""
+            if platform.system() == "Windows":
+                try:
+                    result = subprocess.run(
+                        ["powershell", "-Command", 
+                         f"Get-ChildItem -Path '{repo_path}' -Recurse -Filter '{search_filename}' -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName"],
+                        capture_output=True,
+                        text=True,
+                        timeout=120
+                    )
+                except FileNotFoundError:
+                    result = subprocess.run(
+                        f'dir /s /b "{repo_path}\\{search_filename}"',
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                        shell=True
+                    )
+            else:
+                result = subprocess.run(
+                    ["find", str(repo_path), "-type", "f", "-name", search_filename],
+                    capture_output=True,
+                    text=True,
+                    timeout=120
+                )
+            
+            if result.returncode != 0 and result.stderr.strip():
+                return []
+            return [line.strip() for line in result.stdout.split('\n') if line.strip()]
         
-        matches = [line.strip() for line in result.stdout.split('\n') if line.strip()]
+        # First, try exact match
+        matches = search_for_file(base_filename)
+        
+        # If no matches, try fuzzy matching with common variations
+        if not matches:
+            # Generate filename variations to try
+            variations = []
+            name_without_ext = Path(base_filename).stem
+            ext = Path(base_filename).suffix
+            
+            # Try with/without underscores
+            if '_' in name_without_ext:
+                variations.append(name_without_ext.replace('_', '') + ext)
+            else:
+                # Try adding underscores at common positions (before lowercase after uppercase)
+                import re
+                with_underscores = re.sub(r'([a-z])([A-Z])', r'\1_\2', name_without_ext).lower()
+                if with_underscores != name_without_ext.lower():
+                    variations.append(with_underscores + ext)
+                # Also try snake_case version
+                snake_case = re.sub(r'([A-Z])', r'_\1', name_without_ext).lower().lstrip('_')
+                if snake_case != name_without_ext.lower():
+                    variations.append(snake_case + ext)
+            
+            # Try with/without hyphens
+            if '-' in name_without_ext:
+                variations.append(name_without_ext.replace('-', '_') + ext)
+                variations.append(name_without_ext.replace('-', '') + ext)
+            
+            # Try case variations
+            variations.append(base_filename.lower())
+            variations.append(base_filename.upper())
+            
+            # Remove duplicates
+            variations = list(set(v for v in variations if v != base_filename))
+            
+            logger.info(f"🔍 Trying filename variations: {variations}")
+            
+            for variation in variations:
+                matches = search_for_file(variation)
+                if matches:
+                    logger.info(f"✅ Found with variation '{variation}'")
+                    break
+        
+        # If still no matches, try wildcard search
+        if not matches:
+            # Try partial match with wildcards
+            partial_name = base_filename.replace('.', '*.')
+            if platform.system() == "Windows":
+                # Use wildcard pattern
+                wildcard_pattern = f"*{Path(base_filename).stem}*{Path(base_filename).suffix}"
+                try:
+                    result = subprocess.run(
+                        ["powershell", "-Command", 
+                         f"Get-ChildItem -Path '{repo_path}' -Recurse -Filter '{wildcard_pattern}' -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName"],
+                        capture_output=True,
+                        text=True,
+                        timeout=120
+                    )
+                    matches = [line.strip() for line in result.stdout.split('\n') if line.strip()]
+                except:
+                    pass
         
         if not matches:
-            return f"❌ File '{base_filename}' not found in repository {repo_path}"
+            return f"❌ File '{base_filename}' not found in repository {repo_path}\n💡 Searched from repo root: {repo_path}\n💡 Original path provided: {original_repo_path}\n💡 Try checking the exact filename spelling (underscores, hyphens, case)"
         
         if len(matches) == 1:
             logger.info(f"✅ Found: {matches[0]}")
             return f"✅ Found file at: {matches[0]}"
         
         # Multiple matches - return all with preference indication
-        result_str = f"⚠️ Found {len(matches)} files named '{base_filename}':\n\n"
+        result_str = f"⚠️ Found {len(matches)} files matching '{base_filename}':\n\n"
         for i, match in enumerate(matches[:10], 1):  # Limit to first 10
             result_str += f"{i}. {match}\n"
         
@@ -1171,7 +1346,7 @@ def find_file_path(filename: str, repo_path: str = "") -> str:
         return result_str
         
     except subprocess.TimeoutExpired:
-        return f"❌ Search timed out after 30 seconds"
+        return f"❌ Search timed out after 60 seconds"
     except Exception as e:
         logger.error(f"❌ Error finding file: {e}")
         return f"❌ Error searching for file '{filename}': {e}"
@@ -1225,28 +1400,40 @@ def find_function_callers(function_name: str, repo_path: str = "") -> str:
         
         logger.info(f"🔍 Finding callers of '{function_name}' in {repo_path}")
         
-        # Search for function calls using grep
-        # Pattern matches: function_name( or function_name (
-        # Excludes:
-        #   - Function definition lines (has '{' or starts with type)
-        #   - Comments (starts with //)
-        #   - Header declarations (ends with ;)
-        cmd = [
-            "grep",
-            "-rn",  # recursive + line numbers
-            "--include=*.c",  # Only C files (where calls happen)
-            "--include=*.cpp",
-            "-E",  # Extended regex
-            rf'\b{function_name}\s*\(',  # Match function calls
-            str(repo_path)
-        ]
+        import platform
         
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=30
-        )
+        # Use platform-appropriate search command
+        if platform.system() == "Windows":
+            # Windows: Use PowerShell Select-String (like grep)
+            # Search for function calls in C/C++ files
+            ps_command = f"""
+                Get-ChildItem -Path '{repo_path}' -Recurse -Include *.c,*.cpp -File -ErrorAction SilentlyContinue | 
+                Select-String -Pattern '\\b{function_name}\\s*\\(' -AllMatches |
+                ForEach-Object {{ "$($_.Path):$($_.LineNumber):$($_.Line)" }}
+            """
+            result = subprocess.run(
+                ["powershell", "-Command", ps_command],
+                capture_output=True,
+                text=True,
+                timeout=60
+            )
+        else:
+            # Unix/Linux/Mac: Use grep
+            cmd = [
+                "grep",
+                "-rn",  # recursive + line numbers
+                "--include=*.c",  # Only C files (where calls happen)
+                "--include=*.cpp",
+                "-E",  # Extended regex
+                rf'\b{function_name}\s*\(',  # Match function calls
+                str(repo_path)
+            ]
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=60
+            )
         
         if result.returncode != 0 or not result.stdout.strip():
             return f"❌ No callers found for function '{function_name}'"
@@ -1302,7 +1489,7 @@ def find_function_callers(function_name: str, repo_path: str = "") -> str:
         return result
         
     except subprocess.TimeoutExpired:
-        return f"❌ Search timed out after 30 seconds"
+        return f"❌ Search timed out after 60 seconds"
     except Exception as e:
         return f"Error finding callers: {e}"
 
@@ -1682,6 +1869,316 @@ class TokenAwareConversationManager:
         return kept_messages
 
 
+def parse_coverity_json_node(state: AgentState) -> AgentState:
+    """
+    Phase 1 (Alternative): Parse Coverity JSON file to extract vulnerability descriptions
+    
+    Supports multiple Coverity JSON export formats:
+    
+    Format 1 (Intel/Single Checker): 
+        {
+            "checkerName": "OVERLAPPING_COPY",
+            "issueOccurrences": [
+                {
+                    "id": "24422162",
+                    "longDescription": "...",
+                    "events": [{ "main": true, "lineNumber": "526", "file": {...} }]
+                }
+            ]
+        }
+    
+    Format 2 (Coverity Connect Export):
+        { "issues": [...] } or { "mergedDefects": [...] }
+    
+    Format 3 (Direct Array):
+        [{ "checker": "...", "file": "...", "line": 123 }, ...]
+    """
+    logger.info(f"📋 Phase 1: Parsing Coverity JSON file for vulnerabilities")
+    narrative.section("Phase 1: Coverity JSON Parsing", "Extracting vulnerability information from Coverity static analysis results")
+    
+    if state.get("error"):
+        return state
+    
+    try:
+        coverity_json_path = Path(state["coverity_json_path"])
+        
+        if not coverity_json_path.exists():
+            raise FileNotFoundError(f"Coverity JSON file not found: {coverity_json_path}")
+        
+        # Read and parse JSON
+        import json as json_module
+        with open(coverity_json_path, 'r', encoding='utf-8') as f:
+            coverity_data = json_module.load(f)
+        
+        logger.info(f"📖 Read Coverity JSON: {len(str(coverity_data))} characters")
+        narrative.step(f"Read Coverity JSON: {coverity_json_path.name}")
+        
+        vulnerabilities_list = []
+        
+        # Map Coverity severity to our severity levels
+        severity_map = {
+            'high': 'HIGH',
+            'medium': 'MEDIUM', 
+            'low': 'LOW',
+            'critical': 'CRITICAL',
+            'major': 'HIGH',
+            'minor': 'LOW',
+            'unspecified': 'MEDIUM',
+            'security': 'HIGH',
+            'quality': 'MEDIUM',
+            'performance': 'LOW'
+        }
+        
+        # Map Coverity checker types to vulnerability types
+        checker_type_map = {
+            'OVERLAPPING_COPY': 'Memory Corruption',
+            'NULL_RETURNS': 'NULL Dereference',
+            'FORWARD_NULL': 'NULL Dereference',
+            'REVERSE_NULL': 'NULL Dereference',
+            'BUFFER_SIZE': 'Buffer Overflow',
+            'OVERRUN': 'Buffer Overflow',
+            'OVERRUN_STATIC': 'Buffer Overflow',
+            'OVERRUN_DYNAMIC': 'Buffer Overflow',
+            'STACK_USE': 'Stack Overflow',
+            'INTEGER_OVERFLOW': 'Integer Overflow',
+            'TAINTED_SCALAR': 'Integer Overflow',
+            'USE_AFTER_FREE': 'Use After Free',
+            'DOUBLE_FREE': 'Double Free',
+            'RESOURCE_LEAK': 'Resource Leak',
+            'UNINIT': 'Uninitialized Variable',
+            'DEADCODE': 'Dead Code',
+            'CONSTANT_EXPRESSION_RESULT': 'Logic Error',
+            'COPY_PASTE_ERROR': 'Logic Error',
+            'MISSING_BREAK': 'Missing Break',
+            'INFINITE_LOOP': 'Infinite Loop',
+            'DIVIDE_BY_ZERO': 'Divide By Zero',
+            'TOCTOU': 'Race Condition',
+            'ATOMICITY': 'Race Condition',
+            'HARDCODED_CREDENTIALS': 'Hardcoded Credentials',
+            'INSECURE_RANDOM': 'Weak Cryptography',
+            'WEAK_CRYPTO': 'Weak Cryptography',
+            'SQL_INJECTION': 'SQL Injection',
+            'COMMAND_INJECTION': 'Command Injection',
+            'PATH_MANIPULATION': 'Path Traversal',
+            'XSS': 'Cross-Site Scripting'
+        }
+        
+        # ============================================================================
+        # DETECT AND HANDLE DIFFERENT COVERITY JSON FORMATS
+        # ============================================================================
+        
+        if isinstance(coverity_data, dict):
+            # Format 1: Intel format with checkerName at top level and issueOccurrences array
+            if 'checkerName' in coverity_data and 'issueOccurrences' in coverity_data:
+                checker_name = coverity_data.get('checkerName', 'UNKNOWN')
+                occurrences = coverity_data.get('issueOccurrences', [])
+                
+                logger.info(f"📊 Detected Intel Coverity format: checker={checker_name}, occurrences={len(occurrences)}")
+                
+                vuln_type = checker_type_map.get(checker_name.upper(), checker_name.replace('_', ' ').title())
+                
+                for occ in occurrences:
+                    # Find the main event (where main=true) to get file and line
+                    events = occ.get('events', [])
+                    main_event = None
+                    for event in events:
+                        if event.get('main') == True:
+                            main_event = event
+                            break
+                    
+                    # If no main event, use the last event
+                    if not main_event and events:
+                        main_event = events[-1]
+                    
+                    # Extract file and line from main event
+                    if main_event:
+                        file_info = main_event.get('file', {})
+                        file_path = file_info.get('filePathname', 'unknown_file.c')
+                        line_number = main_event.get('lineNumber', 1)
+                    else:
+                        file_path = 'unknown_file.c'
+                        line_number = 1
+                    
+                    # Get occurrence details
+                    cid = occ.get('id', f"COV-{len(vulnerabilities_list)+1}")
+                    long_desc = occ.get('longDescription', f"{checker_name} issue detected")
+                    local_effect = occ.get('localEffect', '')
+                    
+                    # Combine descriptions
+                    description = long_desc
+                    if local_effect:
+                        description = f"{long_desc} Effect: {local_effect}"
+                    
+                    # Build event trace for code snippet
+                    event_trace = []
+                    for event in events[:5]:  # First 5 events
+                        evt_desc = event.get('eventDescription', '')
+                        evt_line = event.get('lineNumber', '?')
+                        if evt_desc:
+                            event_trace.append(f"Line {evt_line}: {evt_desc[:100]}")
+                    
+                    vulnerabilities_list.append({
+                        'id': f"CID-{cid}" if not str(cid).startswith('CID') else str(cid),
+                        'file_path': file_path,
+                        'line_start': int(line_number) if line_number else 1,
+                        'line_end': None,
+                        'function_name': None,  # Not directly available in this format
+                        'vulnerability_type': vuln_type,
+                        'severity': 'HIGH',  # Default for Coverity findings
+                        'description': description,
+                        'code_snippet': '\n'.join(event_trace) if event_trace else None,
+                        'attack_scenario': None,
+                        'fuzzing_focus': None,
+                        'coverity_checker': checker_name,
+                        'coverity_cid': cid
+                    })
+            
+            # Format 2: Standard Coverity Connect export with issues/defects/mergedDefects array
+            else:
+                issues = (coverity_data.get('issues') or 
+                         coverity_data.get('defects') or 
+                         coverity_data.get('results') or
+                         coverity_data.get('mergedDefects') or
+                         coverity_data.get('rows') or [])
+                
+                logger.info(f"📊 Detected standard Coverity format: {len(issues)} issues")
+                
+                for idx, issue in enumerate(issues, 1):
+                    file_path = (issue.get('file') or 
+                                issue.get('filePath') or 
+                                issue.get('strippedMainEventFilePathname') or
+                                issue.get('mainEventFilePathname') or
+                                issue.get('filePathname') or
+                                'unknown_file.c')
+                    
+                    line_number = (issue.get('line') or 
+                                  issue.get('lineNumber') or 
+                                  issue.get('mainEventLineNumber') or
+                                  issue.get('occurrenceLineNumber') or
+                                  1)
+                    
+                    function_name = (issue.get('function') or 
+                                    issue.get('functionName') or 
+                                    issue.get('mainEventFunctionName') or
+                                    issue.get('functionDisplayName') or
+                                    None)
+                    
+                    checker = (issue.get('checker') or 
+                              issue.get('checkerName') or 
+                              issue.get('type') or
+                              issue.get('category') or
+                              'UNKNOWN')
+                    
+                    vuln_type = checker_type_map.get(checker.upper(), checker.replace('_', ' ').title())
+                    
+                    severity_raw = str(issue.get('severity') or 
+                                      issue.get('impact') or 
+                                      issue.get('classification') or
+                                      'medium').lower()
+                    severity = severity_map.get(severity_raw, 'MEDIUM')
+                    
+                    description = (issue.get('description') or 
+                                  issue.get('longDescription') or
+                                  issue.get('shortDescription') or
+                                  issue.get('checkerProperties', {}).get('subcategoryLongDescription') or
+                                  issue.get('displayDescription') or
+                                  issue.get('message') or
+                                  f"{checker} issue detected")
+                    
+                    cid = (issue.get('cid') or 
+                          issue.get('mergeKey') or 
+                          issue.get('id') or
+                          f"{idx}")
+                    
+                    vulnerabilities_list.append({
+                        'id': f"CID-{cid}" if not str(cid).startswith('CID') else str(cid),
+                        'file_path': file_path,
+                        'line_start': int(line_number) if line_number else 1,
+                        'line_end': None,
+                        'function_name': function_name,
+                        'vulnerability_type': vuln_type,
+                        'severity': severity,
+                        'description': description,
+                        'code_snippet': issue.get('snippet') or issue.get('codeSnippet'),
+                        'attack_scenario': None,
+                        'fuzzing_focus': None,
+                        'coverity_checker': checker,
+                        'coverity_cid': cid
+                    })
+        
+        # Format 3: Direct array of issues
+        elif isinstance(coverity_data, list):
+            logger.info(f"📊 Detected array Coverity format: {len(coverity_data)} issues")
+            
+            for idx, issue in enumerate(coverity_data, 1):
+                file_path = (issue.get('file') or 
+                            issue.get('filePath') or 
+                            'unknown_file.c')
+                
+                line_number = (issue.get('line') or 
+                              issue.get('lineNumber') or 1)
+                
+                checker = (issue.get('checker') or 
+                          issue.get('checkerName') or 
+                          issue.get('type') or
+                          'UNKNOWN')
+                
+                vuln_type = checker_type_map.get(checker.upper(), checker.replace('_', ' ').title())
+                
+                vulnerabilities_list.append({
+                    'id': f"CID-{idx}",
+                    'file_path': file_path,
+                    'line_start': int(line_number) if line_number else 1,
+                    'line_end': None,
+                    'function_name': issue.get('function'),
+                    'vulnerability_type': vuln_type,
+                    'severity': 'MEDIUM',
+                    'description': issue.get('description', f"{checker} issue"),
+                    'code_snippet': None,
+                    'attack_scenario': None,
+                    'fuzzing_focus': None,
+                    'coverity_checker': checker,
+                    'coverity_cid': idx
+                })
+        
+        logger.info(f"✅ Extracted {len(vulnerabilities_list)} vulnerabilities from Coverity JSON")
+        narrative.tool_result(f"Found {len(vulnerabilities_list)} vulnerabilities", [
+            f"{v.get('id', 'N/A')}: {v.get('vulnerability_type')} in {v.get('file_path')}" 
+            for v in vulnerabilities_list[:5]
+        ])
+        
+        if not vulnerabilities_list:
+            logger.warning("⚠️ No vulnerabilities found in Coverity JSON")
+            narrative.step("⚠️ No vulnerabilities found - check JSON format")
+            state["parsed_vulnerabilities"] = []
+            return state
+        
+        # Store parsed vulnerabilities in state
+        state["parsed_vulnerabilities"] = vulnerabilities_list
+        
+        # Log summary
+        summary_lines = []
+        for i, vuln in enumerate(vulnerabilities_list[:10], 1):
+            vuln_id = vuln.get('id', f'CID-{i}')
+            vuln_type = vuln.get('vulnerability_type', 'Unknown')
+            file_path = vuln.get('file_path', 'unknown')
+            line = vuln.get('line_start', '?')
+            summary_lines.append(f"  {i}. [{vuln_id}] {vuln_type} at {file_path}:{line}")
+        
+        if len(vulnerabilities_list) > 10:
+            summary_lines.append(f"  ... and {len(vulnerabilities_list) - 10} more")
+        
+        logger.info("📋 Extracted vulnerabilities:\n" + "\n".join(summary_lines))
+        narrative.finding(f"Extracted {len(vulnerabilities_list)} vulnerabilities for investigation")
+        
+    except Exception as e:
+        logger.error(f"❌ Coverity JSON parsing failed: {e}", exc_info=True)
+        narrative.error(f"Coverity JSON parsing failed: {e}")
+        state["error"] = f"Coverity JSON parsing failed: {str(e)}"
+    
+    return state
+
+
 def parse_md_vulnerabilities_node(state: AgentState) -> AgentState:
     """
     Phase 1: Parse MD file to extract vulnerability descriptions using LLM
@@ -1700,7 +2197,7 @@ def parse_md_vulnerabilities_node(state: AgentState) -> AgentState:
     
     This is the ONLY input phase - replaces all HSD/TFS/git diff logic!
     """
-    logger.info(f"� Phase 1: Parsing MD file for vulnerabilities")
+    logger.info(f"📄 Phase 1: Parsing MD file for vulnerabilities")
     narrative.section("Phase 1: MD File Parsing", "Using AI to extract vulnerability descriptions from markdown")
     
     if state.get("error"):
@@ -2019,7 +2516,8 @@ def vulnerability_analysis_node(state: AgentState) -> AgentState:
                          "examining the code and determining if it's a real security issue.")
         
         total_iterations = 0
-        max_iterations_per_finding = 100  # Max 45 iterations per finding
+        max_iterations_per_finding = 50  # Max 20 iterations per finding (reduced from 100)
+        force_verdict_at = 45  # After 15 iterations, force verdict without tools
         
         while not tracker.is_complete():
             # Get next finding
@@ -2138,9 +2636,43 @@ EVIDENCE: <what code/validation you found>
                 logger.info(f"   │ Iteration {finding_iteration}/{max_iterations_per_finding} for finding: {current_finding['id']}")
                 logger.info(f"   └─────────────────────────────────────────────────────────────")
                 
-                # Invoke LLM
-                logger.info(f"   🤖 Sending request to LLM...")
-                response = llm_with_tools.invoke(messages)
+                # After force_verdict_at iterations, call LLM WITHOUT tools to force verdict
+                if finding_iteration >= force_verdict_at:
+                    logger.info(f"   🚨 FORCING VERDICT: Iteration {finding_iteration} - calling LLM without tools")
+                    
+                    # Create a verdict-only prompt
+                    verdict_prompt = f"""
+🚨 INVESTIGATION LIMIT REACHED - PROVIDE VERDICT NOW 🚨
+
+You have spent {finding_iteration} iterations investigating this finding.
+You MUST provide a verdict NOW based on what you have learned.
+
+Finding: {current_finding['id']}
+File: {current_finding['file']}:{current_finding['line']}
+Type: {current_finding['type']}
+
+Based on your investigation, provide your verdict:
+
+VERDICT: REAL_VULNERABILITY
+or
+VERDICT: FALSE_POSITIVE
+
+REASONING: <1-2 sentence explanation>
+
+EVIDENCE: <key finding from your investigation>
+
+IMPORTANT: Do NOT call any more tools. Just provide your verdict based on what you've seen.
+If you're uncertain, err on the side of REAL_VULNERABILITY to be safe.
+"""
+                    messages.append(HumanMessage(content=verdict_prompt))
+                    
+                    # Call LLM WITHOUT tools
+                    logger.info(f"   🤖 Calling LLM without tools to force verdict...")
+                    response = llm.invoke(messages)  # llm without tools
+                else:
+                    # Normal investigation with tools
+                    logger.info(f"   🤖 Sending request to LLM...")
+                    response = llm_with_tools.invoke(messages)
                 
                 # ⭐ ENHANCED: Show LLM's complete thinking process
                 if hasattr(response, 'content') and response.content:
@@ -2413,7 +2945,8 @@ def parallel_vulnerability_analysis_node(state: AgentState) -> AgentState:
     try:
         # Get configuration
         parallel_workers = state.get("parallel_workers", 10)
-        max_iterations_per_finding = 100
+        max_iterations_per_finding = 20  # Reduced from 100 - prevents infinite loops
+        force_verdict_at = 15  # After 15 iterations, force verdict without tools
         
         # Initialize managers
         logs_dir = LOGS_DIR
@@ -2538,12 +3071,14 @@ def parallel_vulnerability_analysis_node(state: AgentState) -> AgentState:
                     finding_id=finding_id,
                     finding_data=finding_data,
                     llm_with_tools=llm_with_tools,
+                    llm=llm,  # LLM without tools for forcing verdict
                     tools_dict=tools_dict,
                     git_repo_path=git_repo_path,
                     token_manager=token_manager,
                     finding_logger=finding_logger,
                     retry_handler=retry_handler,
-                    max_iterations=max_iterations_per_finding
+                    max_iterations=max_iterations_per_finding,
+                    force_verdict_at=force_verdict_at
                 )
                 
                 finding_id, verdict, reasoning, evidence, iterations = result
@@ -2684,10 +3219,18 @@ def report_generation_node(state: AgentState) -> AgentState:
                 files_analyzed.add(v.file)
         
         # Build report
+        # Determine input source
+        input_source = state.get("coverity_json_path") or state.get("md_file_path", "N/A")
+        input_type = state.get("input_type", "md")
+        tools_run = ["coverity_json_parser", "parallel_investigator"] if input_type == "coverity" else ["md_file_parser", "parallel_investigator"]
+        
         report = SecurityReport(
             summary={
                 "request_id": state["request_id"],
+                "input_file": input_source,
+                "input_type": input_type,
                 "md_file": state.get("md_file_path", "N/A"),
+                "coverity_json": state.get("coverity_json_path", "N/A"),
                 "repository": state.get("git_repo_path", "N/A"),
                 "timestamp": datetime.now().isoformat(),
                 "risk_level": risk_level,
@@ -2699,7 +3242,7 @@ def report_generation_node(state: AgentState) -> AgentState:
                 "vulnerabilities_parsed": len(state.get("parsed_vulnerabilities", [])),
                 "vulnerabilities_investigated": len(vulnerabilities),
                 "files_analyzed": len(files_analyzed),
-                "tools_run": ["md_file_parser", "parallel_investigator"],
+                "tools_run": tools_run,
                 "analysis_time_seconds": 0,  # TODO: Track actual time
                 "parallel_workers": state.get("request_context", {}).get("parallel_workers", 10)
             }
@@ -2733,11 +3276,20 @@ def generate_markdown_summary(report: SecurityReport) -> str:
     """Generate a markdown summary of the security report"""
     summary = report.summary
     
+    # Determine input source for display
+    input_type = summary.get('input_type', 'md')
+    if input_type == 'coverity':
+        input_label = "Coverity JSON"
+        input_file = summary.get('coverity_json', summary.get('input_file', 'N/A'))
+    else:
+        input_label = "MD File"
+        input_file = summary.get('md_file', summary.get('input_file', 'N/A'))
+    
     md = f"""# Security Review Report
 
 ## Summary
 - **Request ID**: {summary['request_id']}
-- **MD File**: {summary.get('md_file', 'N/A')}
+- **{input_label}**: {input_file}
 - **Repository**: {summary.get('repository', 'N/A')}
 - **Timestamp**: {summary['timestamp']}
 - **Risk Level**: **{summary['risk_level']}**
@@ -2779,27 +3331,33 @@ def generate_markdown_summary(report: SecurityReport) -> str:
 class FirmwareSecurityAgent:
     """Main agent orchestrator using LangGraph"""
     
-    def __init__(self, parallel_workers: int = 10, use_sequential: bool = False):
+    def __init__(self, parallel_workers: int = 10, use_sequential: bool = False, input_type: str = "md"):
         """
         Initialize the security agent with LangGraph workflow
         
         Args:
             parallel_workers: Number of parallel workers for investigation (default: 10)
             use_sequential: If True, use sequential investigation instead of parallel
+            input_type: "md" for markdown files, "coverity" for Coverity JSON files
         """
         self.parallel_workers = parallel_workers
         self.use_sequential = use_sequential
-        self.graph = self._build_graph()
+        self.input_type = input_type
+        self.graph = self._build_graph(input_type)
         
         mode = "SEQUENTIAL" if use_sequential else f"PARALLEL ({parallel_workers} workers)"
-        logger.info(f"✅ Firmware Security Agent initialized - Mode: {mode}")
+        input_desc = "Coverity JSON" if input_type == "coverity" else "Markdown"
+        logger.info(f"✅ Firmware Security Agent initialized - Mode: {mode}, Input: {input_desc}")
     
-    def _build_graph(self) -> StateGraph:
+    def _build_graph(self, input_type: str = "md") -> StateGraph:
         """
-        Build the simplified LangGraph workflow for MD file investigation
+        Build the simplified LangGraph workflow for vulnerability investigation
         
-        NEW WORKFLOW (3 phases):
-        1. parse_md_vulnerabilities → Extract vulnerabilities from MD file using LLM
+        Args:
+            input_type: "md" for markdown files, "coverity" for Coverity JSON files
+        
+        WORKFLOW (3 phases):
+        1. parse_input → Extract vulnerabilities from input file (MD or Coverity JSON)
         2. parallel_vulnerability_analysis → Investigate each vulnerability in parallel
         3. report_generation → Generate final security report
         """
@@ -2807,14 +3365,19 @@ class FirmwareSecurityAgent:
         # Create the graph
         workflow = StateGraph(AgentState)
         
-        # Add nodes for each phase (SIMPLIFIED - only 3 phases!)
-        workflow.add_node("parse_md", parse_md_vulnerabilities_node)  # Phase 1: Parse MD file
+        # Add nodes for each phase
+        # Phase 1: Choose parser based on input type
+        if input_type == "coverity":
+            workflow.add_node("parse_input", parse_coverity_json_node)  # Phase 1: Parse Coverity JSON
+        else:
+            workflow.add_node("parse_input", parse_md_vulnerabilities_node)  # Phase 1: Parse MD file
+        
         workflow.add_node("investigate", parallel_vulnerability_analysis_node)  # Phase 2: Parallel investigation
         workflow.add_node("report", report_generation_node)  # Phase 3: Generate report
         
         # Define the linear workflow
-        workflow.set_entry_point("parse_md")
-        workflow.add_edge("parse_md", "investigate")  # Phase 1 → Phase 2
+        workflow.set_entry_point("parse_input")
+        workflow.add_edge("parse_input", "investigate")  # Phase 1 → Phase 2
         workflow.add_edge("investigate", "report")  # Phase 2 → Phase 3
         workflow.add_edge("report", END)  # Complete
         
@@ -2900,6 +3463,87 @@ class FirmwareSecurityAgent:
         
         return report
 
+    def review_coverity_json(self, coverity_json_path: str, git_repo_path: str, request_id: Optional[str] = None) -> SecurityReport:
+        """
+        Main entry point for Coverity JSON investigation
+        
+        Args:
+            coverity_json_path: Path to Coverity JSON file containing vulnerability data
+            git_repo_path: Path to git repository for code access during investigation
+            request_id: Optional unique request identifier (defaults to JSON filename)
+            
+        Returns:
+            SecurityReport with investigated vulnerabilities
+        """
+        json_filename = Path(coverity_json_path).stem
+        if request_id is None:
+            request_id = f"COV-{json_filename}"
+        
+        logger.info(f"""
+╔════════════════════════════════════════════════════════════════════════════╗
+║              Security Bug Investigation from Coverity JSON
+║  Coverity JSON: {Path(coverity_json_path).name}
+║  Git Repository: {git_repo_path}
+║  Mode: Parallel Investigation ({self.parallel_workers} workers)
+╚════════════════════════════════════════════════════════════════════════════╝
+        """)
+        
+        # Initialize state for Coverity JSON
+        initial_state: AgentState = {
+            "request_id": request_id,
+            "md_file_path": "",  # Not used for Coverity
+            "coverity_json_path": coverity_json_path,
+            "input_type": "coverity",
+            "git_repo_path": git_repo_path,
+            "parsed_vulnerabilities": None,  # Will be populated by Phase 1
+            "parallel_workers": self.parallel_workers,
+            "request_context": {
+                "coverity_json": coverity_json_path,
+                "git_repo": git_repo_path,
+                "timestamp": datetime.now().isoformat()
+            },
+            "vulnerabilities": [],
+            "report": None,
+            "messages": [],
+            "error": None,
+            "tool_call_cache": {},
+            "investigation_knowledge": InvestigationKnowledgeTracker.initialize()
+        }
+        
+        # Run the graph
+        final_state = self.graph.invoke(initial_state)
+        
+        # Check for errors
+        if final_state.get("error"):
+            logger.error(f"❌ Investigation failed: {final_state['error']}")
+            narrative.error(f"Investigation failed: {final_state['error']}")
+            raise Exception(f"Security investigation failed: {final_state['error']}")
+        
+        # Get report
+        report = final_state.get("report")
+        
+        if report is None:
+            logger.error("❌ No report generated (workflow error)")
+            raise Exception("Investigation completed but no report was generated")
+        
+        # Log success summary
+        logger.info(f"""
+╔════════════════════════════════════════════════════════════════════════════╗
+║                      Investigation Complete                                
+║  Risk Level: {report.summary['risk_level']}
+║  Total Vulnerabilities: {report.summary['total_findings']}
+║  Confirmed Real: {report.summary.get('confirmed_vulnerabilities', 0)}
+║  False Positives: {report.summary.get('false_positives', 0)}
+╚════════════════════════════════════════════════════════════════════════════╝
+        """)
+        narrative.summary(
+            [f"{v.severity}: {v.type} in {v.file}:{v.line}" for v in report.vulnerabilities],
+            ["Review investigation_narrative.log for detailed reasoning"]
+        )
+        narrative.close()
+        
+        return report
+
 
 # ============================================================================
 # CLI Entry Point
@@ -2909,14 +3553,40 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(
-        description="Security Bug Investigator - AI-powered investigation of vulnerabilities from MD files",
+        description="Security Bug Investigator - AI-powered investigation of vulnerabilities from MD files or Coverity JSON",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Investigate vulnerabilities from a fuzzing analysis report
+  # Investigate vulnerabilities from a markdown file
   python security_bug_investigator.py \\
-    --md-file reports/pavp_sigma_fuzzing_analysis.md \\
+    --md-file reports/fuzzing_analysis.md \\
     --repo-path /path/to/firmware/repo
+
+  # Investigate vulnerabilities from Coverity JSON export
+  python security_bug_investigator.py \\
+    --coverity-json coverity_results.json \\
+    --repo-path /path/to/firmware/repo
+
+  # Fetch from Coverity API using API key (preferred)
+  python security_bug_investigator.py \\
+    --cid 24422162 \\
+    --stream csxe_main \\
+    --coverity-key YOUR_API_KEY \\
+    --repo-path /path/to/firmware/repo
+
+  # Fetch from Coverity API using username/password
+  python security_bug_investigator.py \\
+    --cid 24422162 \\
+    --stream csxe_main \\
+    --coverity-user myuser \\
+    --coverity-password mypassword \\
+    --repo-path /path/to/firmware/repo
+
+  # Using environment variables for credentials
+  set COVERITY_API_KEY=your_api_key  # Windows
+  export COVERITY_API_KEY=your_api_key  # Linux/Mac
+  python security_bug_investigator.py \\
+    --cid 24422162 --stream csxe_main --repo-path /path/to/repo
 
   # Use only 5 parallel workers (slower but less resource-intensive)
   python security_bug_investigator.py \\
@@ -2924,38 +3594,163 @@ Examples:
     --repo-path ~/my-firmware \\
     --parallel-workers 5
 
-MD File Format:
-  The MD file can contain vulnerability descriptions in ANY format:
-  - Tables with file paths and line numbers
-  - Code blocks with location comments
-  - Narrative descriptions of bugs
-  - Fuzzing target recommendations
-  
-  The AI will intelligently extract:
-  - File paths (relative or absolute)
-  - Line numbers (single or ranges)
-  - Function names
-  - Vulnerability types and severity
-  - Descriptions and attack scenarios
+Input Formats:
+  --md-file: Markdown file with vulnerability descriptions
+    - Tables with file paths and line numbers
+    - Code blocks with location comments
+    - Narrative descriptions of bugs
+    - The AI will intelligently extract vulnerability details
+    
+  --coverity-json: Coverity JSON export file
+    - Standard Coverity JSON export format
+    - Contains issues with file, line, checker, severity
+    - Direct parsing (no LLM needed for extraction)
+    
+  --cid + --stream: Fetch directly from Coverity API
+    - Provide CID number and stream name
+    - Authentication options (in order of priority):
+      1. --coverity-key or COVERITY_API_KEY (preferred)
+      2. --coverity-user/--coverity-password or COVERITY_USER/COVERITY_PASSWORD
+    - Automatically fetches JSON from Coverity API
+    - Requires network access to coverity.devtools.intel.com
         """
     )
-    parser.add_argument("--md-file", required=True, 
+    
+    # Create mutually exclusive group for input file
+    input_group = parser.add_mutually_exclusive_group(required=True)
+    input_group.add_argument("--md-file", 
                         help="Path to markdown file containing vulnerability descriptions")
+    input_group.add_argument("--coverity-json", 
+                        help="Path to Coverity JSON file containing vulnerability data")
+    input_group.add_argument("--cid", 
+                        help="Coverity CID to fetch from Coverity API (requires --stream)")
+    
+    parser.add_argument("--stream", 
+                        help="Coverity stream name (required when using --cid)")
+    parser.add_argument("--coverity-key",
+                        help="Coverity API key for auth (or set COVERITY_API_KEY env var) - preferred over user/password")
+    parser.add_argument("--coverity-user",
+                        help="Coverity username for API auth (or set COVERITY_USER env var)")
+    parser.add_argument("--coverity-password",
+                        help="Coverity password for API auth (or set COVERITY_PASSWORD env var)")
     parser.add_argument("--repo-path", required=True, 
                         help="Path to git repository for code access during investigation")
     parser.add_argument("--request-id", 
-                        help="Optional request ID (defaults to MD filename)")
+                        help="Optional request ID (defaults to input filename)")
     parser.add_argument("--parallel-workers", type=int, default=10, 
                         help="Number of parallel investigation threads (default: 10, max recommended: 20)")
     
     args = parser.parse_args()
     
-    # Validate inputs
-    md_path = Path(args.md_file)
+    # Validate --cid requires --stream
+    if args.cid and not args.stream:
+        print("❌ ERROR: --stream is required when using --cid")
+        sys.exit(1)
+    
+    # Determine input type and validate
+    if args.md_file:
+        input_path = Path(args.md_file)
+        input_type = "md"
+        input_label = "MD File"
+    elif args.coverity_json:
+        input_path = Path(args.coverity_json)
+        input_type = "coverity"
+        input_label = "Coverity JSON"
+    else:
+        # Fetch from Coverity API using --cid and --stream
+        input_type = "coverity"
+        input_label = f"Coverity API (CID: {args.cid})"
+        
+        print(f"\n📡 Fetching Coverity data from API...")
+        print(f"   CID: {args.cid}")
+        print(f"   Stream: {args.stream}")
+        
+        # Get credentials from args or environment variables
+        # Coverity uses: username + API key as password (Basic Auth)
+        coverity_api_key = getattr(args, 'coverity_key', None) or os.environ.get("COVERITY_API_KEY")
+        coverity_user = args.coverity_user or os.environ.get("COVERITY_USER")
+        coverity_password = args.coverity_password or os.environ.get("COVERITY_PASSWORD")
+        
+        # URL-encode the stream name (may contain + and other special chars)
+        encoded_stream = urllib.parse.quote(args.stream, safe='')
+        
+        coverity_api_url = (
+            f"https://coverity.devtools.intel.com/prod11/api/v2/issues/sourceCodeInfo"
+            f"?cid={args.cid}&locale=en_us&streamName={encoded_stream}"
+            f"&includeIssueOccurrences=true&includeTotalIssueOccurrencesCount=true"
+        )
+        
+        try:
+            # Build request with authentication
+            # Coverity uses Basic Auth: username + API key (as password)
+            request_kwargs = {
+                "headers": {"accept": "application/json"},
+                "timeout": 60
+            }
+            
+            if coverity_user and coverity_api_key:
+                # Preferred: username + API key as password
+                print(f"   🔐 Using API key authentication for user: {coverity_user}")
+                request_kwargs["auth"] = (coverity_user, coverity_api_key)
+            elif coverity_user and coverity_password:
+                # Fallback: username + regular password
+                print(f"   🔐 Using password authentication for user: {coverity_user}")
+                request_kwargs["auth"] = (coverity_user, coverity_password)
+            else:
+                print(f"   ⚠️  No credentials provided")
+                print(f"       Required: COVERITY_USER + COVERITY_API_KEY (or COVERITY_PASSWORD)")
+                print(f"       Or use --coverity-key or --coverity-user/--coverity-password")
+            
+            response = requests.get(coverity_api_url, **request_kwargs)
+            response.raise_for_status()
+            coverity_data = response.json()
+            
+            # Check if we got a valid response (not a login page)
+            if "samlSsoConfigured" in coverity_data or "ldapConfigured" in coverity_data:
+                print(f"❌ ERROR: Received login page instead of issue data")
+                print(f"   💡 Authentication required. Provide credentials:")
+                print(f"      --coverity-key YOUR_API_KEY  (preferred)")
+                print(f"      --coverity-user YOUR_USER --coverity-password YOUR_PASSWORD")
+                print(f"      or set environment variables: COVERITY_API_KEY or COVERITY_USER/COVERITY_PASSWORD")
+                sys.exit(1)
+            
+            # Save to reports folder (permanent, alongside the report)
+            reports_dir = Path(__file__).parent.parent / "reports"
+            reports_dir.mkdir(exist_ok=True)
+            coverity_json_path = reports_dir / f"coverity_cid{args.cid}.json"
+            
+            with open(coverity_json_path, 'w', encoding='utf-8') as f:
+                json.dump(coverity_data, f, indent=2)
+            
+            input_path = coverity_json_path
+            print(f"   ✅ Fetched successfully, saved to: {input_path}")
+            print(f"   📄 Response size: {len(response.text)} bytes")
+            
+        except requests.exceptions.HTTPError as e:
+            print(f"❌ ERROR: Coverity API returned HTTP error: {e}")
+            print(f"   URL: {coverity_api_url}")
+            if response.status_code == 401:
+                print("   💡 Hint: Authentication failed - check API key or username/password")
+            elif response.status_code == 403:
+                print("   💡 Hint: Access denied - check permissions for this stream")
+            elif response.status_code == 404:
+                print(f"   💡 Hint: CID {args.cid} or stream '{args.stream}' not found")
+            sys.exit(1)
+        except requests.exceptions.ConnectionError as e:
+            print(f"❌ ERROR: Cannot connect to Coverity API")
+            print(f"   💡 Hint: Check your network connection and VPN")
+            sys.exit(1)
+        except requests.exceptions.Timeout:
+            print(f"❌ ERROR: Coverity API request timed out")
+            sys.exit(1)
+        except Exception as e:
+            print(f"❌ ERROR: Failed to fetch from Coverity API: {e}")
+            sys.exit(1)
+    
     repo_path = Path(args.repo_path)
     
-    if not md_path.exists():
-        print(f"❌ ERROR: MD file not found: {args.md_file}")
+    if not input_path.exists():
+        print(f"❌ ERROR: {input_label} not found: {input_path}")
         sys.exit(1)
     
     if not repo_path.exists():
@@ -2970,22 +3765,29 @@ MD File Format:
     print(f"""
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                    Security Bug Investigator                               
-║  MD File: {md_path.name}
+║  {input_label}: {input_path.name}
 ║  Repository: {repo_path.name}
 ║  Parallel Workers: {args.parallel_workers}
 ╚════════════════════════════════════════════════════════════════════════════╝
     """)
     
-    agent = FirmwareSecurityAgent(parallel_workers=args.parallel_workers)
+    agent = FirmwareSecurityAgent(parallel_workers=args.parallel_workers, input_type=input_type)
     
     try:
-        report = agent.review_md_file(
-            md_file_path=str(md_path),
-            git_repo_path=str(repo_path),
-            request_id=args.request_id
-        )
-        
-        request_id = args.request_id or f"MD-{md_path.stem}"
+        if input_type == "coverity":
+            report = agent.review_coverity_json(
+                coverity_json_path=str(input_path),
+                git_repo_path=str(repo_path),
+                request_id=args.request_id
+            )
+            request_id = args.request_id or f"COV-{input_path.stem}"
+        else:
+            report = agent.review_md_file(
+                md_file_path=str(input_path),
+                git_repo_path=str(repo_path),
+                request_id=args.request_id
+            )
+            request_id = args.request_id or f"MD-{input_path.stem}"
         
         # Print results
         print("\n" + "="*80)

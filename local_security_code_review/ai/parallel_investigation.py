@@ -273,12 +273,14 @@ def investigate_single_finding(
     finding_id: str,
     finding_data: Dict,
     llm_with_tools,
+    llm,  # LLM without tools for forcing verdict
     tools_dict: Dict,
     git_repo_path: Path,
     token_manager,
     finding_logger: FindingLogger,
     retry_handler: RetryHandler,
-    max_iterations: int = 30
+    max_iterations: int = 30,
+    force_verdict_at: int = 25  # After this many iterations, call LLM without tools
 ) -> Tuple[str, str, str, str, int]:
     """
     Investigate a single finding in isolation (thread-safe, no shared state)
@@ -287,6 +289,7 @@ def investigate_single_finding(
         finding_id: Unique identifier for finding
         finding_data: Dict with file, line, type, severity, tool
         llm_with_tools: LLM instance with tools bound
+        llm: LLM instance without tools (for forcing verdict)
         tools_dict: Dictionary mapping tool names to tool functions
         git_repo_path: Path to git repository
         token_manager: Token-aware conversation manager
@@ -427,6 +430,72 @@ EVIDENCE: <what code/validation you found>
     while finding_iteration < max_iterations and not verdict_found:
         finding_iteration += 1
         finding_logger.iteration(finding_iteration, max_iterations)
+        
+        # FORCE VERDICT: After force_verdict_at iterations, call LLM WITHOUT tools
+        if finding_iteration >= force_verdict_at:
+            finding_logger.log(f"🚨 FORCING VERDICT: Iteration {finding_iteration} - calling LLM without tools")
+            
+            # Create a verdict-only prompt
+            verdict_prompt = f"""
+🚨 INVESTIGATION LIMIT REACHED - PROVIDE VERDICT NOW 🚨
+
+You have spent {finding_iteration} iterations investigating this finding.
+You MUST provide a verdict NOW based on what you have learned.
+
+Finding: {finding_id}
+File: {finding_data['file']}:{finding_data['line']}
+Type: {finding_data['type']}
+
+Based on your investigation, provide your verdict:
+
+VERDICT: REAL_VULNERABILITY
+or
+VERDICT: FALSE_POSITIVE
+
+REASONING: <1-2 sentence explanation>
+
+EVIDENCE: <key finding from your investigation>
+
+IMPORTANT: Do NOT call any more tools. Just provide your verdict based on what you've seen.
+If you're uncertain, err on the side of REAL_VULNERABILITY to be safe.
+"""
+            messages.append(HumanMessage(content=verdict_prompt))
+            
+            try:
+                # Call LLM WITHOUT tools to force verdict
+                response = retry_handler.execute_with_retry(
+                    llm.invoke,  # Note: llm without tools
+                    messages
+                )
+                
+                # Log and check for verdict
+                if hasattr(response, 'content') and response.content:
+                    finding_logger.llm_thinking(response.content[:500])
+                    
+                    if "VERDICT:" in response.content:
+                        content_lines = response.content.split('\n')
+                        verdict_line = [line for line in content_lines if line.strip().startswith('VERDICT:')]
+                        
+                        if verdict_line:
+                            verdict = verdict_line[0].replace('VERDICT:', '').strip()
+                            
+                            if "REASONING:" in response.content:
+                                parts = response.content.split('REASONING:')
+                                if len(parts) > 1:
+                                    reasoning_part = parts[1].split('EVIDENCE:')[0] if 'EVIDENCE:' in parts[1] else parts[1]
+                                    reasoning = reasoning_part.strip()
+                            
+                            if "EVIDENCE:" in response.content:
+                                evidence = response.content.split('EVIDENCE:')[1].strip()
+                            
+                            finding_logger.verdict(verdict, reasoning, evidence)
+                            verdict_found = True
+                            break
+            except Exception as e:
+                finding_logger.error(f"Forced verdict failed: {e}")
+            
+            # If still no verdict after forced attempt, continue loop
+            continue
         
         # Soft verdict prompts - encourage verdict without forcing (except near limit)
         if finding_iteration == 5:
